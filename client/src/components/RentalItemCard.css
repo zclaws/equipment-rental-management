@@ -1,0 +1,43 @@
+.rental-item-card {
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 12px;
+  margin: 10px 0;
+  max-width: 350px;
+}
+
+.rental-item-card h4 {
+  margin-top: 0;
+}
+
+.rental-item-card p {
+  margin: 6px 0;
+}
+
+.rental-status {
+  font-weight: 600;
+}
+
+.rental-status.active {
+  color: #218838;
+}
+
+.rental-status.overdue {
+  color: #dc3545;
+}
+
+.rental-status.returned {
+  color: #6c757d;
+}
+
+body.dark-mode .rental-status.active {
+  color: #65d982;
+}
+
+body.dark-mode .rental-status.overdue {
+  color: #ff737d;
+}
+
+body.dark-mode .rental-status.returned {
+  color: #b0b0b0;
+}

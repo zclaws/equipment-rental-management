@@ -1,0 +1,207 @@
+/* ==============================
+   Global settings
+   ============================== */
+
+:root {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  --page-padding: 48px;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --page-padding: 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --page-padding: 16px;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  overflow-y: scroll;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+/* ==============================
+   Light theme
+   ============================== */
+
+body,
+body.light-mode {
+  /* Main colours */
+  --background: #f5f6f0;
+  --surface: #ffffff;
+  --text: #192d24;
+  --text-secondary: #69756d;
+  --border: #dfe3dc;
+
+  /* Brand colours */
+  --primary: #204635;
+  --accent: #3c7258;
+  --on-primary: #ffffff;
+
+  /* Logo colours */
+  --logo-bg: #204635;
+  --logo-text: #ffffff;
+
+  /* Banner colours */
+  --banner-text: #d6e2d9;
+  --banner-accent: #c5ddb2;
+  --banner-date-bg: #365a48;
+
+  /* Success */
+  --success: #416345;
+  --success-bg: #e5eee1;
+
+  /* Warning */
+  --warning: #876519;
+  --warning-bg: #f7edce;
+
+  /* Danger */
+  --danger: #a4432e;
+  --danger-bg: #f8e4dc;
+
+  /* Neutral and decorative colours */
+  --neutral-bg: #e5e8e2;
+  --icon-bg: #edf3eb;
+
+  /* Form elements */
+  --input-bg: #ffffff;
+  --input-border: #dfe3dc;
+
+  color-scheme: light;
+  background-color: var(--background);
+  color: var(--text);
+}
+
+/* ==============================
+   Dark theme
+   ============================== */
+
+body.dark-mode {
+  /* Main colours */
+  --background: #151c1a;
+  --surface: #1d2721;
+  --text: #e6efe9;
+  --text-secondary: #adbdb3;
+  --border: #3a443e;
+
+  /* Brand colours */
+  --primary: #263f30;
+  --accent: #c5e58d;
+  --on-primary: #f0f7f2;
+
+  /* Logo colours */
+  --logo-bg: #c5e58d;
+  --logo-text: #263f30;
+
+  /* Banner colours */
+  --banner-text: #d6e2d9;
+  --banner-accent: #c5e58d;
+  --banner-date-bg: #3c4e3f;
+
+  /* Success */
+  --success: #c5e5ae;
+  --success-bg: #304838;
+
+  /* Warning */
+  --warning: #f0d99b;
+  --warning-bg: #493f26;
+
+  /* Danger */
+  --danger: #f2c4a8;
+  --danger-bg: #503022;
+
+  /* Neutral and decorative colours */
+  --neutral-bg: #31433b;
+  --icon-bg: #304838;
+
+  /* Form elements */
+  --input-bg: #26332b;
+  --input-border: #3a443e;
+
+  color-scheme: dark;
+  background-color: var(--background);
+  color: var(--text);
+}
+
+/* ==============================
+   Root container
+   ============================== */
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* ==============================
+   Typography
+   ============================== */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: inherit;
+  line-height: 1.3;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+/* ==============================
+   Form elements
+   ============================== */
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+input,
+select,
+textarea {
+  background-color: var(--input-bg);
+  color: var(--text);
+  border: 1px solid var(--input-border);
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}

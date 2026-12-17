@@ -1,0 +1,397 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using server.Data;
+using server.Models;
+using server.Enums;
+using server.DTOs;
+using server.Services;
+
+namespace server.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class EquipmentUnitController : ControllerBase
+{
+    private readonly AppDbContext _context;
+    private readonly TransactionService _transactionService;
+
+    public EquipmentUnitController(
+        AppDbContext context,
+        TransactionService transactionService)
+    {
+        _context = context;
+        _transactionService = transactionService;
+    }
+
+    // GET: api/EquipmentUnit
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<object>>> GetUnits()
+    {
+        var units = await _context.EquipmentUnits
+            .Select(u => new
+            {
+                u.Id,
+                u.AssetTag,
+                u.EquipmentId,
+                EquipmentName = u.Equipment!.Name,
+                u.Status,
+                u.Condition,
+                u.PurchaseDate,
+                u.PurchasePrice,
+                u.Notes,
+                u.CreatedAt,
+                u.UpdatedAt
+            })
+            .ToListAsync();
+
+        return Ok(units);
+    }
+
+    // GET: api/EquipmentUnit/1
+    [HttpGet("{id}")]
+    public async Task<ActionResult<object>> GetUnitById(int id)
+    {
+        var unit = await _context.EquipmentUnits
+            .Where(u => u.Id == id)
+            .Select(u => new
+            {
+                u.Id,
+                u.AssetTag,
+                u.EquipmentId,
+                EquipmentName = u.Equipment!.Name,
+                u.Status,
+                u.Condition,
+                u.PurchaseDate,
+                u.PurchasePrice,
+                u.Notes,
+                u.CreatedAt,
+                u.UpdatedAt
+            })
+            .FirstOrDefaultAsync();
+
+        if (unit == null)
+        {
+            return NotFound();
+        }
+
+        return Ok(unit);
+    }
+
+    // GET: api/EquipmentUnit/equipment/1
+    [HttpGet("equipment/{equipmentId}")]
+    public async Task<ActionResult<IEnumerable<object>>> GetUnitsByEquipment(
+        int equipmentId)
+    {
+        var equipmentExists = await _context.Equipment
+            .AnyAsync(e => e.Id == equipmentId);
+
+        if (!equipmentExists)
+        {
+            return NotFound("Equipment does not exist.");
+        }
+
+        var units = await _context.EquipmentUnits
+            .Where(u => u.EquipmentId == equipmentId)
+            .Select(u => new
+            {
+                u.Id,
+                u.AssetTag,
+                u.EquipmentId,
+                u.Status,
+                u.Condition,
+                u.PurchaseDate,
+                u.PurchasePrice,
+                u.Notes,
+                u.CreatedAt,
+                u.UpdatedAt
+            })
+            .ToListAsync();
+
+        return Ok(units);
+    }
+
+    // POST: api/EquipmentUnit
+    [HttpPost]
+    public async Task<IActionResult> CreateUnits(
+        EquipmentUnitRequest request)
+    {
+        return await _transactionService.ExecuteAsync<IActionResult>(async () =>
+        {
+            var equipment = await _context.Equipment
+                .FindAsync(request.EquipmentId);
+
+            if (equipment == null)
+            {
+                return NotFound("Equipment does not exist.");
+            }
+
+            if (!equipment.IsActive)
+            {
+                return Conflict(
+                    "Cannot add units to inactive equipment."
+                );
+            }
+
+            if (!Enum.IsDefined(request.Condition))
+            {
+                return BadRequest("Invalid equipment condition.");
+            }
+
+            var units = new List<EquipmentUnit>();
+
+            for (int i = 0; i < request.Quantity; i++)
+            {
+                var unit = new EquipmentUnit
+                {
+                    EquipmentId = request.EquipmentId,
+
+                    AssetTag = $"TEMP-{Guid.NewGuid():N}",
+
+                    Status =
+                        request.Condition == EquipmentCondition.Poor ||
+                        request.Condition == EquipmentCondition.Damaged
+                            ? EquipmentUnitStatus.Maintenance
+                            : EquipmentUnitStatus.Available,
+
+                    Condition = request.Condition,
+                    PurchaseDate = request.PurchaseDate,
+                    PurchasePrice = request.PurchasePrice,
+                    Notes = request.Notes?.Trim(),
+                    CreatedAt = DateTime.UtcNow,
+                    UpdatedAt = DateTime.UtcNow
+                };
+
+                units.Add(unit);
+            }
+
+            _context.EquipmentUnits.AddRange(units);
+
+            // Generate database IDs
+            await _context.SaveChangesAsync();
+
+            // Generate permanent asset tags
+            foreach (var unit in units)
+            {
+                unit.AssetTag =
+                    $"EQ-{unit.EquipmentId:D4}-{unit.Id:D3}";
+            }
+
+            await _context.SaveChangesAsync();
+
+            return StatusCode(201, units.Select(u => new
+            {
+                u.Id,
+                u.AssetTag,
+                u.EquipmentId,
+                u.Status,
+                u.Condition,
+                u.PurchaseDate,
+                u.PurchasePrice,
+                u.Notes
+            }).ToList());
+        });
+    }
+
+    // PUT: api/EquipmentUnit/1
+    [HttpPut("{id}")]
+    public async Task<IActionResult> UpdateUnit(
+        int id,
+        EquipmentUnitUpdateRequest request)
+    {
+        return await _transactionService.ExecuteAsync<IActionResult>(async () =>
+        {
+            var unit = await _context.EquipmentUnits
+                .FindAsync(id);
+
+            if (unit == null)
+            {
+                return NotFound();
+            }
+
+            if (unit.Status == EquipmentUnitStatus.Retired)
+            {
+                return Conflict(
+                    "Retired units cannot be modified."
+                );
+            }
+
+            if (unit.Status == EquipmentUnitStatus.Rented)
+            {
+                return Conflict(
+                    "Rented units must be updated through the return process."
+                );
+            }
+
+            if (!Enum.IsDefined(request.Condition))
+            {
+                return BadRequest(
+                    "Invalid equipment condition."
+                );
+            }
+
+            unit.Condition = request.Condition;
+            unit.PurchaseDate = request.PurchaseDate;
+            unit.PurchasePrice = request.PurchasePrice;
+            unit.Notes = request.Notes?.Trim();
+            unit.UpdatedAt = DateTime.UtcNow;
+
+            if (unit.Condition == EquipmentCondition.Damaged ||
+                unit.Condition == EquipmentCondition.Poor)
+            {
+                unit.Status = EquipmentUnitStatus.Maintenance;
+            }
+
+            await _context.SaveChangesAsync();
+
+            return NoContent();
+        });
+    }
+
+    // PATCH: api/EquipmentUnit/1/status
+    [HttpPatch("{id}/status")]
+    public async Task<IActionResult> UpdateStatus(
+        int id,
+        EquipmentUnitStatusRequest request)
+    {
+        return await _transactionService.ExecuteAsync<IActionResult>(async () =>
+        {
+            var unit = await _context.EquipmentUnits
+                .Include(u => u.Equipment)
+                .FirstOrDefaultAsync(u => u.Id == id);
+
+            if (unit == null)
+            {
+                return NotFound();
+            }
+
+            if (request.Status == null ||
+                !Enum.IsDefined(request.Status.Value))
+            {
+                return BadRequest("Invalid equipment status.");
+            }
+
+            var newStatus = request.Status.Value;
+
+            if (unit.Status == newStatus)
+            {
+                return NoContent();
+            }
+
+            if (unit.Status == EquipmentUnitStatus.Retired)
+            {
+                return Conflict(
+                    "Retired units cannot be reactivated."
+                );
+            }
+
+            if (unit.Status == EquipmentUnitStatus.Rented)
+            {
+                return Conflict(
+                    "Rented units must be returned through the rental process."
+                );
+            }
+
+            if (newStatus == EquipmentUnitStatus.Rented)
+            {
+                return BadRequest(
+                    "Use the rental process to rent equipment."
+                );
+            }
+
+            // Prevent retirement when outstanding rentals exist
+            if (newStatus == EquipmentUnitStatus.Retired)
+            {
+                var hasOutstandingRentals =
+                    await _context.RentalItems.AnyAsync(ri =>
+                        ri.EquipmentUnitId == id &&
+                        (
+                            ri.Status == RentalItemStatus.Reserved ||
+                            ri.Status == RentalItemStatus.Active
+                        )
+                    );
+
+                if (hasOutstandingRentals)
+                {
+                    return Conflict(
+                        "This unit has outstanding reservations " +
+                        "or rentals and cannot be retired."
+                    );
+                }
+            }
+
+            if (newStatus == EquipmentUnitStatus.Available)
+            {
+                if (unit.Equipment?.IsActive != true)
+                {
+                    return Conflict(
+                        "The equipment product is inactive."
+                    );
+                }
+
+                if (unit.Condition == EquipmentCondition.Damaged ||
+                    unit.Condition == EquipmentCondition.Poor)
+                {
+                    return Conflict(
+                        "The unit must be repaired before becoming available."
+                    );
+                }
+            }
+
+            unit.Status = newStatus;
+            unit.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            return NoContent();
+        });
+    }
+
+    // GET: api/EquipmentUnit/1/reservations
+    [HttpGet("{id}/reservations")]
+    public async Task<ActionResult<IEnumerable<object>>>
+        GetUnitReservations(int id)
+    {
+        var unitExists = await _context.EquipmentUnits
+            .AnyAsync(u => u.Id == id);
+
+        if (!unitExists)
+        {
+            return NotFound("Equipment unit does not exist.");
+        }
+
+        var reservations = await _context.RentalItems
+            .Where(ri =>
+                ri.EquipmentUnitId == id &&
+                (
+                    ri.Status == RentalItemStatus.Reserved ||
+                    ri.Status == RentalItemStatus.Active
+                )
+            )
+            .OrderBy(ri => ri.StartDate)
+            .Select(ri => new
+            {
+                ri.Id,
+                ri.RentalId,
+                ri.EquipmentUnitId,
+                CustomerName =
+                    ri.Rental!.Customer!.FirstName + " " +
+                    ri.Rental.Customer.LastName,
+                ri.StartDate,
+                ri.DueDate,
+                ri.Status,
+
+                RequiresAttention =
+                    ri.Status == RentalItemStatus.Reserved &&
+                    (
+                        ri.EquipmentUnit!.Status ==
+                            EquipmentUnitStatus.Maintenance ||
+                        ri.EquipmentUnit.Status ==
+                            EquipmentUnitStatus.Retired ||
+                        !ri.EquipmentUnit.Equipment!.IsActive
+                    )
+            })
+            .ToListAsync();
+
+        return Ok(reservations);
+    }
+}

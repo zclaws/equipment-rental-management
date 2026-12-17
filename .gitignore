@@ -1,0 +1,38 @@
+# React / Node.js
+node_modules/
+dist/
+coverage/
+*.local
+npm-debug.log*
+
+# ASP.NET Core / .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+server/appsettings.json
+server/appsettings.Development.json
+server/appsettings.Local.json
+secrets.json
+
+# IDE
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Database backups
+*.dump
+*.bak
