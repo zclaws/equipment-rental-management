@@ -17,8 +17,6 @@ public class EquipmentRequest
 
     [Range(1, int.MaxValue)]
     public int CategoryId { get; set; }
-
-    public bool IsActive { get; set; } = true;
 }
 
 public class EquipmentCreateRequest : EquipmentRequest
@@ -37,3 +35,9 @@ public class EquipmentCreateRequest : EquipmentRequest
     [StringLength(1000)]
     public string? UnitNotes { get; set; }
 }
+
+public class EquipmentStatusRequest
+    {
+        [Required]
+        public bool? IsActive { get; set; }
+    }

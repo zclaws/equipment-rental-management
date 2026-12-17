@@ -229,69 +229,41 @@ public class EquipmentController : ControllerBase
         int id,
         EquipmentRequest request)
     {
-        return await _transactionService.ExecuteAsync<IActionResult>(async () =>
-        {
-            var equipment = await _context.Equipment.FindAsync(id);
-
-            if (equipment == null)
+        return await _transactionService.ExecuteAsync<IActionResult>(
+            async () =>
             {
-                return NotFound();
-            }
+                var equipment = await _context.Equipment.FindAsync(id);
 
-            var categoryExists = await _context.Categories
-                .AnyAsync(c => c.Id == request.CategoryId);
-
-            if (!categoryExists)
-            {
-                return BadRequest("Category does not exist.");
-            }
-
-            // Protect outstanding reservations and rentals
-            if (!request.IsActive)
-            {
-                var hasOutstandingRentals =
-                    await _context.RentalItems.AnyAsync(ri =>
-                        ri.EquipmentUnit!.EquipmentId == id &&
-                        (
-                            ri.Status == RentalItemStatus.Reserved ||
-                            ri.Status == RentalItemStatus.Active
-                        )
-                    );
-
-                if (hasOutstandingRentals)
+                if (equipment == null)
                 {
-                    return Conflict(
-                        "This equipment has outstanding reservations " +
-                        "or rentals and cannot be deactivated."
-                    );
+                    return NotFound("Equipment not found.");
                 }
 
-                var hasRentedUnits =
-                    await _context.EquipmentUnits.AnyAsync(u =>
-                        u.EquipmentId == id &&
-                        u.Status == EquipmentUnitStatus.Rented
-                    );
+                var categoryExists = await _context.Categories
+                    .AnyAsync(c => c.Id == request.CategoryId);
 
-                if (hasRentedUnits)
+                if (!categoryExists)
                 {
-                    return Conflict(
-                        "This equipment has rented units " +
-                        "and cannot be deactivated."
-                    );
+                    return BadRequest("Category not found.");
                 }
-            }
 
-            equipment.Name = request.Name.Trim();
-            equipment.Description = request.Description?.Trim();
-            equipment.DailyPrice = request.DailyPrice;
-            equipment.CategoryId = request.CategoryId;
-            equipment.IsActive = request.IsActive;
-            equipment.UpdatedAt = DateTime.UtcNow;
+                var name = request.Name.Trim();
 
-            await _context.SaveChangesAsync();
+                if (string.IsNullOrWhiteSpace(name))
+                {
+                    return BadRequest("Equipment name is required.");
+                }
 
-            return NoContent();
-        });
+                equipment.Name = name;
+                equipment.Description = request.Description?.Trim();
+                equipment.DailyPrice = request.DailyPrice;
+                equipment.CategoryId = request.CategoryId;
+                equipment.UpdatedAt = DateTime.UtcNow;
+
+                await _context.SaveChangesAsync();
+
+                return NoContent();
+            });
     }
 
     // DELETE: api/Equipment/1
@@ -408,5 +380,76 @@ public class EquipmentController : ControllerBase
                 totalQuantity - availableUnits.Count,
             AvailableUnits = availableUnits
         });
+    }
+    [HttpPatch("{id}/status")]
+    public async Task<IActionResult> UpdateEquipmentStatus(
+    int id,
+    EquipmentStatusRequest request)
+    {
+        return await _transactionService.ExecuteAsync<IActionResult>(
+            async () =>
+            {
+                var equipment = await _context.Equipment.FindAsync(id);
+
+                if (equipment == null)
+                {
+                    return NotFound("Equipment not found.");
+                }
+
+                if (!request.IsActive.HasValue)
+                {
+                    return BadRequest("Equipment status is required.");
+                }
+
+                var newStatus = request.IsActive.Value;
+
+                // No change is needed
+                if (equipment.IsActive == newStatus)
+                {
+                    return NoContent();
+                }
+
+                // Validate before deactivating
+                if (!newStatus)
+                {
+                    var hasOutstandingRentals = await _context.RentalItems
+                        .AnyAsync(item =>
+                            item.EquipmentUnit!.EquipmentId == id &&
+                            (
+                                item.Status == RentalItemStatus.Reserved ||
+                                item.Status == RentalItemStatus.Active
+                            )
+                        );
+
+                    if (hasOutstandingRentals)
+                    {
+                        return Conflict(
+                            "This equipment has outstanding rentals or " +
+                            "reservations and cannot be deactivated."
+                        );
+                    }
+
+                    var hasRentedUnits = await _context.EquipmentUnits
+                        .AnyAsync(unit =>
+                            unit.EquipmentId == id &&
+                            unit.Status == EquipmentUnitStatus.Rented
+                        );
+
+                    if (hasRentedUnits)
+                    {
+                        return Conflict(
+                            "This equipment has rented units and " +
+                            "cannot be deactivated."
+                        );
+                    }
+                }
+
+                equipment.IsActive = newStatus;
+                equipment.UpdatedAt = DateTime.UtcNow;
+
+                await _context.SaveChangesAsync();
+
+                return NoContent();
+            });
     }
 }

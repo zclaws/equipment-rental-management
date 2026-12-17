@@ -6,18 +6,22 @@ import {
   Package,
   RefreshCw,
   CalendarCheck,
-  AlertTriangle, 
+  AlertTriangle,
   Pencil
 } from "lucide-react";
 
 import {
   getEquipmentUnitById,
-  getUnitReservations
+  getUnitReservations,
+  updateEquipmentUnitStatus
 } from "../services/equipmentApi";
 
 import "./EquipmentPage.css";
 import "./EquipmentDetailsPage.css";
+import "./EquipmentUnitDetailsPage.css";
 import EquipmentUnitForm from "../components/equipment/EquipmentUnitForm";
+import EquipmentUnitActions from "../components/equipment/EquipmentUnitActions";
+import ConfirmationDialog from "../components/ConfirmationDialog";
 
 function EquipmentUnitDetailsPage() {
   const { id, unitId } = useParams();
@@ -28,6 +32,9 @@ function EquipmentUnitDetailsPage() {
   const [error, setError] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
   const [showUnitForm, setShowUnitForm] = useState(false);
+  const [pendingStatus, setPendingStatus] = useState(null);
+  const [updatingStatus, setUpdatingStatus] = useState(false);
+  const [statusError, setStatusError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -80,6 +87,41 @@ function EquipmentUnitDetailsPage() {
     handleRefresh();
   }
 
+  function handleSelectStatus(status) {
+    setStatusError("");
+    setPendingStatus(status);
+  }
+
+  function handleCloseStatusDialog() {
+    if (!updatingStatus) {
+      setPendingStatus(null);
+      setStatusError("");
+    }
+  }
+
+  async function handleConfirmStatus() {
+    if (!pendingStatus || updatingStatus) {
+      return;
+    }
+
+    setUpdatingStatus(true);
+    setStatusError("");
+
+    try {
+      await updateEquipmentUnitStatus(
+        unit.id,
+        pendingStatus
+      );
+
+      setPendingStatus(null);
+      handleRefresh();
+    } catch (error) {
+      setStatusError(error.message);
+    } finally {
+      setUpdatingStatus(false);
+    }
+  }
+
   function formatPrice(price) {
     if (price === null || price === undefined) {
       return "—";
@@ -105,6 +147,41 @@ function EquipmentUnitDetailsPage() {
         : {})
     });
   }
+
+  const statusActions = {
+    Maintenance: {
+      title: "Send unit to maintenance?",
+      message:
+        `Are you sure you want to send ${unit?.assetTag} ` +
+        "to maintenance? This unit will not be available " +
+        "for rentals." +
+        (reservations.length > 0
+          ? " Existing reservations will require attention."
+          : ""),
+      confirmLabel: "Send to maintenance",
+      variant: "warning"
+    },
+
+    Available: {
+      title: "Make unit available?",
+      message:
+        `Confirm that ${unit?.assetTag} is ready ` +
+        "to be rented again.",
+      confirmLabel: "Make available",
+      variant: "default"
+    },
+
+    Retired: {
+      title: "Retire equipment unit?",
+      message:
+        `Are you sure you want to retire ${unit?.assetTag}? ` +
+        "This action is permanent. The unit will no longer " +
+        "be available for rentals, but its rental history " +
+        "will be preserved.",
+      confirmLabel: "Retire unit",
+      variant: "danger"
+    }
+  };
 
   return (
     <main className="equipment-details-page">
@@ -200,6 +277,11 @@ function EquipmentUnitDetailsPage() {
                 <Pencil size={17} />
                 Edit unit
               </button>
+              <EquipmentUnitActions
+                unit={unit}
+                reservations={reservations}
+                onSelectAction={handleSelectStatus}
+              />
             </div>
           </header>
 
@@ -379,11 +461,22 @@ function EquipmentUnitDetailsPage() {
           </section>
         </>
       )}
+
       {showUnitForm && unit && (
         <EquipmentUnitForm
           unit={unit}
           onClose={() => setShowUnitForm(false)}
           onSuccess={handleUnitSaved}
+        />
+      )}
+
+      {pendingStatus && unit && (
+        <ConfirmationDialog
+          {...statusActions[pendingStatus]}
+          submitting={updatingStatus}
+          error={statusError}
+          onConfirm={handleConfirmStatus}
+          onClose={handleCloseStatusDialog}
         />
       )}
     </main>

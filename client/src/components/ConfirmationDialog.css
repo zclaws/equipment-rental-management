@@ -1,0 +1,138 @@
+.confirmation-dialog {
+  width: min(440px, calc(100% - 32px));
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+}
+
+.confirmation-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.confirmation-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+}
+
+.confirmation-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.confirmation-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--icon-bg);
+  color: var(--success);
+}
+
+.confirmation-icon.warning {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.confirmation-icon.danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.confirmation-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.confirmation-close:hover:not(:disabled) {
+  background: var(--neutral-bg);
+}
+
+.confirmation-content h2 {
+  margin: 0;
+  font-size: 21px;
+}
+
+.confirmation-message {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.confirmation-error {
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.confirmation-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.confirmation-cancel,
+.confirmation-submit {
+  padding: 11px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: opacity 0.15s ease;
+}
+
+.confirmation-cancel {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.confirmation-submit {
+  border: 1px solid transparent;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.confirmation-submit.danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.confirmation-cancel:hover:not(:disabled) {
+  background: var(--background);
+}
+
+.confirmation-submit:hover:not(:disabled) {
+  opacity: 0.8;
+}
+
+.confirmation-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .confirmation-content {
+    padding: 20px;
+  }
+
+  .confirmation-actions button {
+    flex: 1;
+  }
+}
