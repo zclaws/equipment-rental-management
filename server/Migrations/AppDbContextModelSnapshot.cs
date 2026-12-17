@@ -153,6 +153,9 @@ namespace server.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("UnitNumber")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -161,7 +164,9 @@ namespace server.Migrations
                     b.HasIndex("AssetTag")
                         .IsUnique();
 
-                    b.HasIndex("EquipmentId");
+                    b.HasIndex("EquipmentId", "UnitNumber")
+                        .IsUnique()
+                        .HasDatabaseName("IX_EquipmentUnits_EquipmentId_UnitNumber");
 
                     b.ToTable("EquipmentUnits");
                 });

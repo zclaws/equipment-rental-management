@@ -8,6 +8,8 @@ public class EquipmentUnit
 
     public string AssetTag { get; set; } = string.Empty;
 
+    public int UnitNumber { get; set; }
+
     public EquipmentUnitStatus Status { get; set; }
         = EquipmentUnitStatus.Available;
 
@@ -29,5 +31,5 @@ public class EquipmentUnit
     public Equipment? Equipment { get; set; }
 
     public ICollection<RentalItem> RentalItems { get; set; }
-    = new List<RentalItem>();
+        = new List<RentalItem>();
 }

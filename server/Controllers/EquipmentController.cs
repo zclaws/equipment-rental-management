@@ -14,13 +14,16 @@ public class EquipmentController : ControllerBase
 {
     private readonly AppDbContext _context;
     private readonly TransactionService _transactionService;
+    private readonly EquipmentUnitService _equipmentUnitService;
 
     public EquipmentController(
-        AppDbContext context,
-        TransactionService transactionService)
+    AppDbContext context,
+    TransactionService transactionService,
+    EquipmentUnitService equipmentUnitService)
     {
         _context = context;
         _transactionService = transactionService;
+        _equipmentUnitService = equipmentUnitService;
     }
 
     // GET: api/Equipment
@@ -144,52 +147,16 @@ public class EquipmentController : ControllerBase
             };
 
             _context.Equipment.Add(equipment);
-
             await _context.SaveChangesAsync();
 
-            var units = new List<EquipmentUnit>();
-
-            for (int i = 0; i < request.InitialQuantity; i++)
-            {
-                var unit = new EquipmentUnit
-                {
-                    EquipmentId = equipment.Id,
-
-                    AssetTag = $"TEMP-{Guid.NewGuid():N}",
-
-                    Condition = request.InitialCondition,
-
-                    Status =
-                        request.InitialCondition == EquipmentCondition.Poor ||
-                        request.InitialCondition == EquipmentCondition.Damaged
-                            ? EquipmentUnitStatus.Maintenance
-                            : EquipmentUnitStatus.Available,
-
-                    PurchaseDate = request.PurchaseDate,
-                    PurchasePrice = request.PurchasePrice,
-                    Notes = request.UnitNotes?.Trim(),
-
-                    CreatedAt = DateTime.UtcNow,
-                    UpdatedAt = DateTime.UtcNow
-                };
-
-                units.Add(unit);
-            }
-
-            if (units.Count > 0)
-            {
-                _context.EquipmentUnits.AddRange(units);
-
-                await _context.SaveChangesAsync();
-
-                foreach (var unit in units)
-                {
-                    unit.AssetTag =
-                        $"EQ-{equipment.Id:D4}-{unit.Id:D3}";
-                }
-
-                await _context.SaveChangesAsync();
-            }
+            var units = await _equipmentUnitService.CreateUnitsAsync(
+                equipment.Id,
+                request.InitialQuantity,
+                request.InitialCondition,
+                request.PurchaseDate,
+                request.PurchasePrice,
+                request.UnitNotes
+            );
 
             return CreatedAtAction(
                 nameof(GetEquipmentById),
@@ -215,6 +182,7 @@ public class EquipmentController : ControllerBase
                     EquipmentUnits = units.Select(u => new
                     {
                         u.Id,
+                        u.UnitNumber,
                         u.AssetTag,
                         u.Status,
                         u.Condition

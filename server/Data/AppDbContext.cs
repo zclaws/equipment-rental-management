@@ -74,6 +74,11 @@ public class AppDbContext : DbContext
             .HasIndex(eu => eu.AssetTag)
             .IsUnique();
 
+        modelBuilder.Entity<EquipmentUnit>()
+            .HasIndex(u => new { u.EquipmentId, u.UnitNumber })
+            .IsUnique()
+            .HasDatabaseName("IX_EquipmentUnits_EquipmentId_UnitNumber");
+
         // Only one active rental per customer
         modelBuilder.Entity<Rental>()
             .HasIndex(r => r.CustomerId)

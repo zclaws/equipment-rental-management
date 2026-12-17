@@ -44,7 +44,7 @@ public class TransactionService
     }
 
     private static bool IsConcurrencyConflict(
-        PostgresException exception)
+    PostgresException exception)
     {
         return exception.SqlState == "40001" ||
                exception.SqlState == "40P01" ||
@@ -55,7 +55,13 @@ public class TransactionService
                            "IX_Rentals_OneActivePerCustomer" ||
 
                        exception.ConstraintName ==
-                           "IX_Categories_UniqueName"
+                           "IX_Categories_UniqueName" ||
+
+                       exception.ConstraintName ==
+                           "IX_EquipmentUnits_EquipmentId_UnitNumber" ||
+
+                       exception.ConstraintName ==
+                           "IX_EquipmentUnits_AssetTag"
                    )
                );
     }

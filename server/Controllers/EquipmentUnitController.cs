@@ -14,13 +14,16 @@ public class EquipmentUnitController : ControllerBase
 {
     private readonly AppDbContext _context;
     private readonly TransactionService _transactionService;
+    private readonly EquipmentUnitService _equipmentUnitService;
 
     public EquipmentUnitController(
         AppDbContext context,
-        TransactionService transactionService)
+        TransactionService transactionService,
+        EquipmentUnitService equipmentUnitService)
     {
         _context = context;
         _transactionService = transactionService;
+        _equipmentUnitService = equipmentUnitService;
     }
 
     // GET: api/EquipmentUnit
@@ -31,6 +34,7 @@ public class EquipmentUnitController : ControllerBase
             .Select(u => new
             {
                 u.Id,
+                u.UnitNumber,
                 u.AssetTag,
                 u.EquipmentId,
                 EquipmentName = u.Equipment!.Name,
@@ -115,81 +119,53 @@ public class EquipmentUnitController : ControllerBase
     public async Task<IActionResult> CreateUnits(
         EquipmentUnitRequest request)
     {
-        return await _transactionService.ExecuteAsync<IActionResult>(async () =>
-        {
-            var equipment = await _context.Equipment
-                .FindAsync(request.EquipmentId);
-
-            if (equipment == null)
+        return await _transactionService.ExecuteAsync<IActionResult>(
+            async () =>
             {
-                return NotFound("Equipment does not exist.");
-            }
+                var equipment = await _context.Equipment
+                    .FindAsync(request.EquipmentId);
 
-            if (!equipment.IsActive)
-            {
-                return Conflict(
-                    "Cannot add units to inactive equipment."
-                );
-            }
-
-            if (!Enum.IsDefined(request.Condition))
-            {
-                return BadRequest("Invalid equipment condition.");
-            }
-
-            var units = new List<EquipmentUnit>();
-
-            for (int i = 0; i < request.Quantity; i++)
-            {
-                var unit = new EquipmentUnit
+                if (equipment == null)
                 {
-                    EquipmentId = request.EquipmentId,
+                    return NotFound("Equipment not found.");
+                }
 
-                    AssetTag = $"TEMP-{Guid.NewGuid():N}",
+                if (!equipment.IsActive)
+                {
+                    return Conflict(
+                        "Cannot add units to inactive equipment."
+                    );
+                }
 
-                    Status =
-                        request.Condition == EquipmentCondition.Poor ||
-                        request.Condition == EquipmentCondition.Damaged
-                            ? EquipmentUnitStatus.Maintenance
-                            : EquipmentUnitStatus.Available,
+                if (!Enum.IsDefined(request.Condition))
+                {
+                    return BadRequest("Invalid equipment condition.");
+                }
 
-                    Condition = request.Condition,
-                    PurchaseDate = request.PurchaseDate,
-                    PurchasePrice = request.PurchasePrice,
-                    Notes = request.Notes?.Trim(),
-                    CreatedAt = DateTime.UtcNow,
-                    UpdatedAt = DateTime.UtcNow
-                };
+                var units = await _equipmentUnitService.CreateUnitsAsync(
+                    equipment.Id,
+                    request.Quantity,
+                    request.Condition,
+                    request.PurchaseDate,
+                    request.PurchasePrice,
+                    request.Notes
+                );
 
-                units.Add(unit);
-            }
-
-            _context.EquipmentUnits.AddRange(units);
-
-            // Generate database IDs
-            await _context.SaveChangesAsync();
-
-            // Generate permanent asset tags
-            foreach (var unit in units)
-            {
-                unit.AssetTag =
-                    $"EQ-{unit.EquipmentId:D4}-{unit.Id:D3}";
-            }
-
-            await _context.SaveChangesAsync();
-
-            return StatusCode(201, units.Select(u => new
-            {
-                u.Id,
-                u.AssetTag,
-                u.EquipmentId,
-                u.Status,
-                u.Condition,
-                u.PurchaseDate,
-                u.PurchasePrice,
-                u.Notes
-            }).ToList());
-        });
+                return StatusCode(201, units.Select(u => new
+                {
+                    u.Id,
+                    u.UnitNumber,
+                    u.AssetTag,
+                    u.EquipmentId,
+                    u.Status,
+                    u.Condition,
+                    u.PurchaseDate,
+                    u.PurchasePrice,
+                    u.Notes,
+                    u.CreatedAt,
+                    u.UpdatedAt
+                }));
+            });
     }
 
     // PUT: api/EquipmentUnit/1

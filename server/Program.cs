@@ -35,6 +35,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<TransactionService>();
+builder.Services.AddScoped<EquipmentUnitService>();
 
 var app = builder.Build();
 
