@@ -693,9 +693,13 @@ function EquipmentForm({
                   </div>
 
                   {requiresMaintenance && (
-                    <div className="equipment-form-warning">
-                      Units in poor or damaged condition will
-                      require maintenance before they can be rented.
+                    <div className="equipment-form-info equipment-form-warning">
+                      <Info size={18} />
+
+                      <span>
+                        Units in poor or damaged condition will
+                        require maintenance before they can be rented.
+                      </span>
                     </div>
                   )}
                 </>

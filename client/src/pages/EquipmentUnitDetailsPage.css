@@ -1,0 +1,42 @@
+.equipment-parent-link {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.equipment-parent-link:hover {
+  text-decoration: underline;
+}
+
+.equipment-reservations-table {
+  min-width: 800px;
+}
+
+.equipment-reservation-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.equipment-reservation-status.reserved {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.equipment-reservation-status.active {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.equipment-reservation-warning {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}

@@ -483,3 +483,8 @@
   flex-shrink: 0;
 }
 
+.equipment-form-field input.equipment-form-readonly {
+  background: var(--background);
+  color: var(--text-secondary);
+  cursor: default;
+}

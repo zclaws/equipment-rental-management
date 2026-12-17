@@ -1,11 +1,12 @@
-
 import {
   Package,
   ChevronRight,
   SearchX
 } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 
 function EquipmentTable({ equipment }) {
+  const navigate = useNavigate();
   function formatPrice(price) {
     return new Intl.NumberFormat("en-CA", {
       style: "currency",
@@ -43,14 +44,29 @@ function EquipmentTable({ equipment }) {
 
         <tbody>
           {equipment.map((item) => {
-            const percentage =
-              item.totalQuantity > 0
-                ? (item.availableQuantity /
-                    item.totalQuantity) * 100
+            const total = item.totalQuantity;
+
+            const availablePercentage =
+              total > 0
+                ? (item.availableQuantity / total) * 100
+                : 0;
+
+            const rentedPercentage =
+              total > 0
+                ? (item.rentedQuantity / total) * 100
+                : 0;
+
+            const maintenancePercentage =
+              total > 0
+                ? (item.maintenanceQuantity / total) * 100
                 : 0;
 
             return (
-              <tr key={item.id}>
+              <tr
+                key={item.id}
+                className="equipment-clickable-row"
+                onClick={() => navigate(`/equipment/${item.id}`)}
+              >
 
                 {/* Equipment name */}
                 <td>
@@ -95,16 +111,28 @@ function EquipmentTable({ equipment }) {
 
                     <div
                       className="equipment-availability-bar"
-                      role="progressbar"
-                      aria-label={`${item.name} availability`}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-valuenow={Math.round(percentage)}
+                      role="img"
+                      aria-label={`${item.availableQuantity} available, ${item.rentedQuantity} rented, ${item.maintenanceQuantity} in maintenance`}
+                      title={`${item.availableQuantity} available · ${item.rentedQuantity} rented · ${item.maintenanceQuantity} maintenance`}
                     >
                       <div
-                        className="equipment-availability-fill"
+                        className="equipment-availability-segment available"
                         style={{
-                          width: `${percentage}%`
+                          width: `${availablePercentage}%`
+                        }}
+                      />
+
+                      <div
+                        className="equipment-availability-segment rented"
+                        style={{
+                          width: `${rentedPercentage}%`
+                        }}
+                      />
+
+                      <div
+                        className="equipment-availability-segment maintenance"
+                        style={{
+                          width: `${maintenancePercentage}%`
                         }}
                       />
                     </div>
@@ -114,9 +142,8 @@ function EquipmentTable({ equipment }) {
                 {/* Status */}
                 <td>
                   <span
-                    className={`equipment-status ${
-                      item.isActive ? "active" : "inactive"
-                    }`}
+                    className={`equipment-status ${item.isActive ? "active" : "inactive"
+                      }`}
                   >
                     <span className="equipment-status-dot" />
 
@@ -126,15 +153,15 @@ function EquipmentTable({ equipment }) {
 
                 {/* Details button */}
                 <td>
-                  <button
-                    type="button"
+                  <Link
+                    to={`/equipment/${item.id}`}
                     className="equipment-details-button"
                     aria-label={`View ${item.name}`}
-                    title="Equipment details coming soon"
-                    disabled
+                    title="View equipment details"
+                    onClick={(event) => event.stopPropagation()}
                   >
                     <ChevronRight size={20} />
-                  </button>
+                  </Link>
                 </td>
 
               </tr>
@@ -142,7 +169,7 @@ function EquipmentTable({ equipment }) {
           })}
         </tbody>
       </table>
-    </div>
+    </div >
   );
 }
 
