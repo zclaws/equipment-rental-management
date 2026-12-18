@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useNavigate } from "react-router-dom";
 
 import {
   ArrowLeft,
@@ -13,9 +13,15 @@ import {
   AlertTriangle
 } from "lucide-react";
 
-import { getCustomerById } from "../services/customerApi";
+import {
+  getCustomerById,
+  updateCustomerStatus,
+  deleteCustomer,
+} from "../services/customerApi";
 
 import CustomerForm from "../components/customers/CustomerForm";
+import CustomerManagement from "../components/customers/CustomerManagement";
+import CustomerActionDialog from "../components/customers/CustomerActionDialog";
 
 import "./EquipmentPage.css";
 import "./EquipmentDetailsPage.css";
@@ -52,6 +58,7 @@ function formatDateTime(value) {
 
 function CustomerDetailsPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
 
   const [customer, setCustomer] = useState(null);
 
@@ -61,6 +68,9 @@ function CustomerDetailsPage() {
 
   // Customer edit form.
   const [showCustomerForm, setShowCustomerForm] = useState(false);
+  const [selectedAction, setSelectedAction] = useState(null);
+  const [actionSubmitting, setActionSubmitting] = useState(false);
+  const [actionError, setActionError] = useState("");
 
   // Load customer details.
   useEffect(() => {
@@ -112,6 +122,72 @@ function CustomerDetailsPage() {
     customer && String(customer.id) === id
       ? customer
       : null;
+
+
+  // Open customer action confirmation.
+
+  function handleOpenAction(action) {
+    if (!currentCustomer || loading || error || actionSubmitting) {
+      return;
+    }
+
+    setActionError("");
+    setSelectedAction(action);
+  }
+
+  // Close customer action confirmation.
+
+  function handleCloseAction() {
+    if (actionSubmitting) {
+      return;
+    }
+
+    setSelectedAction(null);
+    setActionError("");
+  }
+
+  // Execute confirmed customer action.
+
+  async function handleConfirmAction() {
+    if (!currentCustomer || !selectedAction || actionSubmitting) {
+      return;
+    }
+
+    setActionSubmitting(true);
+    setActionError("");
+
+    try {
+      switch (selectedAction) {
+        case "restrict":
+          await updateCustomerStatus(currentCustomer.id, false);
+          break;
+
+        case "reactivate":
+          await updateCustomerStatus(currentCustomer.id, true);
+          break;
+
+        case "delete":
+          await deleteCustomer(currentCustomer.id);
+          break;
+
+        default:
+          throw new Error("Invalid customer action.");
+      }
+
+      setSelectedAction(null);
+
+      if (selectedAction === "delete") {
+        navigate("/customers", { replace: true });
+      } else {
+        handleRefresh();
+      }
+    } catch (error) {
+      setActionError(error.message);
+    } finally {
+      setActionSubmitting(false);
+    }
+  }
+
 
   const isInitialLoading = loading && !currentCustomer;
 
@@ -393,6 +469,15 @@ function CustomerDetailsPage() {
             </dl>
 
           </section>
+          {/* Customer management */}
+
+          <CustomerManagement
+            customer={currentCustomer}
+            onRestrict={() => handleOpenAction("restrict")}
+            onReactivate={() => handleOpenAction("reactivate")}
+            onDelete={() => handleOpenAction("delete")}
+            disabled={loading || Boolean(error) || actionSubmitting}
+          />
         </>
       )}
       {/* Edit customer form */}
@@ -403,6 +488,19 @@ function CustomerDetailsPage() {
           customer={currentCustomer}
           onClose={() => setShowCustomerForm(false)}
           onSuccess={handleCustomerSaved}
+        />
+      )}
+
+      {/* Customer action confirmation */}
+
+      {selectedAction && currentCustomer && (
+        <CustomerActionDialog
+          customer={currentCustomer}
+          action={selectedAction}
+          submitting={actionSubmitting}
+          error={actionError}
+          onConfirm={handleConfirmAction}
+          onClose={handleCloseAction}
         />
       )}
     </div>

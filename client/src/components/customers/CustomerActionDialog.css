@@ -1,0 +1,125 @@
+
+/* Customer action confirmation dialog */
+
+.customer-action-dialog {
+  width: min(440px, calc(100% - 32px));
+}
+
+.customer-action-dialog .equipment-form-header {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.customer-action-dialog .equipment-form-body {
+  padding-top: 18px;
+  gap: 18px;
+}
+
+/* Action icon */
+
+.customer-action-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.customer-action-icon.restrict {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.customer-action-icon.reactivate {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.customer-action-icon.delete {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+/* Confirmation description */
+
+.customer-action-description h2 {
+  margin: 0 0 10px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--text);
+}
+
+.customer-action-description p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+/* Customer summary */
+
+.customer-action-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.customer-action-summary strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.customer-action-summary span {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* Confirmation buttons */
+
+.customer-action-confirm.restrict {
+  background: var(--warning);
+  border-color: var(--warning);
+  color: var(--warning-bg);
+}
+
+.customer-action-confirm.reactivate {
+  background: var(--success);
+  border-color: var(--success);
+  color: var(--success-bg);
+}
+
+.customer-action-confirm.delete {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--danger-bg);
+}
+
+.customer-action-confirm:hover:not(:disabled) {
+  opacity: 0.85;
+}
+
+.customer-action-dialog button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Responsive dialog */
+
+@media (max-width: 480px) {
+  .customer-action-description h2 {
+    font-size: 20px;
+  }
+
+  .customer-action-dialog .equipment-form-footer {
+    flex-wrap: wrap;
+  }
+}

@@ -35,3 +35,143 @@
     justify-content: flex-end;
   }
 }
+
+
+/* Customer management panel */
+
+.customer-management-content {
+  padding: 0 24px;
+}
+
+.customer-management-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 22px 0;
+}
+
+.customer-management-row+.customer-management-row {
+  border-top: 1px solid var(--border);
+}
+
+.customer-management-description {
+  flex: 1;
+  min-width: 0;
+}
+
+.customer-management-description h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.customer-management-description p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* Unavailable action explanation */
+
+.customer-management-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.customer-management-notice svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* Management action buttons */
+
+.customer-management-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 120px;
+  min-height: 38px;
+  padding: 9px 14px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.customer-management-button.restrict {
+  color: var(--warning);
+}
+
+.customer-management-button.reactivate {
+  color: var(--success);
+}
+
+.customer-management-button.delete {
+  color: var(--danger);
+}
+
+.customer-management-button.restrict:hover:not(:disabled) {
+  background: var(--warning-bg);
+}
+
+.customer-management-button.reactivate:hover:not(:disabled) {
+  background: var(--success-bg);
+}
+
+.customer-management-button.delete:hover:not(:disabled) {
+  background: var(--danger-bg);
+}
+
+.customer-management-button:disabled {
+  color: var(--text-secondary);
+  border-color: var(--border);
+  background: var(--neutral-bg);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.customer-management-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Responsive customer management */
+
+@media (max-width: 600px) {
+  .customer-management-content {
+    padding: 0 16px;
+  }
+
+  .customer-management-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px 0;
+  }
+
+  .customer-management-button {
+    align-self: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .customer-management-button {
+    transition: none;
+  }
+}
