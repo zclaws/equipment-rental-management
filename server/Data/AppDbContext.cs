@@ -169,5 +169,62 @@ public class AppDbContext : DbContext
             .HasIndex(c => c.Name)
             .IsUnique()
             .HasDatabaseName("IX_Categories_UniqueName");
+
+        // =========================
+        // Customer configurations
+        // =========================
+
+        modelBuilder.Entity<Customer>()
+            .Property(c => c.FirstName)
+            .HasMaxLength(100);
+
+        modelBuilder.Entity<Customer>()
+            .Property(c => c.LastName)
+            .HasMaxLength(100);
+
+        modelBuilder.Entity<Customer>()
+            .Property(c => c.Email)
+            .HasMaxLength(254)
+            .UseCollation("customer_email_ci");
+
+        modelBuilder.Entity<Customer>()
+            .Property(c => c.Phone)
+            .HasMaxLength(30);
+
+        modelBuilder.Entity<Customer>()
+            .Property(c => c.Notes)
+            .HasMaxLength(2000);
+
+        modelBuilder.Entity<Customer>()
+            .Property(c => c.IsActive)
+            .HasDefaultValue(true);
+
+        modelBuilder.HasCollation(
+            "customer_email_ci",
+            locale: "und-u-ks-level2",
+            provider: "icu",
+            deterministic: false);
+
+        modelBuilder.Entity<Customer>()
+            .HasIndex(c => c.Email)
+            .IsUnique()
+            .HasDatabaseName("IX_Customers_UniqueEmail");
+
+        modelBuilder.Entity<Customer>()
+            .HasIndex(c => c.Phone)
+            .IsUnique()
+            .HasDatabaseName("IX_Customers_UniquePhone");
+
+        modelBuilder.Entity<Customer>()
+            .ToTable(t => t.HasCheckConstraint(
+                "CK_Customers_ContactRequired",
+                """
+                    (
+                        NULLIF(BTRIM("Email"), '') IS NOT NULL
+                        OR
+                        NULLIF(BTRIM("Phone"), '') IS NOT NULL
+                    )
+                    """
+            ));
     }
 }

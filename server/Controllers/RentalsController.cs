@@ -142,13 +142,22 @@ public class RentalsController : ControllerBase
     {
         return await _transactionService.ExecuteAsync<IActionResult>(async () =>
         {
-            var customerExists = await _context.Customers
-                .AnyAsync(c => c.Id == request.CustomerId);
+            var customer = await _context.Customers
+                .FirstOrDefaultAsync(
+                    c => c.Id == request.CustomerId
+                );
 
-            if (!customerExists)
+            if (customer == null)
             {
                 return BadRequest(
                     "The selected customer does not exist."
+                );
+            }
+
+            if (!customer.IsActive)
+            {
+                return Conflict(
+                    "Inactive customers cannot be assigned to rentals."
                 );
             }
 
@@ -220,13 +229,22 @@ public class RentalsController : ControllerBase
                 );
             }
 
-            var customerExists = await _context.Customers
-                .AnyAsync(c => c.Id == request.CustomerId);
+            var customer = await _context.Customers
+                .FirstOrDefaultAsync(
+                    c => c.Id == request.CustomerId
+                );
 
-            if (!customerExists)
+            if (customer == null)
             {
                 return BadRequest(
                     "The selected customer does not exist."
+                );
+            }
+
+            if (!customer.IsActive)
+            {
+                return Conflict(
+                    "Inactive customers cannot be assigned to rentals."
                 );
             }
 

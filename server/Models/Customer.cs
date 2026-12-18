@@ -8,9 +8,18 @@ public class Customer
 
     public string LastName { get; set; } = string.Empty;
 
-    public string Email { get; set; } = string.Empty;
+    public string? Email { get; set; }
 
-    public string Phone { get; set; } = string.Empty;
+    public string? Phone { get; set; }
 
-    public ICollection<Rental> Rentals { get; set; } = new List<Rental>();
+    public string? Notes { get; set; }
+
+    public bool IsActive { get; set; } = true;
+
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+
+    public ICollection<Rental> Rentals { get; set; }
+        = new List<Rental>();
 }
