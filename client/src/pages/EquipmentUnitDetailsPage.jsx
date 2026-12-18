@@ -483,6 +483,35 @@ function EquipmentUnitDetailsContent({ id, unitId }) {
             </div>
           )}
 
+          {/* Current and upcoming rentals */}
+          <div
+            className={`equipment-table-content ${loading || error ? "is-loading" : ""
+              }`}
+            aria-busy={loading}
+            inert={loading || Boolean(error)}
+          >
+            <EquipmentUnitReservations
+              reservations={reservations}
+              formatDate={formatDate}
+            />
+          </div>
+
+          {/* Rental history */}
+          <EquipmentUnitRentalHistory
+            history={rentalHistory}
+            pagination={historyPagination}
+            sortBy={historySortBy}
+            sortDescending={historySortDescending}
+            onSort={handleHistorySort}
+            onPageChange={handleHistoryPageChange}
+            onPageSizeChange={handleHistoryPageSizeChange}
+            loading={historyLoading}
+            hasLoaded={hasHistoryLoaded}
+            error={historyError}
+            onRetry={handleHistoryRetry}
+            formatDate={formatDate}
+          />
+          
           {/* Unit information */}
           <section
             className="equipment-information-panel"
@@ -569,35 +598,6 @@ function EquipmentUnitDetailsContent({ id, unitId }) {
 
             </dl>
           </section>
-
-          {/* Current and upcoming rentals */}
-          <div
-            className={`equipment-table-content ${loading || error ? "is-loading" : ""
-              }`}
-            aria-busy={loading}
-            inert={loading || Boolean(error)}
-          >
-            <EquipmentUnitReservations
-              reservations={reservations}
-              formatDate={formatDate}
-            />
-          </div>
-
-          {/* Rental history */}
-          <EquipmentUnitRentalHistory
-            history={rentalHistory}
-            pagination={historyPagination}
-            sortBy={historySortBy}
-            sortDescending={historySortDescending}
-            onSort={handleHistorySort}
-            onPageChange={handleHistoryPageChange}
-            onPageSizeChange={handleHistoryPageSizeChange}
-            loading={historyLoading}
-            hasLoaded={hasHistoryLoaded}
-            error={historyError}
-            onRetry={handleHistoryRetry}
-            formatDate={formatDate}
-          />
         </>
       )}
 

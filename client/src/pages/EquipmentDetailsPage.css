@@ -326,3 +326,7 @@
     justify-content: space-between;
   }
 }
+
+.equipment-inventory + .equipment-information-panel {
+  margin-top: 24px;
+}

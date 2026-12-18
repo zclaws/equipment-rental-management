@@ -13,14 +13,46 @@ import EquipmentPage from "./pages/EquipmentPage";
 import CategoriesPage from "./pages/CategoriesPage";
 import EquipmentDetailsPage from "./pages/EquipmentDetailsPage";
 import EquipmentUnitDetailsPage from "./pages/EquipmentUnitDetailsPage";
-import CustomerPage from "./pages/CustomerPage";
+import CustomersPage from "./pages/CustomersPage";
 import RentalPage from "./pages/RentalPage";
 import LoginPage from "./pages/LoginPage";
+
+import { getCustomers } from "./services/customerApi";
+
 import "./App.css";
 
-function App() {
+// Temporary wrapper for the existing Rentals page.
+function RentalPageWrapper() {
   const [customers, setCustomers] = useState([]);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    async function fetchCustomers() {
+      try {
+        const data = await getCustomers();
+
+        if (!cancelled) {
+          setCustomers(data);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          console.error(error);
+        }
+      }
+    }
+
+    fetchCustomers();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  return <RentalPage customers={customers} />;
+}
+
+function App() {
   const [darkMode, setDarkMode] = useState(() => {
     const savedTheme = localStorage.getItem("theme");
 
@@ -37,53 +69,6 @@ function App() {
       darkMode ? "dark" : "light"
     );
   }, [darkMode]);
-
-  useEffect(() => {
-    async function fetchCustomers() {
-      try {
-        const response = await fetch(
-          "http://localhost:5065/api/Customers"
-        );
-
-        if (!response.ok) {
-          throw new Error("Failed to fetch customers");
-        }
-
-        const data = await response.json();
-
-        setCustomers(data);
-      } catch (error) {
-        console.error(error);
-      }
-    }
-
-    fetchCustomers();
-  }, []);
-
-  function handleCustomerCreated(newCustomer) {
-    setCustomers((currentCustomers) => [
-      ...currentCustomers,
-      newCustomer
-    ]);
-  }
-
-  function handleCustomerUpdated(updatedCustomer) {
-    setCustomers((currentCustomers) =>
-      currentCustomers.map((customer) =>
-        customer.id === updatedCustomer.id
-          ? updatedCustomer
-          : customer
-      )
-    );
-  }
-
-  function handleCustomerDeleted(customerId) {
-    setCustomers((currentCustomers) =>
-      currentCustomers.filter(
-        (customer) => customer.id !== customerId
-      )
-    );
-  }
 
   return (
     <BrowserRouter>
@@ -118,27 +103,18 @@ function App() {
 
           <Route
             path="/customers"
-            element={
-              <CustomerPage
-                customers={customers}
-                onCustomerCreated={handleCustomerCreated}
-                onCustomerUpdated={handleCustomerUpdated}
-                onCustomerDeleted={handleCustomerDeleted}
-              />
-            }
+            element={<CustomersPage />}
           />
 
           <Route
             path="/rentals"
-            element={
-              <RentalPage
-                customers={customers}
-              />
-            }
+            element={<RentalPageWrapper />}
           />
 
-          <Route path="/login" element={<LoginPage />} />
-
+          <Route
+            path="/login"
+            element={<LoginPage />}
+          />
         </Routes>
 
         <footer className="app-footer">

@@ -647,65 +647,6 @@ function EquipmentDetailsContent({ id }) {
             })}
           </section>
 
-          {/* Equipment information */}
-          <section className="equipment-information-panel">
-            <div className="equipment-information-header">
-              <h2>Equipment information</h2>
-
-              <p>
-                General information about this equipment.
-              </p>
-            </div>
-
-            <dl className="equipment-information-grid">
-              <div className="equipment-information-field">
-                <dt>Equipment code</dt>
-                <dd>{equipment.equipmentCode}</dd>
-              </div>
-
-              <div className="equipment-information-field">
-                <dt>Category</dt>
-                <dd>{equipment.categoryName}</dd>
-              </div>
-
-              <div className="equipment-information-field">
-                <dt>Daily rental rate</dt>
-
-                <dd>
-                  {formatPrice(equipment.dailyPrice)}
-
-                  <span className="equipment-price-unit">
-                    /day
-                  </span>
-                </dd>
-              </div>
-
-              <div className="equipment-information-field">
-                <dt>Retired units</dt>
-                <dd>{equipment.retiredQuantity}</dd>
-              </div>
-
-              <div className="equipment-information-field">
-                <dt>Created on</dt>
-                <dd>{formatDate(equipment.createdAt)}</dd>
-              </div>
-
-              <div className="equipment-information-field">
-                <dt>Last updated</dt>
-                <dd>{formatDate(equipment.updatedAt)}</dd>
-              </div>
-
-              <div className="equipment-information-field full-width">
-                <dt>Description</dt>
-
-                <dd className="equipment-description">
-                  {equipment.description ||
-                    "No description provided."}
-                </dd>
-              </div>
-            </dl>
-          </section>
-
           {/* Date-based availability */}
           <EquipmentAvailability
             key={`${equipment.id}-${refreshKey}`}
@@ -830,6 +771,64 @@ function EquipmentDetailsContent({ id }) {
                 loading={tableLoading || Boolean(tableError)}
               />
             )}
+          </section>
+          {/* Equipment information */}
+          <section className="equipment-information-panel">
+            <div className="equipment-information-header">
+              <h2>Equipment information</h2>
+
+              <p>
+                General information about this equipment.
+              </p>
+            </div>
+
+            <dl className="equipment-information-grid">
+              <div className="equipment-information-field">
+                <dt>Equipment code</dt>
+                <dd>{equipment.equipmentCode}</dd>
+              </div>
+
+              <div className="equipment-information-field">
+                <dt>Category</dt>
+                <dd>{equipment.categoryName}</dd>
+              </div>
+
+              <div className="equipment-information-field">
+                <dt>Daily rental rate</dt>
+
+                <dd>
+                  {formatPrice(equipment.dailyPrice)}
+
+                  <span className="equipment-price-unit">
+                    /day
+                  </span>
+                </dd>
+              </div>
+
+              <div className="equipment-information-field">
+                <dt>Retired units</dt>
+                <dd>{equipment.retiredQuantity}</dd>
+              </div>
+
+              <div className="equipment-information-field">
+                <dt>Created on</dt>
+                <dd>{formatDate(equipment.createdAt)}</dd>
+              </div>
+
+              <div className="equipment-information-field">
+                <dt>Last updated</dt>
+                <dd>{formatDate(equipment.updatedAt)}</dd>
+              </div>
+
+              <div className="equipment-information-field full-width">
+                <dt>Description</dt>
+
+                <dd className="equipment-description">
+                  {equipment.description ||
+                    "No description provided."}
+                </dd>
+              </div>
+            </dl>
           </section>
         </>
       )}

@@ -483,15 +483,15 @@
 }
 
 .equipment-availability-segment.available {
-  background: color-mix(in srgb, var(--success) 95%, var(--success-bg));
+  background: color-mix(in srgb, var(--success) 70%, var(--success-bg));
 }
 
 .equipment-availability-segment.rented {
-  background: color-mix(in srgb, var(--warning) 95%, var(--warning-bg));
+  background: color-mix(in srgb, var(--warning) 40%, var(--warning-bg));
 }
 
 .equipment-availability-segment.maintenance {
-  background: color-mix(in srgb, var(--danger) 90%, var(--danger-bg));
+  background: color-mix(in srgb, var(--danger) 80%, var(--danger-bg));
 }
 
 /* =========================

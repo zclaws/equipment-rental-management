@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using server.Data;
@@ -46,9 +47,8 @@ public class CustomersController : ControllerBase
 
                 TotalRentals = c.Rentals.Count(),
 
-                HasActiveRental = c.Rentals.Any(
-                    r => r.Status == "Active"
-                ),
+                HasActiveRental = c.Rentals.Any(r =>
+                    r.Status == "Active"),
 
                 c.CreatedAt,
                 c.UpdatedAt
@@ -78,6 +78,16 @@ public class CustomersController : ControllerBase
                     c.Rentals.Any(r =>
                         r.Status == "Active")),
 
+                CustomersBorrowing = g.Count(c =>
+                    c.Rentals.Any(r =>
+                        r.RentalItems.Any(ri =>
+                            ri.Status == RentalItemStatus.Active))),
+
+                CustomersWithReservations = g.Count(c =>
+                    c.Rentals.Any(r =>
+                        r.RentalItems.Any(ri =>
+                            ri.Status == RentalItemStatus.Reserved))),
+
                 CustomersWithOverdueRentals = g.Count(c =>
                     c.Rentals.Any(r =>
                         r.RentalItems.Any(ri =>
@@ -91,6 +101,8 @@ public class CustomersController : ControllerBase
             TotalCustomers = 0,
             ActiveCustomers = 0,
             CustomersWithActiveRentals = 0,
+            CustomersBorrowing = 0,
+            CustomersWithReservations = 0,
             CustomersWithOverdueRentals = 0
         });
     }
@@ -102,9 +114,9 @@ public class CustomersController : ControllerBase
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
 
-        // Default sorting: customers with open rentals first.
+        // Default sorting: most important rental activity first.
         var sortBy = string.IsNullOrWhiteSpace(request.SortBy)
-            ? "hasactiverental"
+            ? "rentalactivity"
             : request.SortBy.Trim().ToLowerInvariant();
 
         var sortDescending =
@@ -118,10 +130,18 @@ public class CustomersController : ControllerBase
             "customercode" or
             "totalrentals" or
             "hasactiverental" or
+            "rentalactivity" or
             "status" or
             "createdat"))
         {
             return BadRequest("Invalid sorting field.");
+        }
+
+        // Validate rental activity enum.
+        if (request.RentalActivity.HasValue &&
+            !Enum.IsDefined(request.RentalActivity.Value))
+        {
+            return BadRequest("Invalid rental activity.");
         }
 
         var query = _context.Customers
@@ -188,34 +208,96 @@ public class CustomersController : ControllerBase
             );
         }
 
-        // Customer status filter.
+        // Customer eligibility filter.
         if (request.IsActive.HasValue)
         {
             query = query.Where(c =>
                 c.IsActive == request.IsActive.Value);
         }
 
-        // Open rental filter.
-        if (request.HasActiveRental.HasValue)
-        {
-            query = query.Where(c =>
-                c.Rentals.Any(r => r.Status == "Active")
-                    == request.HasActiveRental.Value);
-        }
+        // Calculate rental activity information.
+        var activityQuery = query
+            .Select(c => new
+            {
+                c.Id,
+                c.FirstName,
+                c.LastName,
+                c.Email,
+                c.Phone,
+                c.IsActive,
+                c.CreatedAt,
+                c.UpdatedAt,
 
-        // Overdue rental filter.
-        if (request.HasOverdueRental.HasValue)
-        {
-            query = query.Where(c =>
-                c.Rentals.Any(r =>
+                TotalRentals = c.Rentals.Count(),
+
+                HasActiveRental = c.Rentals.Any(r =>
+                    r.Status == "Active"),
+
+                HasBorrowedEquipment = c.Rentals.Any(r =>
+                    r.RentalItems.Any(ri =>
+                        ri.Status == RentalItemStatus.Active)),
+
+                HasReservedEquipment = c.Rentals.Any(r =>
+                    r.RentalItems.Any(ri =>
+                        ri.Status == RentalItemStatus.Reserved)),
+
+                HasOverdueRental = c.Rentals.Any(r =>
                     r.RentalItems.Any(ri =>
                         ri.Status == RentalItemStatus.Active &&
                         ri.DueDate < today))
-                    == request.HasOverdueRental.Value);
+            })
+            .Select(c => new
+            {
+                c.Id,
+                c.FirstName,
+                c.LastName,
+                c.Email,
+                c.Phone,
+                c.IsActive,
+                c.CreatedAt,
+                c.UpdatedAt,
+                c.TotalRentals,
+                c.HasActiveRental,
+                c.HasBorrowedEquipment,
+                c.HasReservedEquipment,
+                c.HasOverdueRental,
+
+                RentalActivity =
+                    c.HasOverdueRental
+                        ? CustomerRentalActivity.Overdue
+                        : c.HasBorrowedEquipment
+                            ? CustomerRentalActivity.Borrowing
+                            : c.HasReservedEquipment
+                                ? CustomerRentalActivity.Reserved
+                                : CustomerRentalActivity.None
+            });
+
+        // Legacy open rental filter.
+        if (request.HasActiveRental.HasValue)
+        {
+            activityQuery = activityQuery.Where(c =>
+                c.HasActiveRental ==
+                    request.HasActiveRental.Value);
+        }
+
+        // Legacy overdue rental filter.
+        if (request.HasOverdueRental.HasValue)
+        {
+            activityQuery = activityQuery.Where(c =>
+                c.HasOverdueRental ==
+                    request.HasOverdueRental.Value);
+        }
+
+        // Rental activity filter.
+        if (request.RentalActivity.HasValue)
+        {
+            activityQuery = activityQuery.Where(c =>
+                c.RentalActivity ==
+                    request.RentalActivity.Value);
         }
 
         // Count matching customers.
-        var totalCount = await query.CountAsync();
+        var totalCount = await activityQuery.CountAsync();
 
         var totalPages = (int)Math.Ceiling(
             totalCount / (double)request.PageSize
@@ -227,34 +309,48 @@ public class CustomersController : ControllerBase
         );
 
         // Apply sorting.
-        IOrderedQueryable<Customer> sortedQuery = sortBy switch
+        var sortedQuery = sortBy switch
         {
             "customercode" => sortDescending
-                ? query.OrderByDescending(c => c.Id)
-                : query.OrderBy(c => c.Id),
+                ? activityQuery.OrderByDescending(c => c.Id)
+                : activityQuery.OrderBy(c => c.Id),
 
             "totalrentals" => sortDescending
-                ? query.OrderByDescending(c => c.Rentals.Count())
-                : query.OrderBy(c => c.Rentals.Count()),
+                ? activityQuery.OrderByDescending(c =>
+                    c.TotalRentals)
+                : activityQuery.OrderBy(c =>
+                    c.TotalRentals),
 
             "hasactiverental" => sortDescending
-                ? query.OrderByDescending(c =>
-                    c.Rentals.Any(r => r.Status == "Active"))
-                : query.OrderBy(c =>
-                    c.Rentals.Any(r => r.Status == "Active")),
+                ? activityQuery.OrderByDescending(c =>
+                    c.HasActiveRental)
+                : activityQuery.OrderBy(c =>
+                    c.HasActiveRental),
+
+            "rentalactivity" => sortDescending
+                ? activityQuery.OrderByDescending(c =>
+                    c.RentalActivity)
+                : activityQuery.OrderBy(c =>
+                    c.RentalActivity),
 
             "status" => sortDescending
-                ? query.OrderByDescending(c => c.IsActive)
-                : query.OrderBy(c => c.IsActive),
+                ? activityQuery.OrderByDescending(c =>
+                    c.IsActive)
+                : activityQuery.OrderBy(c =>
+                    c.IsActive),
 
             "createdat" => sortDescending
-                ? query.OrderByDescending(c => c.CreatedAt)
-                : query.OrderBy(c => c.CreatedAt),
+                ? activityQuery.OrderByDescending(c =>
+                    c.CreatedAt)
+                : activityQuery.OrderBy(c =>
+                    c.CreatedAt),
 
             _ => sortDescending
-                ? query.OrderByDescending(c => c.FirstName)
+                ? activityQuery.OrderByDescending(c =>
+                    c.FirstName)
                     .ThenByDescending(c => c.LastName)
-                : query.OrderBy(c => c.FirstName)
+                : activityQuery.OrderBy(c =>
+                    c.FirstName)
                     .ThenBy(c => c.LastName)
         };
 
@@ -265,35 +361,35 @@ public class CustomersController : ControllerBase
             .ThenBy(c => c.Id)
             .Skip((page - 1) * request.PageSize)
             .Take(request.PageSize)
-            .Select(c => new
-            {
-                c.Id,
-                CustomerCode = $"CUS-{c.Id:D4}",
-                c.FirstName,
-                c.LastName,
-                FullName = c.FirstName + " " + c.LastName,
-                c.Email,
-                c.Phone,
-                c.IsActive,
-
-                TotalRentals = c.Rentals.Count(),
-
-                HasActiveRental = c.Rentals.Any(r =>
-                    r.Status == "Active"),
-
-                HasOverdueRental = c.Rentals.Any(r =>
-                    r.RentalItems.Any(ri =>
-                        ri.Status == RentalItemStatus.Active &&
-                        ri.DueDate < today)),
-
-                c.CreatedAt,
-                c.UpdatedAt
-            })
             .ToListAsync();
+
+        // Format the response after database pagination.
+        var items = customers.Select(c => new
+        {
+            c.Id,
+            CustomerCode = $"CUS-{c.Id:D4}",
+            c.FirstName,
+            c.LastName,
+            FullName = c.FirstName + " " + c.LastName,
+            c.Email,
+            c.Phone,
+            c.IsActive,
+
+            c.TotalRentals,
+            c.HasActiveRental,
+            c.HasBorrowedEquipment,
+            c.HasReservedEquipment,
+            c.HasOverdueRental,
+
+            RentalActivity = c.RentalActivity.ToString(),
+
+            c.CreatedAt,
+            c.UpdatedAt
+        });
 
         return Ok(new PaginatedResponse<object>
         {
-            Items = customers.Cast<object>().ToList(),
+            Items = items.Cast<object>().ToList(),
             Page = page,
             PageSize = request.PageSize,
             TotalCount = totalCount
@@ -321,9 +417,8 @@ public class CustomersController : ControllerBase
 
                 TotalRentals = c.Rentals.Count(),
 
-                HasActiveRental = c.Rentals.Any(
-                    r => r.Status == "Active"
-                ),
+                HasActiveRental = c.Rentals.Any(r =>
+                    r.Status == "Active"),
 
                 ActiveRentalId = c.Rentals
                     .Where(r => r.Status == "Active")
@@ -333,14 +428,12 @@ public class CustomersController : ControllerBase
                 ReservedItems = c.Rentals
                     .SelectMany(r => r.RentalItems)
                     .Count(ri =>
-                        ri.Status == RentalItemStatus.Reserved
-                    ),
+                        ri.Status == RentalItemStatus.Reserved),
 
                 ActiveItems = c.Rentals
                     .SelectMany(r => r.RentalItems)
                     .Count(ri =>
-                        ri.Status == RentalItemStatus.Active
-                    ),
+                        ri.Status == RentalItemStatus.Active),
 
                 c.CreatedAt,
                 c.UpdatedAt
