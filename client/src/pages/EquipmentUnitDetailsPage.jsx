@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   Package,
   RefreshCw,
-  CalendarCheck,
   AlertTriangle,
   Pencil
 } from "lucide-react";
@@ -13,7 +12,7 @@ import {
 import {
   getEquipmentUnitById,
   getUnitReservations,
-  getUnitRentalHistory,
+  getPagedUnitRentalHistory,
   updateEquipmentUnitStatus
 } from "../services/equipmentApi";
 
@@ -24,16 +23,55 @@ import EquipmentUnitForm from "../components/equipment/EquipmentUnitForm";
 import EquipmentUnitActions from "../components/equipment/EquipmentUnitActions";
 import ConfirmationDialog from "../components/ConfirmationDialog";
 import EquipmentUnitRentalHistory from "../components/equipment/EquipmentUnitRentalHistory";
+import EquipmentUnitReservations from "../components/equipment/EquipmentUnitReservations";
 
 function EquipmentUnitDetailsPage() {
   const { id, unitId } = useParams();
 
+  return (
+    <EquipmentUnitDetailsContent
+      key={`${id}-${unitId}`}
+      id={id}
+      unitId={unitId}
+    />
+  );
+}
+
+function EquipmentUnitDetailsContent({ id, unitId }) {
+  // Unit details and outstanding reservations
   const [unit, setUnit] = useState(null);
   const [reservations, setReservations] = useState([]);
-  const [rentalHistory, setRentalHistory] = useState([]);
+
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [error, setError] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
+
+  // Rental history
+  const [rentalHistory, setRentalHistory] = useState([]);
+
+  const [historySortBy, setHistorySortBy] =
+    useState("historyDate");
+
+  const [historySortDescending, setHistorySortDescending] =
+    useState(true);
+
+  const [historyPage, setHistoryPage] = useState(1);
+  const [historyPageSize, setHistoryPageSize] = useState(10);
+
+  const [historyPagination, setHistoryPagination] = useState({
+    page: 1,
+    pageSize: 10,
+    totalCount: 0,
+    totalPages: 0
+  });
+
+  const [historyLoading, setHistoryLoading] = useState(true);
+  const [hasHistoryLoaded, setHasHistoryLoaded] = useState(false);
+  const [historyError, setHistoryError] = useState("");
+  const [historyRefreshKey, setHistoryRefreshKey] = useState(0);
+
+  // Forms and status actions
   const [showUnitForm, setShowUnitForm] = useState(false);
   const [pendingStatus, setPendingStatus] = useState(null);
   const [updatingStatus, setUpdatingStatus] = useState(false);
@@ -46,12 +84,10 @@ function EquipmentUnitDetailsPage() {
       try {
         const [
           unitData,
-          reservationData,
-          historyData
+          reservationData
         ] = await Promise.all([
           getEquipmentUnitById(unitId),
-          getUnitReservations(unitId),
-          getUnitRentalHistory(unitId)
+          getUnitReservations(unitId)
         ]);
 
         if (Number(unitData.equipmentId) !== Number(id)) {
@@ -63,7 +99,7 @@ function EquipmentUnitDetailsPage() {
         if (!cancelled) {
           setUnit(unitData);
           setReservations(reservationData);
-          setRentalHistory(historyData);
+          setHasLoaded(true);
           setError("");
         }
       } catch (error) {
@@ -84,10 +120,126 @@ function EquipmentUnitDetailsPage() {
     };
   }, [id, unitId, refreshKey]);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    async function fetchRentalHistory() {
+      try {
+        const data = await getPagedUnitRentalHistory(
+          unitId,
+          {
+            page: historyPage,
+            pageSize: historyPageSize,
+            sortBy: historySortBy,
+            sortDescending: historySortDescending
+          }
+        );
+
+        if (!cancelled) {
+          setRentalHistory(data.items);
+
+          setHistoryPagination({
+            page: data.page,
+            pageSize: data.pageSize,
+            totalCount: data.totalCount,
+            totalPages: data.totalPages
+          });
+
+          setHasHistoryLoaded(true);
+          setHistoryError("");
+
+          if (data.page !== historyPage) {
+            setHistoryPage(data.page);
+          }
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setHistoryError(error.message);
+        }
+      } finally {
+        if (!cancelled) {
+          setHistoryLoading(false);
+        }
+      }
+    }
+
+    fetchRentalHistory();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    unitId,
+    historyPage,
+    historyPageSize,
+    historySortBy,
+    historySortDescending,
+    refreshKey,
+    historyRefreshKey
+  ]);
+
+  function prepareHistoryRequest() {
+    setHistoryLoading(true);
+    setHistoryError("");
+  }
+
   function handleRefresh() {
     setLoading(true);
     setError("");
+
+    prepareHistoryRequest();
+
     setRefreshKey((previous) => previous + 1);
+  }
+
+  function handleHistoryRetry() {
+    prepareHistoryRequest();
+
+    setHistoryRefreshKey((previous) => previous + 1);
+  }
+
+  function handleHistorySort(field) {
+    prepareHistoryRequest();
+
+    if (historySortBy === field) {
+      setHistorySortDescending(
+        (previous) => !previous
+      );
+    } else {
+      setHistorySortBy(field);
+
+      setHistorySortDescending(
+        field === "rentalId" ||
+        field === "startDate" ||
+        field === "checkoutDate"
+      );
+    }
+
+    setHistoryPage(1);
+  }
+
+  function handleHistoryPageChange(nextPage) {
+    if (
+      nextPage === historyPage ||
+      nextPage < 1 ||
+      nextPage > historyPagination.totalPages
+    ) {
+      return;
+    }
+
+    prepareHistoryRequest();
+    setHistoryPage(nextPage);
+  }
+
+  function handleHistoryPageSizeChange(nextPageSize) {
+    if (nextPageSize === historyPageSize) {
+      return;
+    }
+
+    prepareHistoryRequest();
+
+    setHistoryPageSize(nextPageSize);
+    setHistoryPage(1);
   }
 
   function handleUnitSaved() {
@@ -191,6 +343,9 @@ function EquipmentUnitDetailsPage() {
     }
   };
 
+  const isRefreshing = loading || historyLoading;
+  const isInitialLoading = !hasLoaded && loading;
+
   return (
     <main className="equipment-details-page">
 
@@ -204,14 +359,14 @@ function EquipmentUnitDetailsPage() {
       </Link>
 
       {/* Loading */}
-      {loading && (
+      {isInitialLoading && (
         <div className="equipment-message">
           Loading unit details...
         </div>
       )}
 
       {/* Error */}
-      {!loading && error && (
+      {error && (
         <>
           <div
             className="equipment-error"
@@ -224,6 +379,7 @@ function EquipmentUnitDetailsPage() {
             type="button"
             className="equipment-secondary-button"
             onClick={handleRefresh}
+            disabled={isRefreshing}
           >
             <RefreshCw size={17} />
             Try again
@@ -231,7 +387,7 @@ function EquipmentUnitDetailsPage() {
         </>
       )}
 
-      {!loading && !error && unit && (
+      {!error && unit && (
         <>
           {/* Page header */}
           <header className="equipment-details-header">
@@ -261,16 +417,27 @@ function EquipmentUnitDetailsPage() {
                 type="button"
                 className="equipment-secondary-button"
                 onClick={handleRefresh}
+                disabled={isRefreshing}
                 aria-label="Refresh unit details"
                 title="Refresh unit details"
               >
-                <RefreshCw size={18} />
+                <RefreshCw
+                  size={18}
+                  className={
+                    isRefreshing
+                      ? "equipment-refresh-spinning"
+                      : ""
+                  }
+                />
               </button>
+
               <button
                 type="button"
                 className="equipment-primary-button"
                 onClick={() => setShowUnitForm(true)}
                 disabled={
+                  loading ||
+                  Boolean(error) ||
                   unit.status === "Rented" ||
                   unit.status === "Retired"
                 }
@@ -285,11 +452,14 @@ function EquipmentUnitDetailsPage() {
                 <Pencil size={17} />
                 Edit unit
               </button>
-              <EquipmentUnitActions
-                unit={unit}
-                reservations={reservations}
-                onSelectAction={handleSelectStatus}
-              />
+
+              <div inert={loading || Boolean(error)}>
+                <EquipmentUnitActions
+                  unit={unit}
+                  reservations={reservations}
+                  onSelectAction={handleSelectStatus}
+                />
+              </div>
             </div>
           </header>
 
@@ -314,7 +484,10 @@ function EquipmentUnitDetailsPage() {
           )}
 
           {/* Unit information */}
-          <section className="equipment-information-panel">
+          <section
+            className="equipment-information-panel"
+            aria-busy={loading}
+          >
             <div className="equipment-information-header">
               <h2>Unit information</h2>
 
@@ -398,99 +571,31 @@ function EquipmentUnitDetailsPage() {
           </section>
 
           {/* Current and upcoming rentals */}
-          <section className="equipment-inventory">
-            <div className="equipment-inventory-header">
-              <div>
-                <h2>Current and upcoming rentals</h2>
-
-                <p>
-                  Outstanding reservations and rentals
-                  for this unit.
-                </p>
-              </div>
-
-              <span className="equipment-type-count">
-                {reservations.length} records
-              </span>
-            </div>
-
-            {reservations.length === 0 ? (
-              <div className="equipment-empty">
-                <CalendarCheck size={36} />
-
-                <h3>No outstanding rentals</h3>
-
-                <p>
-                  This unit has no active rentals
-                  or reservations.
-                </p>
-              </div>
-            ) : (
-              <div className="equipment-table-wrapper">
-                <table className="equipment-table equipment-reservations-table">
-                  <thead>
-                    <tr>
-                      <th>Rental ID</th>
-                      <th>Customer</th>
-                      <th>Start date</th>
-                      <th>Due date</th>
-                      <th>Status</th>
-                      <th>Attention</th>
-                    </tr>
-                  </thead>
-
-                  <tbody>
-                    {reservations.map((reservation) => (
-                      <tr key={reservation.id}>
-                        <td>
-                          #{reservation.rentalId}
-                        </td>
-
-                        <td>
-                          {reservation.customerName}
-                        </td>
-
-                        <td>
-                          {formatDate(reservation.startDate)}
-                        </td>
-
-                        <td>
-                          {formatDate(reservation.dueDate)}
-                        </td>
-
-                        <td>
-                          <span
-                            className={`equipment-reservation-status ${reservation.status.toLowerCase()}`}
-                          >
-                            {reservation.status}
-                          </span>
-                        </td>
-
-                        <td>
-                          {reservation.requiresAttention ? (
-                            <span className="equipment-reservation-warning">
-                              <AlertTriangle size={16} />
-                              Requires attention
-                            </span>
-                          ) : (
-                            "—"
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-
-            <div className="equipment-inventory-footer">
-              Showing {reservations.length} outstanding records
-            </div>
-          </section>
+          <div
+            className={`equipment-table-content ${loading || error ? "is-loading" : ""
+              }`}
+            aria-busy={loading}
+            inert={loading || Boolean(error)}
+          >
+            <EquipmentUnitReservations
+              reservations={reservations}
+              formatDate={formatDate}
+            />
+          </div>
 
           {/* Rental history */}
           <EquipmentUnitRentalHistory
             history={rentalHistory}
+            pagination={historyPagination}
+            sortBy={historySortBy}
+            sortDescending={historySortDescending}
+            onSort={handleHistorySort}
+            onPageChange={handleHistoryPageChange}
+            onPageSizeChange={handleHistoryPageSizeChange}
+            loading={historyLoading}
+            hasLoaded={hasHistoryLoaded}
+            error={historyError}
+            onRetry={handleHistoryRetry}
             formatDate={formatDate}
           />
         </>

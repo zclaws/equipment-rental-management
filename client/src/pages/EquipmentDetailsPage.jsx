@@ -12,14 +12,13 @@ import {
   ShoppingBag,
   Wrench,
   RefreshCw,
-  SearchX,
   Pencil,
   Plus
 } from "lucide-react";
 
 import {
   getEquipmentById,
-  getEquipmentUnits,
+  getPagedEquipmentUnits,
   getCategories,
   updateEquipmentStatus,
   deleteEquipment
@@ -27,34 +26,80 @@ import {
 
 import "./EquipmentPage.css";
 import "./EquipmentDetailsPage.css";
+
 import EquipmentUnitFilters from "../components/equipment/EquipmentUnitFilters";
+import EquipmentUnitTable from "../components/equipment/EquipmentUnitTable";
 import EquipmentForm from "../components/equipment/EquipmentForm";
 import EquipmentUnitForm from "../components/equipment/EquipmentUnitForm";
 import EquipmentActions from "../components/equipment/EquipmentActions";
 import ConfirmationDialog from "../components/ConfirmationDialog";
 import EquipmentAvailability from "../components/equipment/EquipmentAvailability";
-
+import Pagination from "../components/Pagination";
+import useDebounce from "../hooks/useDebounce";
 
 function EquipmentDetailsPage() {
   const { id } = useParams();
+
+  return (
+    <EquipmentDetailsContent
+      key={id}
+      id={id}
+    />
+  );
+}
+
+function EquipmentDetailsContent({ id }) {
   const navigate = useNavigate();
 
+  // Equipment information
   const [equipment, setEquipment] = useState(null);
+  const [categories, setCategories] = useState([]);
+
+  // Equipment units
   const [units, setUnits] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [refreshKey, setRefreshKey] = useState(0);
+
+  // Search and filters
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [conditionFilter, setConditionFilter] = useState("all");
-  const [categories, setCategories] = useState([]);
+
+  const debouncedSearch = useDebounce(search);
+
+  // Sorting
+  const [sortBy, setSortBy] = useState("assetTag");
+  const [sortDescending, setSortDescending] = useState(false);
+
+  // Pagination
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  const [pagination, setPagination] = useState({
+    page: 1,
+    pageSize: 10,
+    totalCount: 0,
+    totalPages: 0
+  });
+
+  // Loading and errors
+  const [loading, setLoading] = useState(true);
+  const [tableLoading, setTableLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
+  const [hasTableLoaded, setHasTableLoaded] = useState(false);
+
+  const [error, setError] = useState("");
+  const [tableError, setTableError] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  // Forms
   const [showEquipmentForm, setShowEquipmentForm] = useState(false);
   const [showUnitForm, setShowUnitForm] = useState(false);
+
+  // Equipment actions
   const [pendingAction, setPendingAction] = useState(null);
   const [processingAction, setProcessingAction] = useState(false);
   const [actionError, setActionError] = useState("");
 
-
+  // Fetch equipment information
   useEffect(() => {
     let cancelled = false;
 
@@ -62,18 +107,16 @@ function EquipmentDetailsPage() {
       try {
         const [
           equipmentData,
-          unitsData,
           categoriesData
         ] = await Promise.all([
           getEquipmentById(id),
-          getEquipmentUnits(id),
           getCategories()
         ]);
 
         if (!cancelled) {
           setEquipment(equipmentData);
-          setUnits(unitsData);
           setCategories(categoriesData);
+          setHasLoaded(true);
           setError("");
         }
       } catch (error) {
@@ -94,12 +137,88 @@ function EquipmentDetailsPage() {
     };
   }, [id, refreshKey]);
 
+  // Fetch paginated equipment units
+  useEffect(() => {
+    let cancelled = false;
+
+    if (search !== debouncedSearch) {
+      return;
+    }
+
+    async function fetchEquipmentUnits() {
+      try {
+        const data = await getPagedEquipmentUnits(id, {
+          page,
+          pageSize,
+          search: debouncedSearch,
+          status: statusFilter,
+          condition: conditionFilter,
+          sortBy,
+          sortDescending
+        });
+
+        if (!cancelled) {
+          setUnits(data.items);
+
+          setPagination({
+            page: data.page,
+            pageSize: data.pageSize,
+            totalCount: data.totalCount,
+            totalPages: data.totalPages
+          });
+
+          setHasTableLoaded(true);
+          setTableError("");
+
+          if (data.page !== page) {
+            setPage(data.page);
+          }
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setTableError(error.message);
+        }
+      } finally {
+        if (!cancelled) {
+          setTableLoading(false);
+        }
+      }
+    }
+
+    fetchEquipmentUnits();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    id,
+    page,
+    pageSize,
+    search,
+    debouncedSearch,
+    statusFilter,
+    conditionFilter,
+    sortBy,
+    sortDescending,
+    refreshKey
+  ]);
+
+  // Loading helpers
+  function prepareTableRequest() {
+    setTableLoading(true);
+    setTableError("");
+  }
+
   function handleRefresh() {
     setLoading(true);
     setError("");
+
+    prepareTableRequest();
+
     setRefreshKey((previous) => previous + 1);
   }
 
+  // Form handlers
   function handleEquipmentSaved() {
     setShowEquipmentForm(false);
     handleRefresh();
@@ -116,6 +235,100 @@ function EquipmentDetailsPage() {
     handleRefresh();
   }
 
+  // Search and filter handlers
+  function handleSearchChange(value) {
+    if (value === search) {
+      return;
+    }
+
+    prepareTableRequest();
+
+    setSearch(value);
+    setPage(1);
+  }
+
+  function handleStatusChange(value) {
+    if (value === statusFilter) {
+      return;
+    }
+
+    prepareTableRequest();
+
+    setStatusFilter(value);
+    setPage(1);
+  }
+
+  function handleConditionChange(value) {
+    if (value === conditionFilter) {
+      return;
+    }
+
+    prepareTableRequest();
+
+    setConditionFilter(value);
+    setPage(1);
+  }
+
+  function resetFilters() {
+    if (
+      search === "" &&
+      statusFilter === "all" &&
+      conditionFilter === "all" &&
+      page === 1
+    ) {
+      return;
+    }
+
+    prepareTableRequest();
+
+    setSearch("");
+    setStatusFilter("all");
+    setConditionFilter("all");
+    setPage(1);
+  }
+
+  // Sorting handler
+  function handleSort(field) {
+    prepareTableRequest();
+
+    if (sortBy === field) {
+      setSortDescending((previous) => !previous);
+    } else {
+      setSortBy(field);
+
+      // Purchase date defaults to newest first
+      setSortDescending(field === "purchaseDate");
+    }
+
+    setPage(1);
+  }
+
+  // Pagination handlers
+  function handlePageChange(newPage) {
+    if (
+      newPage === page ||
+      newPage < 1 ||
+      newPage > pagination.totalPages
+    ) {
+      return;
+    }
+
+    prepareTableRequest();
+    setPage(newPage);
+  }
+
+  function handlePageSizeChange(newPageSize) {
+    if (newPageSize === pageSize) {
+      return;
+    }
+
+    prepareTableRequest();
+
+    setPageSize(newPageSize);
+    setPage(1);
+  }
+
+  // Formatting helpers
   function formatPrice(price) {
     if (price === null || price === undefined) {
       return "—";
@@ -140,6 +353,12 @@ function EquipmentDetailsPage() {
     });
   }
 
+  // All associated units, including retired units
+  const totalAssociatedUnits = equipment
+    ? equipment.totalQuantity + equipment.retiredQuantity
+    : 0;
+
+  // Inventory statistics
   const statistics = equipment
     ? [
       {
@@ -169,36 +388,14 @@ function EquipmentDetailsPage() {
     ]
     : [];
 
-  const filteredUnits = units.filter((unit) => {
-    const matchesSearch = unit.assetTag
-      .toLowerCase()
-      .includes(search.trim().toLowerCase());
-
-    const matchesStatus =
-      statusFilter === "all" ||
-      unit.status === statusFilter;
-
-    const matchesCondition =
-      conditionFilter === "all" ||
-      unit.condition === conditionFilter;
-
-    return (
-      matchesSearch &&
-      matchesStatus &&
-      matchesCondition
-    );
-  });
-
-  function resetFilters() {
-    setSearch("");
-    setStatusFilter("all");
-    setConditionFilter("all");
-  }
-
+  // Equipment lifecycle actions
   function handleSelectAction(action) {
     setActionError("");
 
-    if (action === "delete" && units.length > 0) {
+    if (
+      action === "delete" &&
+      totalAssociatedUnits > 0
+    ) {
       setPendingAction("deleteBlocked");
       return;
     }
@@ -281,7 +478,7 @@ function EquipmentDetailsPage() {
     deleteBlocked: {
       title: "Equipment cannot be deleted",
       message:
-        `${equipment?.name} has ${units.length} associated ` +
+        `${equipment?.name} has ${totalAssociatedUnits} associated ` +
         "physical unit(s). Equipment with associated units " +
         "cannot be deleted. " +
         (
@@ -296,6 +493,14 @@ function EquipmentDetailsPage() {
     }
   };
 
+  const isRefreshing = loading || tableLoading;
+
+  const isInitialLoading =
+    !hasLoaded && loading;
+
+  const isInitialTableLoading =
+    !hasTableLoaded && tableLoading;
+
   return (
     <main className="equipment-details-page">
 
@@ -308,15 +513,15 @@ function EquipmentDetailsPage() {
         Back to equipment
       </Link>
 
-      {/* Loading */}
-      {loading && (
+      {/* Initial loading */}
+      {isInitialLoading && (
         <div className="equipment-message">
           Loading equipment details...
         </div>
       )}
 
-      {/* Error */}
-      {!loading && error && (
+      {/* Equipment information error */}
+      {error && (
         <>
           <div
             className="equipment-error"
@@ -329,6 +534,7 @@ function EquipmentDetailsPage() {
             type="button"
             className="equipment-secondary-button"
             onClick={handleRefresh}
+            disabled={isRefreshing}
           >
             <RefreshCw size={17} />
             Try again
@@ -336,7 +542,7 @@ function EquipmentDetailsPage() {
         </>
       )}
 
-      {!loading && !error && equipment && (
+      {hasLoaded && equipment && (
         <>
           {/* Page header */}
           <header className="equipment-details-header">
@@ -358,8 +564,8 @@ function EquipmentDetailsPage() {
 
                 <span
                   className={`equipment-status ${equipment.isActive
-                    ? "active"
-                    : "inactive"
+                      ? "active"
+                      : "inactive"
                     }`}
                 >
                   <span className="equipment-status-dot" />
@@ -376,24 +582,36 @@ function EquipmentDetailsPage() {
                 type="button"
                 className="equipment-secondary-button"
                 onClick={handleRefresh}
+                disabled={isRefreshing}
                 aria-label="Refresh equipment details"
                 title="Refresh equipment details"
               >
-                <RefreshCw size={18} />
+                <RefreshCw
+                  size={18}
+                  className={
+                    isRefreshing
+                      ? "equipment-refresh-spinning"
+                      : ""
+                  }
+                />
               </button>
 
               <button
                 type="button"
                 className="equipment-primary-button"
                 onClick={() => setShowEquipmentForm(true)}
+                disabled={loading || Boolean(error)}
               >
                 <Pencil size={17} />
                 Edit equipment
               </button>
-              <EquipmentActions
-                equipment={equipment}
-                onSelectAction={handleSelectAction}
-              />
+
+              <div inert={loading || Boolean(error)}>
+                <EquipmentActions
+                  equipment={equipment}
+                  onSelectAction={handleSelectAction}
+                />
+              </div>
             </div>
           </header>
 
@@ -401,6 +619,7 @@ function EquipmentDetailsPage() {
           <section
             className="equipment-statistics"
             aria-label="Inventory statistics"
+            aria-busy={loading}
           >
             {statistics.map((statistic) => {
               const Icon = statistic.icon;
@@ -432,6 +651,7 @@ function EquipmentDetailsPage() {
           <section className="equipment-information-panel">
             <div className="equipment-information-header">
               <h2>Equipment information</h2>
+
               <p>
                 General information about this equipment.
               </p>
@@ -450,8 +670,10 @@ function EquipmentDetailsPage() {
 
               <div className="equipment-information-field">
                 <dt>Daily rental rate</dt>
+
                 <dd>
                   {formatPrice(equipment.dailyPrice)}
+
                   <span className="equipment-price-unit">
                     /day
                   </span>
@@ -486,15 +708,19 @@ function EquipmentDetailsPage() {
 
           {/* Date-based availability */}
           <EquipmentAvailability
-            key={equipment.id}
+            key={`${equipment.id}-${refreshKey}`}
             equipment={equipment}
           />
 
           {/* Physical equipment units */}
-          <section className="equipment-inventory">
+          <section
+            className="equipment-inventory"
+            aria-busy={tableLoading}
+          >
             <div className="equipment-inventory-header">
               <div>
                 <h2>Equipment units</h2>
+
                 <p>
                   Individual physical units associated with
                   this equipment.
@@ -503,14 +729,18 @@ function EquipmentDetailsPage() {
 
               <div className="equipment-units-actions">
                 <span className="equipment-type-count">
-                  {units.length} units
+                  {totalAssociatedUnits} units
                 </span>
 
                 <button
                   type="button"
                   className="equipment-primary-button"
                   onClick={() => setShowUnitForm(true)}
-                  disabled={!equipment.isActive}
+                  disabled={
+                    !equipment.isActive ||
+                    loading ||
+                    Boolean(error)
+                  }
                   title={
                     !equipment.isActive
                       ? "Reactivate this equipment before adding units"
@@ -523,116 +753,88 @@ function EquipmentDetailsPage() {
               </div>
             </div>
 
-            {units.length > 0 && (
+            {/* Search and filters */}
+            {totalAssociatedUnits > 0 && (
               <EquipmentUnitFilters
                 search={search}
-                setSearch={setSearch}
+                setSearch={handleSearchChange}
                 statusFilter={statusFilter}
-                setStatusFilter={setStatusFilter}
+                setStatusFilter={handleStatusChange}
                 conditionFilter={conditionFilter}
-                setConditionFilter={setConditionFilter}
+                setConditionFilter={handleConditionChange}
                 onReset={resetFilters}
               />
             )}
 
-            {units.length === 0 ? (
-              <div className="equipment-empty">
-                <Package size={36} />
-
-                <h3>No equipment units</h3>
-
-                <p>
-                  No physical units have been added yet.
-                </p>
-              </div>
-            ) : filteredUnits.length === 0 ? (
-              <div className="equipment-empty">
-                <SearchX size={36} />
-
-                <h3>No matching units</h3>
-
-                <p>
-                  Try changing your search or filters.
-                </p>
+            {/* Table error */}
+            {tableError && (
+              <div className="equipment-table-error">
+                <div
+                  className="equipment-error"
+                  role="alert"
+                >
+                  {tableError}
+                </div>
 
                 <button
                   type="button"
-                  className="equipment-clear-filters"
-                  onClick={resetFilters}
+                  className="equipment-secondary-button"
+                  onClick={handleRefresh}
+                  disabled={isRefreshing}
                 >
-                  Clear filters
+                  <RefreshCw size={17} />
+                  Try again
                 </button>
-              </div>
-            ) : (
-              <div className="equipment-table-wrapper">
-                <table className="equipment-table equipment-units-table">
-                  <thead>
-                    <tr>
-                      <th>Asset tag</th>
-                      <th>Condition</th>
-                      <th>Status</th>
-                      <th>Purchase date</th>
-                      <th>Purchase price</th>
-                    </tr>
-                  </thead>
-
-                  <tbody>
-                    {filteredUnits.map((unit) => (
-                      <tr
-                        key={unit.id}
-                        className="equipment-clickable-row"
-                        onClick={() =>
-                          navigate(`/equipment/${id}/units/${unit.id}`)
-                        }
-                      >
-                        <td>
-                          <div className="equipment-unit-tag">
-                            <Package size={17} />
-                            <strong>{unit.assetTag}</strong>
-                          </div>
-                        </td>
-
-                        <td>
-                          <span
-                            className={`equipment-condition-badge ${unit.condition.toLowerCase()}`}
-                          >
-                            {unit.condition}
-                          </span>
-                        </td>
-
-                        <td>
-                          <span
-                            className={`equipment-unit-status ${unit.status.toLowerCase()}`}
-                          >
-                            <span className="equipment-status-dot" />
-
-                            {unit.status}
-                          </span>
-                        </td>
-
-                        <td>
-                          {formatDate(unit.purchaseDate)}
-                        </td>
-
-                        <td>
-                          {formatPrice(unit.purchasePrice)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
               </div>
             )}
 
-            <div className="equipment-inventory-footer">
-              Showing {filteredUnits.length} of {units.length} units
-              {" · "}
-              {equipment.retiredQuantity} retired
-            </div>
+            {/* Initial table loading */}
+            {isInitialTableLoading && (
+              <div className="equipment-message">
+                Loading equipment units...
+              </div>
+            )}
+
+            {/* Equipment units table */}
+            {hasTableLoaded && (
+              <div
+                className={`equipment-table-content ${tableLoading || tableError
+                    ? "is-loading"
+                    : ""
+                  }`}
+                inert={tableLoading || Boolean(tableError)}
+              >
+                <EquipmentUnitTable
+                  equipmentId={id}
+                  units={units}
+                  totalAssociatedUnits={totalAssociatedUnits}
+                  sortBy={sortBy}
+                  sortDescending={sortDescending}
+                  onSort={handleSort}
+                  onReset={resetFilters}
+                  formatDate={formatDate}
+                  formatPrice={formatPrice}
+                />
+              </div>
+            )}
+
+            {/* Pagination */}
+            {hasTableLoaded && totalAssociatedUnits > 0 && (
+              <Pagination
+                page={pagination.page}
+                pageSize={pagination.pageSize}
+                totalCount={pagination.totalCount}
+                totalPages={pagination.totalPages}
+                onPageChange={handlePageChange}
+                onPageSizeChange={handlePageSizeChange}
+                loading={tableLoading || Boolean(tableError)}
+              />
+            )}
           </section>
         </>
       )}
 
+      {/* Edit equipment form */}
       {showEquipmentForm && equipment && (
         <EquipmentForm
           equipment={equipment}
@@ -642,6 +844,7 @@ function EquipmentDetailsPage() {
         />
       )}
 
+      {/* Add equipment units form */}
       {showUnitForm && equipment && (
         <EquipmentUnitForm
           equipment={equipment}
@@ -650,6 +853,7 @@ function EquipmentDetailsPage() {
         />
       )}
 
+      {/* Equipment action confirmation */}
       {pendingAction && equipment && (
         <ConfirmationDialog
           {...equipmentActions[pendingAction]}

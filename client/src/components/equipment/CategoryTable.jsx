@@ -4,8 +4,13 @@ import {
   Trash2
 } from "lucide-react";
 
+import SortableTableHeader from "../SortableTableHeader";
+
 function CategoryTable({
   categories,
+  sortBy,
+  sortDescending,
+  onSort,
   onEdit,
   onDelete
 }) {
@@ -14,9 +19,24 @@ function CategoryTable({
       <table className="equipment-table category-table">
         <thead>
           <tr>
-            <th>Category</th>
+            <SortableTableHeader
+              label="Category"
+              field="name"
+              sortBy={sortBy}
+              sortDescending={sortDescending}
+              onSort={onSort}
+            />
+
             <th>Description</th>
-            <th>Equipment types</th>
+
+            <SortableTableHeader
+              label="Equipment types"
+              field="equipmentCount"
+              sortBy={sortBy}
+              sortDescending={sortDescending}
+              onSort={onSort}
+            />
+
             <th>Actions</th>
           </tr>
         </thead>

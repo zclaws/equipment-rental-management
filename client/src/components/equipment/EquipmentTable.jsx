@@ -3,16 +3,48 @@ import {
   ChevronRight,
   SearchX
 } from "lucide-react";
+
 import { Link, useNavigate } from "react-router-dom";
 
-function EquipmentTable({ equipment }) {
+import SortableTableHeader from "../SortableTableHeader";
+
+function EquipmentTable({
+  equipment,
+  sortBy,
+  sortDescending,
+  onSort
+}) {
   const navigate = useNavigate();
+
   function formatPrice(price) {
     return new Intl.NumberFormat("en-CA", {
       style: "currency",
       currency: "CAD"
     }).format(price);
   }
+
+  const columns = [
+    {
+      label: "Equipment",
+      field: "name"
+    },
+    {
+      label: "Category",
+      field: "category"
+    },
+    {
+      label: "Daily rate",
+      field: "dailyPrice"
+    },
+    {
+      label: "Availability",
+      field: "availability"
+    },
+    {
+      label: "Status",
+      field: "status"
+    }
+  ];
 
   if (equipment.length === 0) {
     return (
@@ -33,11 +65,17 @@ function EquipmentTable({ equipment }) {
       <table className="equipment-table">
         <thead>
           <tr>
-            <th>Equipment</th>
-            <th>Category</th>
-            <th>Daily rate</th>
-            <th>Availability</th>
-            <th>Status</th>
+            {columns.map((column) => (
+              <SortableTableHeader
+                key={column.field}
+                label={column.label}
+                field={column.field}
+                sortBy={sortBy}
+                sortDescending={sortDescending}
+                onSort={onSort}
+              />
+            ))}
+
             <th aria-label="Actions"></th>
           </tr>
         </thead>
@@ -65,9 +103,10 @@ function EquipmentTable({ equipment }) {
               <tr
                 key={item.id}
                 className="equipment-clickable-row"
-                onClick={() => navigate(`/equipment/${item.id}`)}
+                onClick={() =>
+                  navigate(`/equipment/${item.id}`)
+                }
               >
-
                 {/* Equipment name */}
                 <td>
                   <div className="equipment-table-name">
@@ -95,6 +134,7 @@ function EquipmentTable({ equipment }) {
                   <span className="equipment-price">
                     {formatPrice(item.dailyPrice)}
                   </span>
+
                   <span className="equipment-price-unit">
                     /day
                   </span>
@@ -104,7 +144,9 @@ function EquipmentTable({ equipment }) {
                 <td>
                   <div className="equipment-availability">
                     <span>
-                      <strong>{item.availableQuantity}</strong>
+                      <strong>
+                        {item.availableQuantity}
+                      </strong>
                       {" / "}
                       {item.totalQuantity} units
                     </span>
@@ -158,18 +200,19 @@ function EquipmentTable({ equipment }) {
                     className="equipment-details-button"
                     aria-label={`View ${item.name}`}
                     title="View equipment details"
-                    onClick={(event) => event.stopPropagation()}
+                    onClick={(event) =>
+                      event.stopPropagation()
+                    }
                   >
                     <ChevronRight size={20} />
                   </Link>
                 </td>
-
               </tr>
             );
           })}
         </tbody>
       </table>
-    </div >
+    </div>
   );
 }
 

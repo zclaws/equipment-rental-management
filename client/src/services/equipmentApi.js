@@ -82,6 +82,41 @@ export function deleteEquipment(id) {
   });
 }
 
+export function getPagedEquipment({
+  page = 1,
+  pageSize = 10,
+  search = "",
+  categoryId = "all",
+  status = "all",
+  sortBy = "name",
+  sortDescending = false
+} = {}) {
+  const params = new URLSearchParams({
+    page: String(page),
+    pageSize: String(pageSize),
+    sortBy,
+    sortDescending: String(sortDescending)
+  });
+
+  if (search.trim()) {
+    params.set("search", search.trim());
+  }
+
+  if (categoryId !== "all") {
+    params.set("categoryId", categoryId);
+  }
+
+  if (status !== "all") {
+    params.set("isActive", String(status === "active"));
+  }
+
+  return request(`/Equipment/paged?${params}`);
+}
+
+export function getEquipmentStatistics() {
+  return request("/Equipment/statistics");
+}
+
 // =========================
 // Categories
 // =========================
@@ -145,6 +180,42 @@ export function updateEquipmentUnitStatus(id, status) {
   });
 }
 
+export function getPagedEquipmentUnits(
+  equipmentId,
+  {
+    page = 1,
+    pageSize = 10,
+    search = "",
+    status = "all",
+    condition = "all",
+    sortBy = "assetTag",
+    sortDescending = false
+  } = {}
+) {
+  const params = new URLSearchParams({
+    page: String(page),
+    pageSize: String(pageSize),
+    sortBy,
+    sortDescending: String(sortDescending)
+  });
+
+  if (search.trim()) {
+    params.set("search", search.trim());
+  }
+
+  if (status !== "all") {
+    params.set("status", status);
+  }
+
+  if (condition !== "all") {
+    params.set("condition", condition);
+  }
+
+  return request(
+    `/EquipmentUnit/equipment/${equipmentId}/paged?${params}`
+  );
+}
+
 // =========================
 // Reservations
 // =========================
@@ -155,6 +226,27 @@ export function getUnitReservations(id) {
 
 export function getUnitRentalHistory(id) {
   return request(`/EquipmentUnit/${id}/history`);
+}
+
+export function getPagedUnitRentalHistory(
+  id,
+  {
+    page = 1,
+    pageSize = 10,
+    sortBy = "historyDate",
+    sortDescending = true
+  } = {}
+) {
+  const params = new URLSearchParams({
+    page: String(page),
+    pageSize: String(pageSize),
+    sortBy,
+    sortDescending: String(sortDescending)
+  });
+
+  return request(
+    `/EquipmentUnit/${id}/history/paged?${params}`
+  );
 }
 
 // =========================

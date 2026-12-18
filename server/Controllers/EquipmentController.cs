@@ -67,6 +67,170 @@ public class EquipmentController : ControllerBase
         return Ok(equipment);
     }
 
+    // GET: api/Equipment/paged
+    [HttpGet("paged")]
+    public async Task<IActionResult> GetPagedEquipment(
+        [FromQuery] EquipmentQuery request)
+    {
+        var query = _context.Equipment
+            .AsNoTracking()
+            .AsQueryable();
+
+        // Validate sorting field
+        var sortBy = string.IsNullOrWhiteSpace(request.SortBy)
+            ? "name"
+            : request.SortBy.Trim().ToLowerInvariant();
+
+        var allowedSortFields = new[]
+        {
+            "name",
+            "category",
+            "dailyprice",
+            "availability",
+            "status"
+        };
+
+        if (!allowedSortFields.Contains(sortBy))
+        {
+            return BadRequest("Invalid sorting field.");
+        }
+
+        // Search
+        if (!string.IsNullOrWhiteSpace(request.Search))
+        {
+            var search = request.Search.Trim();
+
+            // Escape PostgreSQL LIKE wildcard characters
+            var escapedSearch = search
+                .Replace("\\", "\\\\")
+                .Replace("%", "\\%")
+                .Replace("_", "\\_");
+
+            var pattern = $"%{escapedSearch}%";
+
+            query = query.Where(e =>
+                EF.Functions.ILike(e.Name, pattern, "\\") ||
+                EF.Functions.ILike(
+                EF.Functions.Collate(e.Category!.Name, "C"),
+                pattern,
+                "\\"
+                ) ||
+                EF.Functions.ILike(
+                    "EQ-" +
+                    e.Id.ToString().PadLeft(4, '0'),
+                    pattern,
+                    "\\"
+                )
+            );
+        }
+
+        // Category filter
+        if (request.CategoryId.HasValue)
+        {
+            query = query.Where(e =>
+                e.CategoryId == request.CategoryId.Value
+            );
+        }
+
+        // Active/inactive filter
+        if (request.IsActive.HasValue)
+        {
+            query = query.Where(e =>
+                e.IsActive == request.IsActive.Value
+            );
+        }
+
+        // Count matching equipment before pagination
+        var totalCount = await query.CountAsync();
+
+        var totalPages = (int)Math.Ceiling(
+            totalCount / (double)request.PageSize
+        );
+
+        // Keep the requested page within the valid range
+        var page = Math.Min(
+            request.Page,
+            Math.Max(1, totalPages)
+        );
+
+        // Sort matching equipment before pagination
+        IOrderedQueryable<Equipment> sortedQuery = sortBy switch
+        {
+            "category" => request.SortDescending
+                ? query.OrderByDescending(e => e.Category!.Name)
+                : query.OrderBy(e => e.Category!.Name),
+
+            "dailyprice" => request.SortDescending
+                ? query.OrderByDescending(e => e.DailyPrice)
+                : query.OrderBy(e => e.DailyPrice),
+
+            "availability" => request.SortDescending
+                ? query.OrderByDescending(e =>
+                    e.IsActive
+                        ? e.EquipmentUnits.Count(u =>
+                            u.Status == EquipmentUnitStatus.Available)
+                        : 0)
+                : query.OrderBy(e =>
+                    e.IsActive
+                        ? e.EquipmentUnits.Count(u =>
+                            u.Status == EquipmentUnitStatus.Available)
+                        : 0),
+
+            "status" => request.SortDescending
+                ? query.OrderByDescending(e => e.IsActive)
+                : query.OrderBy(e => e.IsActive),
+
+            _ => request.SortDescending
+                ? query.OrderByDescending(e => e.Name)
+                : query.OrderBy(e => e.Name)
+        };
+
+        var equipment = await sortedQuery
+            .ThenBy(e => e.Id)
+            .Skip((page - 1) * request.PageSize)
+            .Take(request.PageSize)
+            .Select(e => new
+            {
+                e.Id,
+                EquipmentCode = $"EQ-{e.Id:D4}",
+                e.Name,
+                e.Description,
+                e.DailyPrice,
+                e.IsActive,
+                e.CategoryId,
+                CategoryName = e.Category!.Name,
+
+                TotalQuantity = e.EquipmentUnits.Count(u =>
+                    u.Status != EquipmentUnitStatus.Retired),
+
+                AvailableQuantity = e.IsActive
+                    ? e.EquipmentUnits.Count(u =>
+                        u.Status == EquipmentUnitStatus.Available)
+                    : 0,
+
+                RentedQuantity = e.EquipmentUnits.Count(u =>
+                    u.Status == EquipmentUnitStatus.Rented),
+
+                MaintenanceQuantity = e.EquipmentUnits.Count(u =>
+                    u.Status == EquipmentUnitStatus.Maintenance),
+
+                RetiredQuantity = e.EquipmentUnits.Count(u =>
+                    u.Status == EquipmentUnitStatus.Retired),
+
+                e.CreatedAt,
+                e.UpdatedAt
+            })
+            .ToListAsync();
+
+        return Ok(new PaginatedResponse<object>
+        {
+            Items = equipment.Cast<object>().ToList(),
+            Page = page,
+            PageSize = request.PageSize,
+            TotalCount = totalCount
+        });
+    }
+
     // GET: api/Equipment/1
     [HttpGet("{id}")]
     public async Task<ActionResult<object>> GetEquipmentById(int id)
@@ -418,5 +582,38 @@ public class EquipmentController : ControllerBase
 
                 return NoContent();
             });
+    }
+
+    // GET: api/Equipment/statistics
+    [HttpGet("statistics")]
+    public async Task<IActionResult> GetEquipmentStatistics()
+    {
+        var statistics = await _context.EquipmentUnits
+            .AsNoTracking()
+            .GroupBy(u => 1)
+            .Select(g => new
+            {
+                TotalQuantity = g.Count(u =>
+                    u.Status != EquipmentUnitStatus.Retired),
+
+                AvailableQuantity = g.Count(u =>
+                    u.Status == EquipmentUnitStatus.Available &&
+                    u.Equipment!.IsActive),
+
+                RentedQuantity = g.Count(u =>
+                    u.Status == EquipmentUnitStatus.Rented),
+
+                MaintenanceQuantity = g.Count(u =>
+                    u.Status == EquipmentUnitStatus.Maintenance)
+            })
+            .FirstOrDefaultAsync();
+
+        return Ok(statistics ?? new
+        {
+            TotalQuantity = 0,
+            AvailableQuantity = 0,
+            RentedQuantity = 0,
+            MaintenanceQuantity = 0
+        });
     }
 }

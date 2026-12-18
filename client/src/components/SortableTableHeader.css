@@ -1,0 +1,45 @@
+.sortable-table-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 0;
+  border: none;
+  background: transparent;
+
+  color: var(--text-secondary);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+
+  transition: color 0.15s ease;
+}
+
+.sortable-table-header:hover {
+  color: var(--text);
+}
+
+.sortable-table-icon {
+  flex-shrink: 0;
+  opacity: 0.45;
+
+  transition: opacity 0.15s ease;
+}
+
+.sortable-table-header:hover .sortable-table-icon {
+  opacity: 1;
+}
+
+.sortable-table-header.is-sorted {
+  color: var(--accent);
+}
+
+.sortable-table-header.is-sorted .sortable-table-icon {
+  opacity: 1;
+}
+
+.sortable-table-header:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 3px;
+}

@@ -14,7 +14,7 @@ function EquipmentFilters({
   const hasFilters =
     search !== "" ||
     categoryFilter !== "all" ||
-    statusFilter !== "all";
+    statusFilter !== "active";
 
   return (
     <div className="equipment-filters">

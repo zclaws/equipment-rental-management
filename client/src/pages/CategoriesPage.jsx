@@ -19,31 +19,48 @@ import {
 import CategoryForm from "../components/equipment/CategoryForm";
 import CategoryTable from "../components/equipment/CategoryTable";
 import ConfirmationDialog from "../components/ConfirmationDialog";
+import Pagination from "../components/Pagination";
 
 import "./EquipmentPage.css";
 import "./EquipmentDetailsPage.css";
 import "./CategoriesPage.css";
 
 function CategoriesPage() {
+  // Category data
   const [categories, setCategories] = useState([]);
+
+  // Search
   const [search, setSearch] = useState("");
 
+  // Sorting
+  const [sortBy, setSortBy] = useState("name");
+  const [sortDescending, setSortDescending] = useState(false);
+
+  // Pagination
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  // Loading and errors
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [error, setError] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
 
+  // Category form
   const [showCategoryForm, setShowCategoryForm] =
     useState(false);
 
   const [selectedCategory, setSelectedCategory] =
     useState(null);
 
+  // Delete confirmation
   const [categoryToDelete, setCategoryToDelete] =
     useState(null);
 
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
 
+  // Fetch all categories
   useEffect(() => {
     let cancelled = false;
 
@@ -53,6 +70,7 @@ function CategoriesPage() {
 
         if (!cancelled) {
           setCategories(data);
+          setHasLoaded(true);
           setError("");
         }
       } catch (error) {
@@ -73,12 +91,61 @@ function CategoriesPage() {
     };
   }, [refreshKey]);
 
+  // Refresh handler
   function handleRefresh() {
     setLoading(true);
     setError("");
     setRefreshKey((previous) => previous + 1);
   }
 
+  // Search handlers
+  function handleSearchChange(value) {
+    setSearch(value);
+    setPage(1);
+  }
+
+  function handleClearSearch() {
+    setSearch("");
+    setPage(1);
+  }
+
+  // Sorting handler
+  function handleSort(field) {
+    if (sortBy === field) {
+      setSortDescending((previous) => !previous);
+    } else {
+      setSortBy(field);
+
+      // Equipment count defaults to highest first
+      setSortDescending(field === "equipmentCount");
+    }
+
+    setPage(1);
+  }
+
+  // Pagination handlers
+  function handlePageChange(newPage) {
+    if (
+      newPage < 1 ||
+      newPage > totalPages ||
+      newPage === currentPage
+    ) {
+      return;
+    }
+
+    setPage(newPage);
+  }
+
+  function handlePageSizeChange(newPageSize) {
+    if (newPageSize === pageSize) {
+      return;
+    }
+
+    setPageSize(newPageSize);
+    setPage(1);
+  }
+
+  // Category form handlers
   function handleAddCategory() {
     setSelectedCategory(null);
     setShowCategoryForm(true);
@@ -96,9 +163,11 @@ function CategoriesPage() {
 
   function handleCategorySaved() {
     handleCloseCategoryForm();
+    setPage(1);
     handleRefresh();
   }
 
+  // Delete handlers
   function handleSelectDelete(category) {
     if (category.equipmentCount > 0) {
       return;
@@ -127,6 +196,7 @@ function CategoriesPage() {
       await deleteCategory(categoryToDelete.id);
 
       setCategoryToDelete(null);
+      setPage(currentPage);
       handleRefresh();
     } catch (error) {
       setDeleteError(error.message);
@@ -135,12 +205,65 @@ function CategoriesPage() {
     }
   }
 
+  // Step 1: Search and filter
   const filteredCategories = categories.filter(
     (category) =>
       category.name
         .toLowerCase()
         .includes(search.trim().toLowerCase())
   );
+
+  // Step 2: Sort matching categories
+  const sortedCategories = [...filteredCategories].sort(
+    (a, b) => {
+      let comparison = 0;
+
+      if (sortBy === "equipmentCount") {
+        comparison = a.equipmentCount - b.equipmentCount;
+      } else {
+        comparison = a.name.localeCompare(
+          b.name,
+          "en",
+          { sensitivity: "base" }
+        );
+      }
+
+      if (comparison !== 0) {
+        return sortDescending
+          ? -comparison
+          : comparison;
+      }
+
+      // Keep sorting consistent when values are equal
+      return (
+        a.name.localeCompare(
+          b.name,
+          "en",
+          { sensitivity: "base" }
+        ) || a.id - b.id
+      );
+    }
+  );
+
+  // Step 3: Calculate pagination
+  const totalCount = sortedCategories.length;
+
+  const totalPages = Math.ceil(
+    totalCount / pageSize
+  );
+
+  const currentPage = Math.min(
+    page,
+    Math.max(1, totalPages)
+  );
+
+  // Step 4: Select records for the current page
+  const paginatedCategories = sortedCategories.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
+  );
+
+  const isInitialLoading = !hasLoaded && loading;
 
   return (
     <main className="equipment-page categories-page">
@@ -173,14 +296,25 @@ function CategoriesPage() {
             title="Refresh categories"
             aria-label="Refresh categories"
           >
-            <RefreshCw size={18} />
+            <RefreshCw
+              size={18}
+              className={
+                loading
+                  ? "equipment-refresh-spinning"
+                  : ""
+              }
+            />
           </button>
 
           <button
             type="button"
             className="equipment-primary-button"
             onClick={handleAddCategory}
-            disabled={loading || Boolean(error)}
+            disabled={
+              loading ||
+              !hasLoaded ||
+              Boolean(error)
+            }
           >
             <Plus size={18} />
             Add category
@@ -188,15 +322,15 @@ function CategoriesPage() {
         </div>
       </header>
 
-      {/* Loading */}
-      {loading && (
+      {/* Initial loading */}
+      {isInitialLoading && (
         <div className="equipment-message">
           Loading categories...
         </div>
       )}
 
       {/* Error */}
-      {!loading && error && (
+      {error && (
         <>
           <div
             className="equipment-error"
@@ -209,6 +343,7 @@ function CategoriesPage() {
             type="button"
             className="equipment-secondary-button"
             onClick={handleRefresh}
+            disabled={loading}
           >
             <RefreshCw size={17} />
             Try again
@@ -216,8 +351,11 @@ function CategoriesPage() {
         </>
       )}
 
-      {!loading && !error && (
-        <section className="equipment-inventory">
+      {hasLoaded && (
+        <section
+          className="equipment-inventory"
+          aria-busy={loading}
+        >
 
           {/* Inventory header */}
           <div className="equipment-inventory-header">
@@ -249,7 +387,7 @@ function CategoriesPage() {
                   aria-label="Search categories"
                   value={search}
                   onChange={(event) =>
-                    setSearch(event.target.value)
+                    handleSearchChange(event.target.value)
                   }
                 />
               </div>
@@ -258,7 +396,7 @@ function CategoriesPage() {
                 <button
                   type="button"
                   className="equipment-clear-filters"
-                  onClick={() => setSearch("")}
+                  onClick={handleClearSearch}
                 >
                   <X size={16} />
                   Clear search
@@ -268,48 +406,67 @@ function CategoriesPage() {
           )}
 
           {/* Categories table */}
-          {categories.length === 0 ? (
-            <div className="equipment-empty">
-              <Folder size={36} />
+          <div
+            className={`equipment-table-content ${
+              loading || error
+                ? "is-loading"
+                : ""
+            }`}
+            inert={loading || Boolean(error)}
+          >
+            {categories.length === 0 ? (
+              <div className="equipment-empty">
+                <Folder size={36} />
 
-              <h3>No categories</h3>
+                <h3>No categories</h3>
 
-              <p>
-                Add your first category to organize
-                your equipment inventory.
-              </p>
-            </div>
-          ) : filteredCategories.length === 0 ? (
-            <div className="equipment-empty">
-              <SearchX size={36} />
+                <p>
+                  Add your first category to organize
+                  your equipment inventory.
+                </p>
+              </div>
+            ) : totalCount === 0 ? (
+              <div className="equipment-empty">
+                <SearchX size={36} />
 
-              <h3>No matching categories</h3>
+                <h3>No matching categories</h3>
 
-              <p>
-                Try searching for a different category.
-              </p>
+                <p>
+                  Try searching for a different category.
+                </p>
 
-              <button
-                type="button"
-                className="equipment-clear-filters"
-                onClick={() => setSearch("")}
-              >
-                Clear search
-              </button>
-            </div>
-          ) : (
-            <CategoryTable
-              categories={filteredCategories}
-              onEdit={handleEditCategory}
-              onDelete={handleSelectDelete}
+                <button
+                  type="button"
+                  className="equipment-clear-filters"
+                  onClick={handleClearSearch}
+                >
+                  Clear search
+                </button>
+              </div>
+            ) : (
+              <CategoryTable
+                categories={paginatedCategories}
+                sortBy={sortBy}
+                sortDescending={sortDescending}
+                onSort={handleSort}
+                onEdit={handleEditCategory}
+                onDelete={handleSelectDelete}
+              />
+            )}
+          </div>
+
+          {/* Pagination */}
+          {categories.length > 0 && (
+            <Pagination
+              page={currentPage}
+              pageSize={pageSize}
+              totalCount={totalCount}
+              totalPages={totalPages}
+              onPageChange={handlePageChange}
+              onPageSizeChange={handlePageSizeChange}
+              loading={loading || Boolean(error)}
             />
           )}
-
-          {/* Inventory footer */}
-          <div className="equipment-inventory-footer">
-            Showing {filteredCategories.length} of{" "}
-            {categories.length} categories
-          </div>
         </section>
       )}
 
