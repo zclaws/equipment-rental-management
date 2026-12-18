@@ -492,6 +492,270 @@ public class CustomersController : ControllerBase
         });
     }
 
+
+    // GET: api/Customers/5/current-rental
+    [HttpGet("{id}/current-rental")]
+    public async Task<IActionResult> GetCustomerCurrentRental(int id)
+    {
+        var customerExists = await _context.Customers
+            .AnyAsync(c => c.Id == id);
+
+        if (!customerExists)
+        {
+            return NotFound("Customer not found.");
+        }
+
+        var today = DateOnly.FromDateTime(DateTime.Today);
+
+        var rental = await _context.Rentals
+            .AsNoTracking()
+            .Where(r => r.CustomerId == id && r.Status == "Active")
+            .Select(r => new
+            {
+                r.Id,
+                r.Status,
+
+                TotalItems = r.RentalItems.Count(),
+
+                ReservedItems = r.RentalItems.Count(ri =>
+                    ri.Status == RentalItemStatus.Reserved),
+
+                ActiveItems = r.RentalItems.Count(ri =>
+                    ri.Status == RentalItemStatus.Active),
+
+                OverdueItems = r.RentalItems.Count(ri =>
+                    ri.Status == RentalItemStatus.Active &&
+                    ri.DueDate < today),
+
+                ReturnedItems = r.RentalItems.Count(ri =>
+                    ri.Status == RentalItemStatus.Returned),
+
+                CancelledItems = r.RentalItems.Count(ri =>
+                    ri.Status == RentalItemStatus.Cancelled),
+
+                Items = r.RentalItems
+                    .OrderBy(ri =>
+                        ri.Status == RentalItemStatus.Active &&
+                        ri.DueDate < today ? 0 :
+                        ri.Status == RentalItemStatus.Active ? 1 :
+                        ri.Status == RentalItemStatus.Reserved ? 2 :
+                        ri.Status == RentalItemStatus.Returned ? 3 : 4)
+                    .ThenBy(ri => ri.DueDate)
+                    .ThenBy(ri => ri.Id)
+                    .Select(ri => new
+                    {
+                        ri.Id,
+                        ri.EquipmentUnitId,
+
+                        EquipmentId = ri.EquipmentUnit!.EquipmentId,
+                        EquipmentName = ri.EquipmentUnit.Equipment!.Name,
+                        AssetTag = ri.EquipmentUnit.AssetTag,
+
+                        ri.StartDate,
+                        ri.DueDate,
+                        ri.CheckoutDate,
+                        ri.ReturnDate,
+                        ri.DailyPrice,
+
+                        Status = ri.Status.ToString(),
+
+                        IsOverdue =
+                            ri.Status == RentalItemStatus.Active &&
+                            ri.DueDate < today
+                    })
+                    .ToList()
+            })
+            .FirstOrDefaultAsync();
+
+        if (rental == null)
+        {
+            return Ok(new
+            {
+                HasCurrentRental = false,
+                Rental = (object?)null
+            });
+        }
+
+        return Ok(new
+        {
+            HasCurrentRental = true,
+
+            Rental = new
+            {
+                rental.Id,
+                RentalCode = $"RNT-{rental.Id:D4}",
+                rental.Status,
+                rental.TotalItems,
+                rental.ReservedItems,
+                rental.ActiveItems,
+                rental.OverdueItems,
+                rental.ReturnedItems,
+                rental.CancelledItems,
+                rental.Items
+            }
+        });
+    }
+
+
+    // GET: api/Customers/5/rental-history/paged
+    [HttpGet("{id}/rental-history/paged")]
+    public async Task<IActionResult> GetCustomerRentalHistory(
+        int id,
+        [FromQuery] PaginationRequest query)
+    {
+        var customerExists = await _context.Customers
+            .AnyAsync(c => c.Id == id);
+
+        if (!customerExists)
+        {
+            return NotFound("Customer not found.");
+        }
+
+        // Validate sorting.
+
+        var sortBy = string.IsNullOrWhiteSpace(query.SortBy)
+            ? "rentalid"
+            : query.SortBy.Trim().ToLowerInvariant();
+
+        var allowedSortFields = new[]
+        {
+        "rentalid",
+        "startdate",
+        "lastreturndate",
+        "totalitems",
+        "totalcost",
+        "status"
+    };
+
+        if (!allowedSortFields.Contains(sortBy))
+        {
+            return BadRequest("Invalid sort field.");
+        }
+
+        var sortDescending =
+            string.IsNullOrWhiteSpace(query.SortBy)
+                ? true
+                : query.SortDescending;
+
+        // Retrieve previous rentals.
+
+        var historyQuery = _context.Rentals
+            .AsNoTracking()
+            .Where(r =>
+                r.CustomerId == id &&
+                (r.Status == "Completed" ||
+                 r.Status == "Cancelled"))
+            .Select(r => new
+            {
+                r.Id,
+                r.Status,
+
+                StartDate = r.RentalItems
+                    .Min(ri => (DateOnly?)ri.StartDate),
+
+                LastReturnDate = r.RentalItems
+                    .Max(ri => ri.ReturnDate),
+
+                TotalItems = r.RentalItems.Count(),
+
+                ReturnedItems = r.RentalItems.Count(ri =>
+                    ri.Status == RentalItemStatus.Returned),
+
+                CancelledItems = r.RentalItems.Count(ri =>
+                    ri.Status == RentalItemStatus.Cancelled),
+
+                TotalCost = r.RentalItems
+                    .Where(ri =>
+                        ri.Status != RentalItemStatus.Cancelled)
+                    .Sum(ri =>
+                        (decimal?)(
+                            (ri.DueDate.DayNumber -
+                             ri.StartDate.DayNumber + 1)
+                            * ri.DailyPrice
+                        )) ?? 0m
+            });
+
+        // Calculate pagination.
+
+        var totalCount = await historyQuery.CountAsync();
+
+        var totalPages = (int)Math.Ceiling(
+            totalCount / (double)query.PageSize);
+
+        var page = Math.Min(
+            query.Page,
+            Math.Max(totalPages, 1));
+
+        // Apply sorting.
+
+        var sortedQuery = sortBy switch
+        {
+            "startdate" => sortDescending
+                ? historyQuery
+                    .OrderBy(r => r.StartDate == null)
+                    .ThenByDescending(r => r.StartDate)
+                : historyQuery
+                    .OrderBy(r => r.StartDate == null)
+                    .ThenBy(r => r.StartDate),
+
+            "lastreturndate" => sortDescending
+                ? historyQuery
+                    .OrderBy(r => r.LastReturnDate == null)
+                    .ThenByDescending(r => r.LastReturnDate)
+                : historyQuery
+                    .OrderBy(r => r.LastReturnDate == null)
+                    .ThenBy(r => r.LastReturnDate),
+
+            "totalitems" => sortDescending
+                ? historyQuery.OrderByDescending(r => r.TotalItems)
+                : historyQuery.OrderBy(r => r.TotalItems),
+
+            "totalcost" => sortDescending
+                ? historyQuery.OrderByDescending(r => r.TotalCost)
+                : historyQuery.OrderBy(r => r.TotalCost),
+
+            "status" => sortDescending
+                ? historyQuery.OrderByDescending(r => r.Status)
+                : historyQuery.OrderBy(r => r.Status),
+
+            _ => sortDescending
+                ? historyQuery.OrderByDescending(r => r.Id)
+                : historyQuery.OrderBy(r => r.Id)
+        };
+
+        // Retrieve the requested page.
+
+        var rentals = await sortedQuery
+            .ThenByDescending(r => r.Id)
+            .Skip((page - 1) * query.PageSize)
+            .Take(query.PageSize)
+            .ToListAsync();
+
+        var items = rentals.Select(r => new
+        {
+            r.Id,
+            RentalCode = $"RNT-{r.Id:D4}",
+            r.Status,
+            r.StartDate,
+            r.LastReturnDate,
+            r.TotalItems,
+            r.ReturnedItems,
+            r.CancelledItems,
+            r.TotalCost
+        }).ToList();
+
+        return Ok(new
+        {
+            Items = items,
+            Page = page,
+            PageSize = query.PageSize,
+            TotalCount = totalCount,
+            TotalPages = totalPages,
+            HasPreviousPage = page > 1,
+            HasNextPage = page < totalPages
+        });
+    }
+
     // POST: api/Customers
     [HttpPost]
     public async Task<IActionResult> CreateCustomer(

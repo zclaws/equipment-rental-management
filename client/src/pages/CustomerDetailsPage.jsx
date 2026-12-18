@@ -10,11 +10,13 @@ import {
   ClipboardList,
   Package,
   CalendarClock,
-  AlertTriangle
+  AlertTriangle,
 } from "lucide-react";
 
 import {
   getCustomerById,
+  getCustomerCurrentRental,
+  getCustomerRentalHistory,
   updateCustomerStatus,
   deleteCustomer,
 } from "../services/customerApi";
@@ -22,6 +24,8 @@ import {
 import CustomerForm from "../components/customers/CustomerForm";
 import CustomerManagement from "../components/customers/CustomerManagement";
 import CustomerActionDialog from "../components/customers/CustomerActionDialog";
+import CustomerCurrentRental from "../components/customers/CustomerCurrentRental";
+import CustomerRentalHistory from "../components/customers/CustomerRentalHistory";
 
 import "./EquipmentPage.css";
 import "./EquipmentDetailsPage.css";
@@ -52,13 +56,20 @@ function formatDateTime(value) {
     month: "short",
     day: "numeric",
     hour: "numeric",
-    minute: "2-digit"
+    minute: "2-digit",
   });
 }
 
 function CustomerDetailsPage() {
   const { id } = useParams();
+
+  return <CustomerDetailsContent key={id} id={id} />;
+}
+
+function CustomerDetailsContent({ id }) {
   const navigate = useNavigate();
+
+  // Customer details.
 
   const [customer, setCustomer] = useState(null);
 
@@ -66,13 +77,59 @@ function CustomerDetailsPage() {
   const [error, setError] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
 
-  // Customer edit form.
-  const [showCustomerForm, setShowCustomerForm] = useState(false);
+  // Current rental.
+
+  const [currentRental, setCurrentRental] = useState(null);
+
+  const [currentRentalLoading, setCurrentRentalLoading] =
+    useState(true);
+
+  const [currentRentalError, setCurrentRentalError] =
+    useState("");
+
+  const [currentRentalRefreshKey, setCurrentRentalRefreshKey] =
+    useState(0);
+
+  // Rental history.
+
+  const [rentalHistory, setRentalHistory] = useState([]);
+
+  const [historyLoading, setHistoryLoading] = useState(true);
+  const [historyError, setHistoryError] = useState("");
+  const [historyHasLoaded, setHistoryHasLoaded] = useState(false);
+  const [historyRefreshKey, setHistoryRefreshKey] = useState(0);
+
+  // Rental history sorting.
+
+  const [historySortBy, setHistorySortBy] =
+    useState("rentalId");
+
+  const [historySortDescending, setHistorySortDescending] =
+    useState(true);
+
+  // Rental history pagination.
+
+  const [historyPage, setHistoryPage] = useState(1);
+  const [historyPageSize, setHistoryPageSize] = useState(10);
+
+  const [historyPagination, setHistoryPagination] = useState({
+    page: 1,
+    pageSize: 10,
+    totalCount: 0,
+    totalPages: 0,
+  });
+
+  // Customer edit form and management actions.
+
+  const [showCustomerForm, setShowCustomerForm] =
+    useState(false);
+
   const [selectedAction, setSelectedAction] = useState(null);
   const [actionSubmitting, setActionSubmitting] = useState(false);
   const [actionError, setActionError] = useState("");
 
   // Load customer details.
+
   useEffect(() => {
     let cancelled = false;
 
@@ -104,30 +161,223 @@ function CustomerDetailsPage() {
     };
   }, [id, refreshKey]);
 
-  // Refresh customer details.
-  function handleRefresh() {
+  // Load current rental.
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadCurrentRental() {
+      setCurrentRentalLoading(true);
+      setCurrentRentalError("");
+
+      try {
+        const data = await getCustomerCurrentRental(id);
+
+        if (!cancelled) {
+          setCurrentRental(data.rental ?? null);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setCurrentRentalError(error.message);
+        }
+      } finally {
+        if (!cancelled) {
+          setCurrentRentalLoading(false);
+        }
+      }
+    }
+
+    loadCurrentRental();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, currentRentalRefreshKey]);
+
+  // Load paginated rental history.
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadRentalHistory() {
+      setHistoryLoading(true);
+      setHistoryError("");
+
+      try {
+        const data = await getCustomerRentalHistory(id, {
+          page: historyPage,
+          pageSize: historyPageSize,
+          sortBy: historySortBy,
+          sortDescending: historySortDescending,
+        });
+
+        if (!cancelled) {
+          setRentalHistory(data.items);
+
+          setHistoryPagination({
+            page: data.page,
+            pageSize: data.pageSize,
+            totalCount: data.totalCount,
+            totalPages: data.totalPages,
+          });
+
+          setHistoryHasLoaded(true);
+
+          // Synchronize the requested page if the
+          // backend clamps an out-of-range page.
+
+          if (data.page !== historyPage) {
+            setHistoryPage(data.page);
+          }
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setHistoryError(error.message);
+        }
+      } finally {
+        if (!cancelled) {
+          setHistoryLoading(false);
+        }
+      }
+    }
+
+    loadRentalHistory();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    id,
+    historyPage,
+    historyPageSize,
+    historySortBy,
+    historySortDescending,
+    historyRefreshKey,
+  ]);
+
+  // Refresh customer details only.
+
+  function handleCustomerRefresh() {
     setLoading(true);
     setError("");
     setRefreshKey((previous) => previous + 1);
   }
 
-  // Handle successful customer update.
-  function handleCustomerSaved() {
-    setShowCustomerForm(false);
-    handleRefresh();
+  // Refresh current rental only.
+
+  function handleCurrentRentalRefresh() {
+    setCurrentRentalLoading(true);
+    setCurrentRentalError("");
+
+    setCurrentRentalRefreshKey(
+      (previous) => previous + 1
+    );
   }
 
-  // Prevent displaying a previous customer when the ID changes.
-  const currentCustomer =
-    customer && String(customer.id) === id
-      ? customer
-      : null;
+  // Prepare a new rental history request.
 
+  function prepareHistoryRequest() {
+    setHistoryLoading(true);
+    setHistoryError("");
+  }
+
+  // Refresh rental history only.
+
+  function handleHistoryRefresh() {
+    prepareHistoryRequest();
+
+    setHistoryRefreshKey(
+      (previous) => previous + 1
+    );
+  }
+
+  // Refresh all customer details sections.
+
+  function handleRefresh() {
+    handleCustomerRefresh();
+    handleCurrentRentalRefresh();
+    handleHistoryRefresh();
+  }
+
+  // Change rental history sorting.
+
+  function handleHistorySort(field) {
+    if (historyLoading) {
+      return;
+    }
+
+    prepareHistoryRequest();
+    setHistoryPage(1);
+
+    if (historySortBy === field) {
+      setHistorySortDescending(
+        (previous) => !previous
+      );
+    } else {
+      setHistorySortBy(field);
+
+      // Status defaults to ascending.
+      // All other columns default to descending.
+
+      setHistorySortDescending(field !== "status");
+    }
+  }
+
+  // Change rental history page.
+
+  function handleHistoryPageChange(nextPage) {
+    if (
+      historyLoading ||
+      nextPage === historyPage ||
+      nextPage < 1 ||
+      nextPage > historyPagination.totalPages
+    ) {
+      return;
+    }
+
+    prepareHistoryRequest();
+    setHistoryPage(nextPage);
+  }
+
+  // Change rental history page size.
+
+  function handleHistoryPageSizeChange(nextPageSize) {
+    const newPageSize = Number(nextPageSize);
+
+    if (
+      historyLoading ||
+      newPageSize === historyPageSize ||
+      ![10, 25, 50].includes(newPageSize)
+    ) {
+      return;
+    }
+
+    prepareHistoryRequest();
+
+    setHistoryPageSize(newPageSize);
+    setHistoryPage(1);
+  }
+
+  // Handle successful customer update.
+
+  function handleCustomerSaved() {
+    setShowCustomerForm(false);
+    handleCustomerRefresh();
+  }
+
+  // Current customer.
+
+  const currentCustomer = customer;
 
   // Open customer action confirmation.
 
   function handleOpenAction(action) {
-    if (!currentCustomer || loading || error || actionSubmitting) {
+    if (
+      !currentCustomer ||
+      loading ||
+      error ||
+      actionSubmitting
+    ) {
       return;
     }
 
@@ -149,7 +399,11 @@ function CustomerDetailsPage() {
   // Execute confirmed customer action.
 
   async function handleConfirmAction() {
-    if (!currentCustomer || !selectedAction || actionSubmitting) {
+    if (
+      !currentCustomer ||
+      !selectedAction ||
+      actionSubmitting
+    ) {
       return;
     }
 
@@ -159,11 +413,17 @@ function CustomerDetailsPage() {
     try {
       switch (selectedAction) {
         case "restrict":
-          await updateCustomerStatus(currentCustomer.id, false);
+          await updateCustomerStatus(
+            currentCustomer.id,
+            false
+          );
           break;
 
         case "reactivate":
-          await updateCustomerStatus(currentCustomer.id, true);
+          await updateCustomerStatus(
+            currentCustomer.id,
+            true
+          );
           break;
 
         case "delete":
@@ -179,7 +439,7 @@ function CustomerDetailsPage() {
       if (selectedAction === "delete") {
         navigate("/customers", { replace: true });
       } else {
-        handleRefresh();
+        handleCustomerRefresh();
       }
     } catch (error) {
       setActionError(error.message);
@@ -188,37 +448,44 @@ function CustomerDetailsPage() {
     }
   }
 
+  // Loading states.
 
   const isInitialLoading = loading && !currentCustomer;
 
+  const isRefreshing =
+    loading ||
+    currentRentalLoading ||
+    historyLoading;
+
   // Customer rental statistics.
+
   const statistics = currentCustomer
     ? [
-      {
-        label: "Total rentals",
-        value: currentCustomer.totalRentals,
-        icon: ClipboardList,
-        variant: "total"
-      },
-      {
-        label: "Borrowed items",
-        value: currentCustomer.activeItems,
-        icon: Package,
-        variant: "borrowing"
-      },
-      {
-        label: "Reserved items",
-        value: currentCustomer.reservedItems,
-        icon: CalendarClock,
-        variant: "reserved"
-      },
-      {
-        label: "Overdue items",
-        value: currentCustomer.overdueItems,
-        icon: AlertTriangle,
-        variant: "overdue"
-      }
-    ]
+        {
+          label: "Total rentals",
+          value: currentCustomer.totalRentals,
+          icon: ClipboardList,
+          variant: "total",
+        },
+        {
+          label: "Borrowed items",
+          value: currentCustomer.activeItems,
+          icon: Package,
+          variant: "borrowing",
+        },
+        {
+          label: "Reserved items",
+          value: currentCustomer.reservedItems,
+          icon: CalendarClock,
+          variant: "reserved",
+        },
+        {
+          label: "Overdue items",
+          value: currentCustomer.overdueItems,
+          icon: AlertTriangle,
+          variant: "overdue",
+        },
+      ]
     : [];
 
   return (
@@ -249,7 +516,7 @@ function CustomerDetailsPage() {
         </div>
       )}
 
-      {/* Error message */}
+      {/* Customer details error */}
 
       {error && (
         <div className="customer-error" role="alert">
@@ -259,7 +526,11 @@ function CustomerDetailsPage() {
 
           <button
             type="button"
-            onClick={handleRefresh}
+            onClick={
+              currentCustomer
+                ? handleCustomerRefresh
+                : handleRefresh
+            }
             disabled={loading}
           >
             Retry
@@ -276,8 +547,11 @@ function CustomerDetailsPage() {
             <div className="equipment-details-heading">
 
               <div
-                className={`equipment-details-icon ${!currentCustomer.isActive ? "restricted" : ""
-                  }`}
+                className={`equipment-details-icon ${
+                  !currentCustomer.isActive
+                    ? "restricted"
+                    : ""
+                }`}
               >
                 <User size={34} aria-hidden="true" />
               </div>
@@ -297,20 +571,19 @@ function CustomerDetailsPage() {
                   />
 
                   <span
-                    className={`customer-status-badge ${currentCustomer.isActive
-                      ? "active"
-                      : "inactive"
-                      }`}
+                    className={`customer-status-badge ${
+                      currentCustomer.isActive
+                        ? "active"
+                        : "inactive"
+                    }`}
                   >
                     {currentCustomer.isActive
                       ? "Eligible"
                       : "Restricted"}
                   </span>
 
-
                   <span
-                    className={`customer-activity-badge ${currentCustomer.rentalActivity.toLowerCase()
-                      }`}
+                    className={`customer-activity-badge ${currentCustomer.rentalActivity.toLowerCase()}`}
                   >
                     {currentCustomer.rentalActivity}
                   </span>
@@ -328,14 +601,14 @@ function CustomerDetailsPage() {
                 type="button"
                 className="customer-refresh-button"
                 onClick={handleRefresh}
-                disabled={loading}
+                disabled={isRefreshing || actionSubmitting}
                 aria-label="Refresh customer details"
                 title="Refresh customer details"
               >
                 <RefreshCw
                   size={18}
                   className={
-                    loading
+                    isRefreshing
                       ? "equipment-refresh-spinning"
                       : ""
                   }
@@ -347,7 +620,11 @@ function CustomerDetailsPage() {
                 type="button"
                 className="customer-add-button"
                 onClick={() => setShowCustomerForm(true)}
-                disabled={loading || Boolean(error)}
+                disabled={
+                  loading ||
+                  Boolean(error) ||
+                  actionSubmitting
+                }
               >
                 <Pencil size={16} aria-hidden="true" />
 
@@ -389,9 +666,33 @@ function CustomerDetailsPage() {
             )}
           </section>
 
-          {/* Current rental will be added in Step 8. */}
+          {/* Current rental */}
 
-          {/* Rental history will be added in Step 8. */}
+          <CustomerCurrentRental
+            rental={currentRental}
+            loading={currentRentalLoading}
+            error={currentRentalError}
+            onRetry={handleCurrentRentalRefresh}
+          />
+
+          {/* Rental history */}
+
+          <CustomerRentalHistory
+            rentals={rentalHistory}
+            totalCount={historyPagination.totalCount}
+            totalPages={historyPagination.totalPages}
+            page={historyPagination.page}
+            pageSize={historyPagination.pageSize}
+            sortBy={historySortBy}
+            sortDescending={historySortDescending}
+            loading={historyLoading}
+            hasLoaded={historyHasLoaded}
+            error={historyError}
+            onSort={handleHistorySort}
+            onPageChange={handleHistoryPageChange}
+            onPageSizeChange={handleHistoryPageSizeChange}
+            onRetry={handleHistoryRefresh}
+          />
 
           {/* Customer information */}
 
@@ -429,7 +730,9 @@ function CustomerDetailsPage() {
 
               <div className="equipment-information-field">
                 <dt>Phone number</dt>
-                <dd>{formatPhone(currentCustomer.phone)}</dd>
+                <dd>
+                  {formatPhone(currentCustomer.phone)}
+                </dd>
               </div>
 
               <div className="equipment-information-field">
@@ -469,6 +772,7 @@ function CustomerDetailsPage() {
             </dl>
 
           </section>
+
           {/* Customer management */}
 
           <CustomerManagement
@@ -476,10 +780,15 @@ function CustomerDetailsPage() {
             onRestrict={() => handleOpenAction("restrict")}
             onReactivate={() => handleOpenAction("reactivate")}
             onDelete={() => handleOpenAction("delete")}
-            disabled={loading || Boolean(error) || actionSubmitting}
+            disabled={
+              loading ||
+              Boolean(error) ||
+              actionSubmitting
+            }
           />
         </>
       )}
+
       {/* Edit customer form */}
 
       {showCustomerForm && currentCustomer && (

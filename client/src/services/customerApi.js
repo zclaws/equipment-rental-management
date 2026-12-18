@@ -85,6 +85,32 @@ export function getCustomerById(id) {
   return request(`/${id}`);
 }
 
+export function getCustomerCurrentRental(id) {
+  return request(`/${id}/current-rental`);
+}
+
+export function getCustomerRentalHistory(
+  id,
+  {
+    page = 1,
+    pageSize = 10,
+    sortBy = "rentalId",
+    sortDescending = true,
+  } = {}
+) {
+  const params = new URLSearchParams({
+    page: String(page),
+    pageSize: String(pageSize),
+    sortBy,
+    sortDescending: String(sortDescending),
+  });
+
+  return request(
+    `/${id}/rental-history/paged?${params.toString()}`
+  );
+}
+
+
 export function createCustomer(customer) {
   return request("", {
     method: "POST",
