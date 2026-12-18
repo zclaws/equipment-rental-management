@@ -25,6 +25,9 @@ function EquipmentUnitActions({
     unit.condition === "Poor" ||
     unit.condition === "Damaged";
 
+  const isEquipmentInactive =
+    unit.equipmentIsActive === false;
+
   const hasOutstandingRentals =
     reservations.length > 0;
 
@@ -118,11 +121,15 @@ function EquipmentUnitActions({
               type="button"
               className="equipment-unit-action"
               onClick={() => handleSelect("Available")}
-              disabled={requiresMaintenance}
+              disabled={
+                requiresMaintenance || isEquipmentInactive
+              }
               title={
-                requiresMaintenance
-                  ? "Improve the unit condition first"
-                  : "Make available"
+                isEquipmentInactive
+                  ? "Reactivate the parent equipment first"
+                  : requiresMaintenance
+                    ? "Improve the unit condition first"
+                    : "Make available"
               }
             >
               <CheckCircle

@@ -20,7 +20,9 @@ import {
 import {
   getEquipmentById,
   getEquipmentUnits,
-  getCategories
+  getCategories,
+  updateEquipmentStatus,
+  deleteEquipment
 } from "../services/equipmentApi";
 
 import "./EquipmentPage.css";
@@ -28,6 +30,9 @@ import "./EquipmentDetailsPage.css";
 import EquipmentUnitFilters from "../components/equipment/EquipmentUnitFilters";
 import EquipmentForm from "../components/equipment/EquipmentForm";
 import EquipmentUnitForm from "../components/equipment/EquipmentUnitForm";
+import EquipmentActions from "../components/equipment/EquipmentActions";
+import ConfirmationDialog from "../components/ConfirmationDialog";
+import EquipmentAvailability from "../components/equipment/EquipmentAvailability";
 
 
 function EquipmentDetailsPage() {
@@ -45,6 +50,9 @@ function EquipmentDetailsPage() {
   const [categories, setCategories] = useState([]);
   const [showEquipmentForm, setShowEquipmentForm] = useState(false);
   const [showUnitForm, setShowUnitForm] = useState(false);
+  const [pendingAction, setPendingAction] = useState(null);
+  const [processingAction, setProcessingAction] = useState(false);
+  const [actionError, setActionError] = useState("");
 
 
   useEffect(() => {
@@ -187,6 +195,107 @@ function EquipmentDetailsPage() {
     setConditionFilter("all");
   }
 
+  function handleSelectAction(action) {
+    setActionError("");
+
+    if (action === "delete" && units.length > 0) {
+      setPendingAction("deleteBlocked");
+      return;
+    }
+
+    setPendingAction(action);
+  }
+
+  function handleCloseActionDialog() {
+    if (!processingAction) {
+      setPendingAction(null);
+      setActionError("");
+    }
+  }
+
+  async function handleConfirmAction() {
+    if (!pendingAction || processingAction) {
+      return;
+    }
+
+    setProcessingAction(true);
+    setActionError("");
+
+    try {
+      if (pendingAction === "delete") {
+        await deleteEquipment(equipment.id);
+
+        setPendingAction(null);
+        navigate("/equipment");
+        return;
+      }
+
+      if (
+        pendingAction === "deactivate" ||
+        pendingAction === "reactivate"
+      ) {
+        await updateEquipmentStatus(
+          equipment.id,
+          pendingAction === "reactivate"
+        );
+      }
+
+      setPendingAction(null);
+      handleRefresh();
+    } catch (error) {
+      setActionError(error.message);
+    } finally {
+      setProcessingAction(false);
+    }
+  }
+
+  const equipmentActions = {
+    deactivate: {
+      title: "Deactivate equipment?",
+      message:
+        `Are you sure you want to deactivate ${equipment?.name}? ` +
+        "It will no longer be available for new rentals. " +
+        "All physical units and rental history will be preserved.",
+      confirmLabel: "Deactivate equipment",
+      variant: "warning"
+    },
+
+    reactivate: {
+      title: "Reactivate equipment?",
+      message:
+        `Are you sure you want to reactivate ${equipment?.name}? ` +
+        "Its available physical units can be rented again.",
+      confirmLabel: "Reactivate equipment",
+      variant: "default"
+    },
+
+    delete: {
+      title: "Delete equipment?",
+      message:
+        `Are you sure you want to permanently delete ${equipment?.name}? ` +
+        "This action cannot be undone.",
+      confirmLabel: "Delete equipment",
+      variant: "danger"
+    },
+
+    deleteBlocked: {
+      title: "Equipment cannot be deleted",
+      message:
+        `${equipment?.name} has ${units.length} associated ` +
+        "physical unit(s). Equipment with associated units " +
+        "cannot be deleted. " +
+        (
+          equipment?.isActive
+            ? "You can deactivate it instead to preserve its inventory and rental history."
+            : "This equipment is already inactive, and its inventory records are preserved."
+        ),
+      confirmLabel: equipment?.isActive
+        ? "Deactivate instead"
+        : "OK",
+      variant: "warning"
+    }
+  };
+
   return (
     <main className="equipment-details-page">
 
@@ -281,6 +390,10 @@ function EquipmentDetailsPage() {
                 <Pencil size={17} />
                 Edit equipment
               </button>
+              <EquipmentActions
+                equipment={equipment}
+                onSelectAction={handleSelectAction}
+              />
             </div>
           </header>
 
@@ -371,6 +484,11 @@ function EquipmentDetailsPage() {
             </dl>
           </section>
 
+          {/* Date-based availability */}
+          <EquipmentAvailability
+            key={equipment.id}
+            equipment={equipment}
+          />
 
           {/* Physical equipment units */}
           <section className="equipment-inventory">
@@ -529,6 +647,28 @@ function EquipmentDetailsPage() {
           equipment={equipment}
           onClose={() => setShowUnitForm(false)}
           onSuccess={handleUnitsAdded}
+        />
+      )}
+
+      {pendingAction && equipment && (
+        <ConfirmationDialog
+          {...equipmentActions[pendingAction]}
+          submitting={processingAction}
+          error={actionError}
+          onClose={handleCloseActionDialog}
+          onConfirm={() => {
+            if (pendingAction === "deleteBlocked") {
+              if (equipment.isActive) {
+                handleSelectAction("deactivate");
+              } else {
+                handleCloseActionDialog();
+              }
+
+              return;
+            }
+
+            handleConfirmAction();
+          }}
         />
       )}
     </main>

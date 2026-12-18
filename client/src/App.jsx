@@ -10,6 +10,7 @@ import { Moon, Sun } from "lucide-react";
 import Navbar from "./components/Navbar";
 import Dashboard from "./pages/Dashboard";
 import EquipmentPage from "./pages/EquipmentPage";
+import CategoriesPage from "./pages/CategoriesPage";
 import EquipmentDetailsPage from "./pages/EquipmentDetailsPage";
 import EquipmentUnitDetailsPage from "./pages/EquipmentUnitDetailsPage";
 import CustomerPage from "./pages/CustomerPage";
@@ -98,6 +99,11 @@ function App() {
           <Route
             path="/equipment"
             element={<EquipmentPage />}
+          />
+
+          <Route
+            path="/equipment/categories"
+            element={<CategoriesPage />}
           />
 
           <Route

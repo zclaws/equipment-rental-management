@@ -40,3 +40,92 @@
   font-weight: 500;
   white-space: nowrap;
 }
+
+.equipment-inactive-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  background: var(--warning-bg);
+  color: var(--warning);
+  border-radius: 10px;
+}
+
+.equipment-inactive-notice > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.equipment-inactive-notice strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.equipment-inactive-notice p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* =========================
+   Rental history
+   ========================= */
+
+.equipment-rental-history {
+  margin-top: 24px;
+}
+
+.equipment-history-table {
+  min-width: 1000px;
+}
+
+.equipment-history-dates {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.equipment-history-secondary {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.equipment-history-condition {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.equipment-history-condition > svg {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+
+.equipment-history-notes {
+  display: block;
+  min-width: 140px;
+  max-width: 280px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Historical rental statuses */
+
+.equipment-reservation-status.returned {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.equipment-reservation-status.cancelled {
+  background: var(--neutral-bg);
+  color: var(--text-secondary);
+}

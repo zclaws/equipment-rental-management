@@ -35,7 +35,20 @@
 .equipment-header-actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
+}
+
+.equipment-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+
+.equipment-title-row h1 {
+  margin: 0;
 }
 
 /* =========================
@@ -57,6 +70,7 @@
   cursor: pointer;
   white-space: nowrap;
   transition: background 0.2s, opacity 0.2s;
+  text-decoration: none;
 }
 
 .equipment-primary-button {
@@ -83,6 +97,15 @@
 .equipment-page button:disabled {
   cursor: not-allowed;
   opacity: 0.6;
+}
+
+.equipment-secondary-button.equipment-categories-button {
+  min-height: 32px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  gap: 6px;
+  text-decoration: none;
 }
 
 /* =========================
@@ -577,4 +600,16 @@
   .equipment-inventory-footer {
     padding: 14px 16px;
   }
+
+  .equipment-header-actions {
+    width: 100%;
+  }
+
+  .equipment-title-row {
+  gap: 10px;
+}
+
+.equipment-secondary-button.equipment-categories-button {
+  font-size: 11px;
+}
 }

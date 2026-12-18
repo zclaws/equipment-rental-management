@@ -13,6 +13,7 @@ import {
 import {
   getEquipmentUnitById,
   getUnitReservations,
+  getUnitRentalHistory,
   updateEquipmentUnitStatus
 } from "../services/equipmentApi";
 
@@ -22,12 +23,14 @@ import "./EquipmentUnitDetailsPage.css";
 import EquipmentUnitForm from "../components/equipment/EquipmentUnitForm";
 import EquipmentUnitActions from "../components/equipment/EquipmentUnitActions";
 import ConfirmationDialog from "../components/ConfirmationDialog";
+import EquipmentUnitRentalHistory from "../components/equipment/EquipmentUnitRentalHistory";
 
 function EquipmentUnitDetailsPage() {
   const { id, unitId } = useParams();
 
   const [unit, setUnit] = useState(null);
   const [reservations, setReservations] = useState([]);
+  const [rentalHistory, setRentalHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
@@ -41,11 +44,15 @@ function EquipmentUnitDetailsPage() {
 
     async function fetchUnitDetails() {
       try {
-        const [unitData, reservationData] =
-          await Promise.all([
-            getEquipmentUnitById(unitId),
-            getUnitReservations(unitId)
-          ]);
+        const [
+          unitData,
+          reservationData,
+          historyData
+        ] = await Promise.all([
+          getEquipmentUnitById(unitId),
+          getUnitReservations(unitId),
+          getUnitRentalHistory(unitId)
+        ]);
 
         if (Number(unitData.equipmentId) !== Number(id)) {
           throw new Error(
@@ -56,6 +63,7 @@ function EquipmentUnitDetailsPage() {
         if (!cancelled) {
           setUnit(unitData);
           setReservations(reservationData);
+          setRentalHistory(historyData);
           setError("");
         }
       } catch (error) {
@@ -285,6 +293,26 @@ function EquipmentUnitDetailsPage() {
             </div>
           </header>
 
+          {/* Inactive equipment warning */}
+          {unit.equipmentIsActive === false && (
+            <div
+              className="equipment-inactive-notice"
+              role="status"
+            >
+              <AlertTriangle size={20} />
+
+              <div>
+                <strong>Parent equipment is inactive</strong>
+
+                <p>
+                  This unit cannot be rented while its parent
+                  equipment is inactive. Reactivate the equipment
+                  to restore rental availability for eligible units.
+                </p>
+              </div>
+            </div>
+          )}
+
           {/* Unit information */}
           <section className="equipment-information-panel">
             <div className="equipment-information-header">
@@ -459,6 +487,12 @@ function EquipmentUnitDetailsPage() {
               Showing {reservations.length} outstanding records
             </div>
           </section>
+
+          {/* Rental history */}
+          <EquipmentUnitRentalHistory
+            history={rentalHistory}
+            formatDate={formatDate}
+          />
         </>
       )}
 

@@ -69,6 +69,13 @@ export function updateEquipment(id, data) {
   });
 }
 
+export function updateEquipmentStatus(id, isActive) {
+  return request(`/Equipment/${id}/status`, {
+    method: "PATCH",
+    body: JSON.stringify({ isActive })
+  });
+}
+
 export function deleteEquipment(id) {
   return request(`/Equipment/${id}`, {
     method: "DELETE"
@@ -87,6 +94,19 @@ export function createCategory(data) {
   return request("/Categories", {
     method: "POST",
     body: JSON.stringify(data),
+  });
+}
+
+export function updateCategory(id, data) {
+  return request(`/Categories/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(data)
+  });
+}
+
+export function deleteCategory(id) {
+  return request(`/Categories/${id}`, {
+    method: "DELETE"
   });
 }
 
@@ -131,6 +151,10 @@ export function updateEquipmentUnitStatus(id, status) {
 
 export function getUnitReservations(id) {
   return request(`/EquipmentUnit/${id}/reservations`);
+}
+
+export function getUnitRentalHistory(id) {
+  return request(`/EquipmentUnit/${id}/history`);
 }
 
 // =========================

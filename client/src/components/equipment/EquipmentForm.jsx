@@ -217,8 +217,7 @@ function EquipmentForm({
       name: formData.name.trim(),
       categoryId: Number(formData.categoryId),
       dailyPrice: Number(formData.dailyPrice),
-      description: formData.description.trim() || null,
-      isActive: equipment?.isActive ?? true
+      description: formData.description.trim() || null      
     };
 
     if (!isEditing) {

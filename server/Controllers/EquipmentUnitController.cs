@@ -38,6 +38,7 @@ public class EquipmentUnitController : ControllerBase
                 u.AssetTag,
                 u.EquipmentId,
                 EquipmentName = u.Equipment!.Name,
+                EquipmentIsActive = u.Equipment!.IsActive,
                 u.Status,
                 u.Condition,
                 u.PurchaseDate,
@@ -60,9 +61,11 @@ public class EquipmentUnitController : ControllerBase
             .Select(u => new
             {
                 u.Id,
+                u.UnitNumber,
                 u.AssetTag,
                 u.EquipmentId,
                 EquipmentName = u.Equipment!.Name,
+                EquipmentIsActive = u.Equipment!.IsActive,
                 u.Status,
                 u.Condition,
                 u.PurchaseDate,
@@ -99,8 +102,10 @@ public class EquipmentUnitController : ControllerBase
             .Select(u => new
             {
                 u.Id,
+                u.UnitNumber,
                 u.AssetTag,
                 u.EquipmentId,
+                EquipmentIsActive = u.Equipment!.IsActive,
                 u.Status,
                 u.Condition,
                 u.PurchaseDate,
@@ -369,5 +374,52 @@ public class EquipmentUnitController : ControllerBase
             .ToListAsync();
 
         return Ok(reservations);
+    }
+
+    // GET: api/EquipmentUnit/1/history
+    [HttpGet("{id}/history")]
+    public async Task<ActionResult<IEnumerable<object>>>
+        GetUnitRentalHistory(int id)
+    {
+        var unitExists = await _context.EquipmentUnits
+            .AnyAsync(u => u.Id == id);
+
+        if (!unitExists)
+        {
+            return NotFound("Equipment unit does not exist.");
+        }
+
+        var history = await _context.RentalItems
+            .Where(ri =>
+                ri.EquipmentUnitId == id &&
+                (
+                    ri.Status == RentalItemStatus.Returned ||
+                    ri.Status == RentalItemStatus.Cancelled
+                )
+            )
+            .OrderByDescending(ri => ri.ReturnDate ?? ri.StartDate)
+            .ThenByDescending(ri => ri.Id)
+            .Select(ri => new
+            {
+                ri.Id,
+                ri.RentalId,
+                ri.EquipmentUnitId,
+
+                CustomerName =
+                    ri.Rental!.Customer!.FirstName + " " +
+                    ri.Rental.Customer.LastName,
+
+                ri.StartDate,
+                ri.DueDate,
+                ri.CheckoutDate,
+                ri.ReturnDate,
+                ri.Status,
+                ri.CheckoutCondition,
+                ri.ReturnCondition,
+                ri.ReturnNotes
+            })
+            .ToListAsync();
+
+        return Ok(history);
     }
 }

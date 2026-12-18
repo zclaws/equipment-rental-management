@@ -1,12 +1,14 @@
 
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   Package,
   CheckCircle,
   ShoppingBag,
   Wrench,
   Plus,
-  RefreshCw
+  RefreshCw,
+  Layers
 } from "lucide-react";
 
 import {
@@ -153,10 +155,19 @@ function EquipmentPage() {
   return (
     <div className="equipment-page">
 
-      {/* Page header */}
       <header className="equipment-page-header">
         <div>
-          <h1>Equipment</h1>
+          <div className="equipment-title-row">
+            <h1>Equipment</h1>
+
+            <Link
+              to="/equipment/categories"
+              className="equipment-secondary-button equipment-categories-button"
+            >
+              <Layers size={16} />
+              Manage categories
+            </Link>
+          </div>
 
           <p>
             Manage your equipment inventory and physical units.

@@ -116,7 +116,6 @@ public class EquipmentController : ControllerBase
 
     // POST: api/Equipment
     [HttpPost]
-    [HttpPost]
     public async Task<IActionResult> CreateEquipment(
     EquipmentCreateRequest request)
     {
