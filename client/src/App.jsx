@@ -14,6 +14,7 @@ import CategoriesPage from "./pages/CategoriesPage";
 import EquipmentDetailsPage from "./pages/EquipmentDetailsPage";
 import EquipmentUnitDetailsPage from "./pages/EquipmentUnitDetailsPage";
 import CustomersPage from "./pages/CustomersPage";
+import CustomerDetailsPage from "./pages/CustomerDetailsPage";
 import RentalPage from "./pages/RentalPage";
 import LoginPage from "./pages/LoginPage";
 
@@ -107,6 +108,11 @@ function App() {
           />
 
           <Route
+            path="/customers/:id"
+            element={<CustomerDetailsPage />}
+          />
+
+          <Route
             path="/rentals"
             element={<RentalPageWrapper />}
           />
@@ -124,13 +130,13 @@ function App() {
           >
             {darkMode ? (
               <>
-                <Sun size={17} />
-                Light mode
+                <Moon size={17} />
+                Dark mode
               </>
             ) : (
               <>
-                <Moon size={17} />
-                Dark mode
+                <Sun size={17} />
+                Light mode
               </>
             )}
           </button>

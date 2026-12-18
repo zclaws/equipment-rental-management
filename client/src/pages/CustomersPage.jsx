@@ -1,10 +1,10 @@
-
 import { useEffect, useState } from "react";
 import { Plus, RefreshCw, AlertCircle } from "lucide-react";
 
 import CustomerStatistics from "../components/customers/CustomerStatistics";
 import CustomerFilters from "../components/customers/CustomerFilters";
 import CustomerTable from "../components/customers/CustomerTable";
+import CustomerForm from "../components/customers/CustomerForm";
 import Pagination from "../components/Pagination";
 
 import useDebounce from "../hooks/useDebounce";
@@ -63,6 +63,9 @@ export default function CustomersPage() {
   // Refresh controls.
   const [refreshKey, setRefreshKey] = useState(0);
   const [tableRefreshKey, setTableRefreshKey] = useState(0);
+
+  // Customer form.
+  const [showCustomerForm, setShowCustomerForm] = useState(false);
 
   // Load customer statistics.
   useEffect(() => {
@@ -176,6 +179,12 @@ export default function CustomersPage() {
     setRefreshKey((previous) => previous + 1);
   }
 
+  // Customer form handler.
+  function handleCustomerSaved() {
+    setShowCustomerForm(false);
+    handleRefresh();
+  }
+
   // Retry only the customer directory.
   function handleTableRetry() {
     prepareTableRequest();
@@ -241,7 +250,7 @@ export default function CustomersPage() {
 
       setSortDescending(
         field === "totalRentals" ||
-          field === "rentalActivity"
+        field === "rentalActivity"
       );
     }
 
@@ -307,8 +316,7 @@ export default function CustomersPage() {
           <button
             type="button"
             className="customer-add-button"
-            disabled
-            title="Customer form coming in the next step"
+            onClick={() => setShowCustomerForm(true)}
           >
             <Plus size={18} aria-hidden="true" />
 
@@ -418,11 +426,10 @@ export default function CustomersPage() {
 
             {hasTableLoaded && (
               <div
-                className={`equipment-table-content ${
-                  tableLoading || tableError
-                    ? "is-loading"
-                    : ""
-                }`}
+                className={`equipment-table-content ${tableLoading || tableError
+                  ? "is-loading"
+                  : ""
+                  }`}
                 inert={Boolean(tableLoading || tableError)}
               >
                 <CustomerTable
@@ -449,6 +456,13 @@ export default function CustomersPage() {
             )}
           </section>
         </>
+      )}
+      {/* Add customer form */}
+      {showCustomerForm && (
+        <CustomerForm
+          onClose={() => setShowCustomerForm(false)}
+          onSuccess={handleCustomerSaved}
+        />
       )}
     </div>
   );

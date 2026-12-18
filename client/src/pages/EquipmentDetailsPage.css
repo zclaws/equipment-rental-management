@@ -330,3 +330,7 @@
 .equipment-inventory + .equipment-information-panel {
   margin-top: 24px;
 }
+
+.equipment-information-panel:last-child {
+  margin-bottom: 0;
+}

@@ -396,20 +396,21 @@ public class CustomersController : ControllerBase
         });
     }
 
+
     // GET: api/Customers/1
     [HttpGet("{id}")]
     public async Task<IActionResult> GetCustomerById(int id)
     {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+
         var customer = await _context.Customers
             .AsNoTracking()
             .Where(c => c.Id == id)
             .Select(c => new
             {
                 c.Id,
-                CustomerCode = $"CUS-{c.Id:D4}",
                 c.FirstName,
                 c.LastName,
-                FullName = c.FirstName + " " + c.LastName,
                 c.Email,
                 c.Phone,
                 c.Notes,
@@ -435,6 +436,12 @@ public class CustomersController : ControllerBase
                     .Count(ri =>
                         ri.Status == RentalItemStatus.Active),
 
+                OverdueItems = c.Rentals
+                    .SelectMany(r => r.RentalItems)
+                    .Count(ri =>
+                        ri.Status == RentalItemStatus.Active &&
+                        ri.DueDate < today),
+
                 c.CreatedAt,
                 c.UpdatedAt
             })
@@ -445,7 +452,44 @@ public class CustomersController : ControllerBase
             return NotFound("Customer not found.");
         }
 
-        return Ok(customer);
+        var rentalActivity =
+            customer.OverdueItems > 0
+                ? CustomerRentalActivity.Overdue
+                : customer.ActiveItems > 0
+                    ? CustomerRentalActivity.Borrowing
+                    : customer.ReservedItems > 0
+                        ? CustomerRentalActivity.Reserved
+                        : CustomerRentalActivity.None;
+
+        return Ok(new
+        {
+            customer.Id,
+            CustomerCode = $"CUS-{customer.Id:D4}",
+            customer.FirstName,
+            customer.LastName,
+            FullName = customer.FirstName + " " + customer.LastName,
+            customer.Email,
+            customer.Phone,
+            customer.Notes,
+            customer.IsActive,
+
+            customer.TotalRentals,
+            customer.HasActiveRental,
+            customer.ActiveRentalId,
+
+            customer.ReservedItems,
+            customer.ActiveItems,
+            customer.OverdueItems,
+
+            HasReservedEquipment = customer.ReservedItems > 0,
+            HasBorrowedEquipment = customer.ActiveItems > 0,
+            HasOverdueRental = customer.OverdueItems > 0,
+
+            RentalActivity = rentalActivity.ToString(),
+
+            customer.CreatedAt,
+            customer.UpdatedAt
+        });
     }
 
     // POST: api/Customers

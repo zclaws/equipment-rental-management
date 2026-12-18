@@ -1,0 +1,37 @@
+/* Customer header */
+
+.customer-details-page .equipment-details-meta {
+  margin-bottom: 0;
+}
+
+/* Restricted customer */
+
+.customer-details-page .equipment-details-icon.restricted {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+/* Disabled actions */
+
+.customer-details-page button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Header actions */
+
+.customer-details-page .equipment-details-actions {
+  flex-wrap: wrap;
+}
+
+/* Responsive layout */
+
+@media (max-width: 600px) {
+  .customer-details-page .equipment-details-meta {
+    gap: 6px;
+  }
+
+  .customer-details-page .equipment-details-actions {
+    justify-content: flex-end;
+  }
+}

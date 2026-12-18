@@ -1,0 +1,412 @@
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+
+import {
+  ArrowLeft,
+  User,
+  Pencil,
+  RefreshCw,
+  AlertCircle,
+  ClipboardList,
+  Package,
+  CalendarClock,
+  AlertTriangle
+} from "lucide-react";
+
+import { getCustomerById } from "../services/customerApi";
+
+import CustomerForm from "../components/customers/CustomerForm";
+
+import "./EquipmentPage.css";
+import "./EquipmentDetailsPage.css";
+import "./CustomersPage.css";
+import "./CustomerDetailsPage.css";
+
+function formatPhone(phone) {
+  if (!phone) {
+    return "—";
+  }
+
+  if (/^\+1\d{10}$/.test(phone)) {
+    const digits = phone.slice(2);
+
+    return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
+  }
+
+  return phone;
+}
+
+function formatDateTime(value) {
+  if (!value) {
+    return "—";
+  }
+
+  return new Date(value).toLocaleString("en-CA", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit"
+  });
+}
+
+function CustomerDetailsPage() {
+  const { id } = useParams();
+
+  const [customer, setCustomer] = useState(null);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  // Customer edit form.
+  const [showCustomerForm, setShowCustomerForm] = useState(false);
+
+  // Load customer details.
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadCustomer() {
+      setLoading(true);
+      setError("");
+
+      try {
+        const data = await getCustomerById(id);
+
+        if (!cancelled) {
+          setCustomer(data);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setError(error.message);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadCustomer();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, refreshKey]);
+
+  // Refresh customer details.
+  function handleRefresh() {
+    setLoading(true);
+    setError("");
+    setRefreshKey((previous) => previous + 1);
+  }
+
+  // Handle successful customer update.
+  function handleCustomerSaved() {
+    setShowCustomerForm(false);
+    handleRefresh();
+  }
+
+  // Prevent displaying a previous customer when the ID changes.
+  const currentCustomer =
+    customer && String(customer.id) === id
+      ? customer
+      : null;
+
+  const isInitialLoading = loading && !currentCustomer;
+
+  // Customer rental statistics.
+  const statistics = currentCustomer
+    ? [
+      {
+        label: "Total rentals",
+        value: currentCustomer.totalRentals,
+        icon: ClipboardList,
+        variant: "total"
+      },
+      {
+        label: "Borrowed items",
+        value: currentCustomer.activeItems,
+        icon: Package,
+        variant: "borrowing"
+      },
+      {
+        label: "Reserved items",
+        value: currentCustomer.reservedItems,
+        icon: CalendarClock,
+        variant: "reserved"
+      },
+      {
+        label: "Overdue items",
+        value: currentCustomer.overdueItems,
+        icon: AlertTriangle,
+        variant: "overdue"
+      }
+    ]
+    : [];
+
+  return (
+    <div className="equipment-details-page customer-details-page">
+
+      {/* Back navigation */}
+
+      <Link
+        to="/customers"
+        className="equipment-back-link"
+      >
+        <ArrowLeft size={17} aria-hidden="true" />
+
+        Back to customers
+      </Link>
+
+      {/* Initial loading */}
+
+      {isInitialLoading && (
+        <div className="customer-loading" role="status">
+          <RefreshCw
+            size={24}
+            className="equipment-refresh-spinning"
+            aria-hidden="true"
+          />
+
+          <p>Loading customer details...</p>
+        </div>
+      )}
+
+      {/* Error message */}
+
+      {error && (
+        <div className="customer-error" role="alert">
+          <AlertCircle size={20} aria-hidden="true" />
+
+          <span>{error}</span>
+
+          <button
+            type="button"
+            onClick={handleRefresh}
+            disabled={loading}
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {currentCustomer && (
+        <>
+          {/* Customer header */}
+
+          <header className="equipment-details-header">
+
+            <div className="equipment-details-heading">
+
+              <div
+                className={`equipment-details-icon ${!currentCustomer.isActive ? "restricted" : ""
+                  }`}
+              >
+                <User size={34} aria-hidden="true" />
+              </div>
+
+              <div>
+                <h1>{currentCustomer.fullName}</h1>
+
+                <div className="equipment-details-meta">
+
+                  <span>
+                    {currentCustomer.customerCode}
+                  </span>
+
+                  <span
+                    className="equipment-meta-dot"
+                    aria-hidden="true"
+                  />
+
+                  <span
+                    className={`customer-status-badge ${currentCustomer.isActive
+                      ? "active"
+                      : "inactive"
+                      }`}
+                  >
+                    {currentCustomer.isActive
+                      ? "Eligible"
+                      : "Restricted"}
+                  </span>
+
+
+                  <span
+                    className={`customer-activity-badge ${currentCustomer.rentalActivity.toLowerCase()
+                      }`}
+                  >
+                    {currentCustomer.rentalActivity}
+                  </span>
+
+                </div>
+              </div>
+
+            </div>
+
+            {/* Header actions */}
+
+            <div className="equipment-details-actions">
+
+              <button
+                type="button"
+                className="customer-refresh-button"
+                onClick={handleRefresh}
+                disabled={loading}
+                aria-label="Refresh customer details"
+                title="Refresh customer details"
+              >
+                <RefreshCw
+                  size={18}
+                  className={
+                    loading
+                      ? "equipment-refresh-spinning"
+                      : ""
+                  }
+                  aria-hidden="true"
+                />
+              </button>
+
+              <button
+                type="button"
+                className="customer-add-button"
+                onClick={() => setShowCustomerForm(true)}
+                disabled={loading || Boolean(error)}
+              >
+                <Pencil size={16} aria-hidden="true" />
+
+                Edit Customer
+              </button>
+
+            </div>
+
+          </header>
+
+          {/* Customer rental statistics */}
+
+          <section
+            className="equipment-statistics"
+            aria-label="Customer rental statistics"
+            aria-busy={loading}
+          >
+            {statistics.map(
+              ({ label, value, icon: Icon, variant }) => (
+                <div
+                  className="equipment-stat-card"
+                  key={label}
+                >
+                  <div className="equipment-stat-header">
+                    <span>{label}</span>
+
+                    <div
+                      className={`equipment-stat-icon customer-stat-icon ${variant}`}
+                    >
+                      <Icon size={22} aria-hidden="true" />
+                    </div>
+                  </div>
+
+                  <span className="equipment-stat-number">
+                    {value ?? 0}
+                  </span>
+                </div>
+              )
+            )}
+          </section>
+
+          {/* Current rental will be added in Step 8. */}
+
+          {/* Rental history will be added in Step 8. */}
+
+          {/* Customer information */}
+
+          <section className="equipment-information-panel">
+
+            <div className="equipment-information-header">
+              <h2>Customer information</h2>
+
+              <p>
+                Personal details and contact information.
+              </p>
+            </div>
+
+            <dl className="equipment-information-grid">
+
+              <div className="equipment-information-field">
+                <dt>First name</dt>
+                <dd>{currentCustomer.firstName}</dd>
+              </div>
+
+              <div className="equipment-information-field">
+                <dt>Last name</dt>
+                <dd>{currentCustomer.lastName}</dd>
+              </div>
+
+              <div className="equipment-information-field">
+                <dt>Customer code</dt>
+                <dd>{currentCustomer.customerCode}</dd>
+              </div>
+
+              <div className="equipment-information-field">
+                <dt>Email address</dt>
+                <dd>{currentCustomer.email || "—"}</dd>
+              </div>
+
+              <div className="equipment-information-field">
+                <dt>Phone number</dt>
+                <dd>{formatPhone(currentCustomer.phone)}</dd>
+              </div>
+
+              <div className="equipment-information-field">
+                <dt>Rental eligibility</dt>
+
+                <dd>
+                  {currentCustomer.isActive
+                    ? "Eligible"
+                    : "Restricted"}
+                </dd>
+              </div>
+
+              <div className="equipment-information-field">
+                <dt>Created at</dt>
+
+                <dd>
+                  {formatDateTime(currentCustomer.createdAt)}
+                </dd>
+              </div>
+
+              <div className="equipment-information-field">
+                <dt>Last updated</dt>
+
+                <dd>
+                  {formatDateTime(currentCustomer.updatedAt)}
+                </dd>
+              </div>
+
+              <div className="equipment-information-field full-width">
+                <dt>Notes</dt>
+
+                <dd className="equipment-description">
+                  {currentCustomer.notes || "No notes provided."}
+                </dd>
+              </div>
+
+            </dl>
+
+          </section>
+        </>
+      )}
+      {/* Edit customer form */}
+
+      {showCustomerForm && currentCustomer && (
+        <CustomerForm
+          key={currentCustomer.id}
+          customer={currentCustomer}
+          onClose={() => setShowCustomerForm(false)}
+          onSuccess={handleCustomerSaved}
+        />
+      )}
+    </div>
+  );
+}
+
+export default CustomerDetailsPage;
