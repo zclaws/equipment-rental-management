@@ -1,0 +1,51 @@
+/* =========================
+   Customer identity
+   ========================= */
+
+.customer-name {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.customer-name:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+.customer-code {
+  white-space: nowrap;
+}
+
+/* Restricted customer */
+
+.customer-name-cell.restricted .table-identity-icon {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.customer-name-cell.restricted .customer-name {
+  color: var(--danger);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+/* =========================
+   Contact information
+   ========================= */
+
+.customer-contact {
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.customer-missing-value {
+  color: var(--text-secondary);
+}

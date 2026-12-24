@@ -35,22 +35,22 @@ export default function CustomerStatistics({ statistics }) {
 
   return (
     <section
-      className="equipment-statistics"
+      className="stats-grid"
       aria-label="Customer statistics"
     >
       {cards.map(({ label, value, icon: Icon, variant }) => (
-        <div className="equipment-stat-card" key={label}>
-          <div className="equipment-stat-header">
+        <div className="stat-card" key={label}>
+          <div className="stat-header">
             <span>{label}</span>
 
             <div
-              className={`equipment-stat-icon customer-stat-icon ${variant}`}
+              className={`stat-icon ${variant}`}
             >
               <Icon size={22} aria-hidden="true" />
             </div>
           </div>
 
-          <span className="equipment-stat-number">
+          <span className="stat-number">
             {value ?? 0}
           </span>
         </div>

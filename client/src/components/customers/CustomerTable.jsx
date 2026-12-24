@@ -1,20 +1,10 @@
 import { User, Users, SearchX } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import SortableTableHeader from "../SortableTableHeader";
 
-function formatPhone(phone) {
-  if (!phone) {
-    return "—";
-  }
+import SortableTableHeader from "../common/SortableTableHeader";
+import EmptyState from "../common/EmptyState";
 
-  if (/^\+1\d{10}$/.test(phone)) {
-    const digits = phone.slice(2);
-
-    return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
-  }
-
-  return phone;
-}
+import { formatPhone } from "../../utils/formatPhone";
 
 export default function CustomerTable({
   customers,
@@ -28,41 +18,36 @@ export default function CustomerTable({
 
   if (totalCustomers === 0) {
     return (
-      <div className="customer-empty-state">
-        <Users size={36} aria-hidden="true" />
-
-        <h3>No customers yet</h3>
-
-        <p>
-          Add your first customer to start managing rentals.
-        </p>
-      </div>
+      <EmptyState
+        icon={Users}
+        title="No customers yet"
+        description="Add your first customer to start managing rentals."
+      />
     );
   }
 
   if (customers.length === 0) {
     return (
-      <div className="customer-empty-state">
-        <SearchX size={36} aria-hidden="true" />
-
-        <h3>No matching customers</h3>
-
-        <p>Try adjusting your search or filters.</p>
-
-        <button
-          type="button"
-          className="equipment-clear-filters"
-          onClick={onReset}
-        >
-          Clear filters
-        </button>
-      </div>
+      <EmptyState
+        icon={SearchX}
+        title="No matching customers"
+        description="Try adjusting your search or filters."
+        action={
+          <button
+            type="button"
+            className="clear-filters"
+            onClick={onReset}
+          >
+            Clear filters
+          </button>
+        }
+      />
     );
   }
 
   return (
-    <div className="customer-table-wrapper">
-      <table className="customer-table">
+    <div className="table-wrapper">
+      <table className="data-table">
         <thead>
           <tr>
             <SortableTableHeader
@@ -99,30 +84,30 @@ export default function CustomerTable({
           {customers.map((customer) => (
             <tr
               key={customer.id}
-              className="customer-table-row"
+              className="clickable-row"
               onClick={() =>
                 navigate(`/customers/${customer.id}`)
               }
             >
               <td>
                 <div
-                  className={`customer-name-cell ${
-                    !customer.isActive ? "restricted" : ""
-                  }`}
+                  className={`table-identity customer-name-cell ${
+                      !customer.isActive ? "restricted" : ""
+                    }`}
                   title={
                     !customer.isActive
                       ? "Customer is restricted from creating new rentals"
                       : undefined
                   }
                 >
-                  <div className="customer-avatar">
+                  <div className="table-identity-icon">
                     <User size={18} aria-hidden="true" />
                   </div>
 
-                  <div className="customer-name-info">
+                  <div className="table-identity-info">
                     <button
                       type="button"
-                      className="customer-name"
+                      className="table-identity-name customer-name"
                       onClick={(e) => {
                         e.stopPropagation();
                         navigate(`/customers/${customer.id}`);
@@ -131,7 +116,7 @@ export default function CustomerTable({
                       {customer.fullName}
                     </button>
 
-                    <span className="customer-code">
+                    <span className="table-identity-code customer-code">
                       {customer.customerCode}
                     </span>
                   </div>
@@ -166,7 +151,7 @@ export default function CustomerTable({
 
               <td>
                 <span
-                  className={`customer-activity-badge ${customer.rentalActivity.toLowerCase()}`}
+                  className={`status-badge with-dot ${customer.rentalActivity.toLowerCase()}`}
                 >
                   {customer.rentalActivity}
                 </span>

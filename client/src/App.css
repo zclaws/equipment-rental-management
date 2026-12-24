@@ -5,19 +5,6 @@
   flex-direction: column;
 }
 
-/* Shared card styling */
-
-body.light-mode .equipment-card,
-body.light-mode .customer-card {
-  background: var(--surface);
-}
-
-body.dark-mode .equipment-card,
-body.dark-mode .customer-card {
-  background: var(--surface);
-  border-color: var(--border);
-}
-
 /* Application footer */
 
 .app-footer {
@@ -53,8 +40,10 @@ body.dark-mode .customer-card {
   background: var(--background);
 }
 
-body.dark-mode .theme-toggle {
-  background: var(--surface);
-  color: var(--text);
-  border-color: var(--border);
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle {
+    transition: none;
+  }
 }

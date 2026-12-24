@@ -7,8 +7,6 @@ import {
   Trash2
 } from "lucide-react";
 
-import "./EquipmentUnitActions.css";
-
 function EquipmentActions({ equipment, onSelectAction }) {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef(null);
@@ -64,12 +62,12 @@ function EquipmentActions({ equipment, onSelectAction }) {
 
   return (
     <div
-      className="equipment-unit-actions-menu"
+      className="action-menu"
       ref={menuRef}
     >
       <button
         type="button"
-        className="equipment-secondary-button"
+        className="secondary-button"
         aria-label="Equipment actions"
         aria-expanded={isOpen}
         title="Equipment actions"
@@ -79,11 +77,11 @@ function EquipmentActions({ equipment, onSelectAction }) {
       </button>
 
       {isOpen && (
-        <div className="equipment-unit-actions-dropdown">
+        <div className="action-menu-dropdown">
           {equipment.isActive ? (
             <button
               type="button"
-              className="equipment-unit-action"
+              className="action-menu-item"
               onClick={() => handleSelect("deactivate")}
             >
               <Ban
@@ -95,7 +93,7 @@ function EquipmentActions({ equipment, onSelectAction }) {
           ) : (
             <button
               type="button"
-              className="equipment-unit-action"
+              className="action-menu-item"
               onClick={() => handleSelect("reactivate")}
             >
               <CheckCircle
@@ -106,11 +104,11 @@ function EquipmentActions({ equipment, onSelectAction }) {
             </button>
           )}
 
-          <div className="equipment-unit-actions-divider" />
+          <div className="action-menu-divider" />
 
           <button
             type="button"
-            className="equipment-unit-action danger"
+            className="action-menu-item danger"
             onClick={() => handleSelect("delete")}
           >
             <Trash2 size={17} />

@@ -1,7 +1,5 @@
-
 import { useEffect, useRef } from "react";
 import { Ban, UserCheck, Trash2, X } from "lucide-react";
-import "../equipment/EquipmentForm.css";
 import "./CustomerActionDialog.css";
 
 const actionConfig = {
@@ -84,15 +82,15 @@ function CustomerActionDialog({
   return (
     <dialog
       ref={dialogRef}
-      className="equipment-form-dialog customer-action-dialog"
+      className="form-dialog customer-action-dialog"
       onCancel={handleCancel}
       aria-labelledby="customer-action-title"
       aria-describedby="customer-action-description"
     >
-      <div className="equipment-form">
+      <div className="form-layout">
         {/* Dialog header */}
 
-        <div className="equipment-form-header">
+        <div className="form-header">
           <div
             className={`customer-action-icon ${action}`}
           >
@@ -101,7 +99,7 @@ function CustomerActionDialog({
 
           <button
             type="button"
-            className="equipment-form-close"
+            className="form-close"
             onClick={handleClose}
             disabled={submitting}
             aria-label="Close confirmation dialog"
@@ -112,7 +110,7 @@ function CustomerActionDialog({
 
         {/* Dialog content */}
 
-        <div className="equipment-form-body">
+        <div className="form-body">
           <div className="customer-action-description">
             <h2 id="customer-action-title">
               {config.title}
@@ -131,7 +129,7 @@ function CustomerActionDialog({
 
           {error && (
             <div
-              className="equipment-form-error"
+              className="form-error"
               role="alert"
             >
               {error}
@@ -141,10 +139,10 @@ function CustomerActionDialog({
 
         {/* Dialog actions */}
 
-        <div className="equipment-form-footer">
+        <div className="form-footer">
           <button
             type="button"
-            className="equipment-form-cancel"
+            className="secondary-button"
             onClick={handleClose}
             disabled={submitting}
             autoFocus
@@ -154,7 +152,7 @@ function CustomerActionDialog({
 
           <button
             type="button"
-            className={`equipment-form-submit customer-action-confirm ${action}`}
+            className={`primary-button customer-action-confirm ${action}`}
             onClick={handleConfirm}
             disabled={submitting}
           >

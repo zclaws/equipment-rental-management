@@ -14,10 +14,10 @@ function CustomerManagement({
   const canDelete = customer.totalRentals === 0;
 
   return (
-    <section className="equipment-information-panel customer-management-panel">
+    <section className="information-panel customer-management-panel">
       {/* Panel header */}
 
-      <div className="equipment-information-header">
+      <div className="information-panel-header">
         <h2>Customer management</h2>
         <p>Manage customer eligibility and records.</p>
       </div>

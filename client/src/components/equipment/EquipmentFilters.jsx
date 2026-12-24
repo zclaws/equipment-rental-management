@@ -1,5 +1,5 @@
-
 import { Search, X } from "lucide-react";
+import Select from "../common/Select";
 
 function EquipmentFilters({
   search,
@@ -16,11 +16,25 @@ function EquipmentFilters({
     categoryFilter !== "all" ||
     statusFilter !== "active";
 
+  const categoryOptions = [
+    { value: "all", label: "All categories" },
+    ...categories.map((category) => ({
+      value: String(category.id),
+      label: category.name
+    }))
+  ];
+
+  const statusOptions = [
+    { value: "all", label: "All statuses" },
+    { value: "active", label: "Active" },
+    { value: "inactive", label: "Inactive" }
+  ];
+
   return (
-    <div className="equipment-filters">
+    <div className="filter-bar">
 
       {/* Search */}
-      <div className="equipment-search">
+      <div className="filter-search">
         <Search size={18} />
 
         <input
@@ -35,44 +49,27 @@ function EquipmentFilters({
       </div>
 
       {/* Category filter */}
-      <select
-        className="equipment-filter-select"
+      <Select
+        className="filter-select"
         aria-label="Filter by category"
         value={categoryFilter}
-        onChange={(event) =>
-          setCategoryFilter(event.target.value)
-        }
-      >
-        <option value="all">All categories</option>
-
-        {categories.map((category) => (
-          <option
-            key={category.id}
-            value={category.id}
-          >
-            {category.name}
-          </option>
-        ))}
-      </select>
+        onValueChange={setCategoryFilter}
+        options={categoryOptions}
+      />
 
       {/* Status filter */}
-      <select
-        className="equipment-filter-select"
+      <Select
+        className="filter-select"
         aria-label="Filter by status"
         value={statusFilter}
-        onChange={(event) =>
-          setStatusFilter(event.target.value)
-        }
-      >
-        <option value="all">All statuses</option>
-        <option value="active">Active</option>
-        <option value="inactive">Inactive</option>
-      </select>
+        onValueChange={setStatusFilter}
+        options={statusOptions}
+      />
 
       {hasFilters && (
         <button
           type="button"
-          className="equipment-clear-filters"
+          className="clear-filters"
           onClick={onReset}
         >
           <X size={16} />

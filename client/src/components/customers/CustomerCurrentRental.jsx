@@ -1,40 +1,18 @@
-
 import { Link } from "react-router-dom";
+
 import {
   ClipboardList,
   Package,
-  RefreshCw,
-  AlertCircle,
 } from "lucide-react";
 
-// Format date-only values without timezone conversion.
+import ErrorMessage from "../common/ErrorMessage";
+import LoadingState from "../common/LoadingState";
+import EmptyState from "../common/EmptyState";
 
-function formatDate(value) {
-  if (!value) {
-    return "—";
-  }
-
-  return new Date(`${value}T00:00:00`).toLocaleDateString(
-    "en-CA",
-    {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    }
-  );
-}
-
-// Format rental prices in Canadian dollars.
-
-function formatCurrency(value) {
-  return new Intl.NumberFormat("en-CA", {
-    style: "currency",
-    currency: "CAD",
-  }).format(value);
-}
+import { formatDate } from "../../utils/formatDate";
+import { formatCurrency } from "../../utils/formatCurrency";
 
 // Determine the displayed rental item status.
-
 function getItemStatus(item) {
   if (item.isOverdue) {
     return {
@@ -64,11 +42,11 @@ function CustomerCurrentRental({
 }) {
   return (
     <section
-      className="equipment-information-panel customer-current-rental"
+      className="information-panel customer-current-rental"
       aria-busy={loading}
     >
       {/* Panel header */}
-      <div className="equipment-information-header customer-current-rental-header">
+      <div className="information-panel-header customer-current-rental-header">
 
         <div className="customer-current-rental-heading">
           <div className="customer-current-rental-title">
@@ -80,7 +58,7 @@ function CustomerCurrentRental({
                   {rental.rentalCode}
                 </span>
 
-                <span className="customer-activity-badge borrowing">
+                <span className="status-badge with-dot borrowing">
                   {rental.status}
                 </span>
               </>
@@ -98,11 +76,11 @@ function CustomerCurrentRental({
               {rental.totalItems} {rental.totalItems === 1 ? "item" : "items"}
             </strong>
 
-            <span className="equipment-meta-dot" aria-hidden="true" />
+            <span className="meta-dot" aria-hidden="true" />
 
             <span>{rental.activeItems} borrowed</span>
 
-            <span className="equipment-meta-dot" aria-hidden="true" />
+            <span className="meta-dot" aria-hidden="true" />
 
             <span>{rental.reservedItems} reserved</span>
           </div>
@@ -112,76 +90,50 @@ function CustomerCurrentRental({
 
       {/* Loading state */}
       {loading && !rental && !error && (
-        <div className="customer-loading" role="status">
-          <RefreshCw
-            size={24}
-            className="equipment-refresh-spinning"
-            aria-hidden="true"
-          />
-
-          <p>Loading current rental...</p>
-        </div>
+        <LoadingState message="Loading current rental..." />
       )}
 
       {/* Error state */}
 
       {error && (
-        <div className="customer-rental-error">
-          <div className="customer-error" role="alert">
-            <AlertCircle size={20} aria-hidden="true" />
-
-            <span>{error}</span>
-
-            <button
-              type="button"
-              onClick={onRetry}
-              disabled={loading}
-            >
-              Retry
-            </button>
-          </div>
+        <div className="section-error">
+          <ErrorMessage
+            message={error}
+            onRetry={onRetry}
+            loading={loading}
+          />
         </div>
       )}
 
       {/* No current rental */}
-
       {!loading && !error && !rental && (
-        <div className="customer-rental-empty">
-          <ClipboardList size={36} aria-hidden="true" />
-
-          <h3>No current rental</h3>
-
-          <p>
-            This customer does not have an open rental.
-          </p>
-        </div>
+        <EmptyState
+          icon={ClipboardList}
+          title="No current rental"
+          description="This customer does not have an open rental."
+          compact
+        />
       )}
 
       {/* Current rental */}
-
       {rental && (
         <div
-          className={`equipment-table-content ${loading || error ? "is-loading" : ""
+          className={`table-content ${loading || error ? "is-loading" : ""
             }`}
           inert={loading || Boolean(error)}
         >
 
           {/* Empty open rental */}
-
           {rental.items.length === 0 ? (
-            <div className="customer-rental-empty">
-              <Package size={36} aria-hidden="true" />
-
-              <h3>No equipment added</h3>
-
-              <p>
-                This rental is open but does not contain
-                any equipment yet.
-              </p>
-            </div>
+            <EmptyState
+              icon={Package}
+              title="No equipment added"
+              description="This rental is open but does not contain any equipment yet."
+              compact
+            />
           ) : (
-            <div className="customer-table-wrapper">
-              <table className="customer-rental-table">
+            <div className="table-wrapper">
+              <table className="data-table customer-rental-table">
                 <thead>
                   <tr>
                     <th scope="col">Equipment</th>
@@ -238,7 +190,7 @@ function CustomerCurrentRental({
 
                         <td>
                           <span
-                            className={`customer-activity-badge ${status.variant}`}
+                            className={`status-badge with-dot ${status.variant}`}
                           >
                             {status.label}
                           </span>

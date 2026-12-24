@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react";
 import { X, Info } from "lucide-react";
 
@@ -6,8 +5,6 @@ import {
   createCustomer,
   updateCustomer
 } from "../../services/customerApi";
-
-import "../equipment/EquipmentForm.css";
 
 function CustomerForm({
   customer = null,
@@ -154,20 +151,20 @@ function CustomerForm({
   return (
     <dialog
       ref={dialogRef}
-      className="equipment-form-dialog"
+      className="form-dialog"
       onCancel={handleCancel}
       aria-labelledby="customer-form-title"
     >
       <form
-        className="equipment-form"
+        className="form-layout"
         onSubmit={handleSubmit}
         autoComplete="off"
       >
         {/* Header */}
 
-        <div className="equipment-form-header">
+        <div className="form-header">
           <div>
-            <span className="equipment-form-eyebrow">
+            <span className="form-eyebrow">
               CUSTOMERS
             </span>
 
@@ -186,7 +183,7 @@ function CustomerForm({
 
           <button
             type="button"
-            className="equipment-form-close"
+            className="form-close"
             onClick={handleClose}
             disabled={submitting}
             aria-label="Close form"
@@ -197,13 +194,13 @@ function CustomerForm({
 
         {/* Scrollable form body */}
 
-        <div className="equipment-form-body">
+        <div className="form-body">
 
           {/* Customer name */}
 
-          <div className="equipment-form-grid">
+          <div className="form-grid">
 
-            <div className="equipment-form-field">
+            <div className="form-field">
               <label htmlFor="customer-first-name">
                 First name *
               </label>
@@ -221,7 +218,7 @@ function CustomerForm({
               />
             </div>
 
-            <div className="equipment-form-field">
+            <div className="form-field">
               <label htmlFor="customer-last-name">
                 Last name *
               </label>
@@ -243,7 +240,7 @@ function CustomerForm({
 
           {/* Email */}
 
-          <div className="equipment-form-field">
+          <div className="form-field">
             <label htmlFor="customer-email">
               Email address
             </label>
@@ -263,7 +260,7 @@ function CustomerForm({
 
           {/* Phone */}
 
-          <div className="equipment-form-field">
+          <div className="form-field">
             <label htmlFor="customer-phone">
               Phone number
             </label>
@@ -284,7 +281,7 @@ function CustomerForm({
           {/* Contact requirements */}
 
           <div
-            className="equipment-form-info"
+            className="form-info"
             id="customer-contact-hint"
           >
             <Info size={18} aria-hidden="true" />
@@ -298,7 +295,7 @@ function CustomerForm({
 
           {/* Notes */}
 
-          <div className="equipment-form-field">
+          <div className="form-field">
             <label htmlFor="customer-notes">
               Notes (optional)
             </label>
@@ -314,7 +311,7 @@ function CustomerForm({
               disabled={submitting}
             />
 
-            <span className="equipment-form-character-count">
+            <span className="form-character-count">
               {formData.notes.length} / 2000
             </span>
           </div>
@@ -322,7 +319,7 @@ function CustomerForm({
           {/* Information - creation only */}
 
           {!isEditing && (
-            <div className="equipment-form-info">
+            <div className="form-info">
               <Info size={18} aria-hidden="true" />
 
               <p>
@@ -335,7 +332,7 @@ function CustomerForm({
 
           {error && (
             <div
-              className="equipment-form-error"
+              className="form-error"
               role="alert"
             >
               {error}
@@ -346,10 +343,10 @@ function CustomerForm({
 
         {/* Fixed footer */}
 
-        <div className="equipment-form-footer">
+        <div className="form-footer">
           <button
             type="button"
-            className="equipment-form-cancel"
+            className="secondary-button"
             onClick={handleClose}
             disabled={submitting}
           >
@@ -358,7 +355,7 @@ function CustomerForm({
 
           <button
             type="submit"
-            className="equipment-form-submit"
+            className="primary-button"
             disabled={submitting}
           >
             {submitting

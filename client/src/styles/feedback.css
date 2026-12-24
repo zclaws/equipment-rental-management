@@ -1,0 +1,210 @@
+/* =========================
+   Empty states
+   ========================= */
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 20px;
+  color: var(--text-secondary);
+  text-align: center;
+  border-top: 1px solid var(--border);
+}
+
+.empty-state h3 {
+  margin: 16px 0 6px;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.empty-state p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.empty-state button {
+  margin-top: 12px;
+}
+
+/* Compact empty state */
+
+.empty-state.compact {
+  padding: 40px 24px;
+  border-top: none;
+}
+
+.empty-state.compact h3 {
+  margin: 14px 0 6px;
+}
+
+.empty-state.compact p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* =========================
+   Loading states
+   ========================= */
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 40px 20px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.loading-state p {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* Loading animation */
+
+.is-spinning {
+  animation: feedback-spin 0.8s linear infinite;
+}
+
+@keyframes feedback-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================
+   Error messages
+   ========================= */
+
+.error-message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.error-message > svg {
+  flex-shrink: 0;
+}
+
+.error-message > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.error-message button {
+  padding: 6px 12px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.error-message button:hover:not(:disabled) {
+  opacity: 0.75;
+}
+
+.error-message button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =========================
+   Feedback containers
+   ========================= */
+
+.table-error {
+  padding: 0 24px 20px;
+}
+
+.section-error {
+  padding: 20px 24px;
+}
+
+.table-error .error-message,
+.section-error .error-message {
+  margin-bottom: 0;
+}
+
+/* =========================
+   Warning notices
+   ========================= */
+
+.warning-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  background: var(--warning-bg);
+  color: var(--warning);
+  border-radius: 10px;
+}
+
+.warning-notice > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.warning-notice strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.warning-notice p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* =========================
+   Responsive layout
+   ========================= */
+
+@media (max-width: 600px) {
+  .empty-state.compact {
+    padding: 32px 16px;
+  }
+
+  .table-error {
+    padding: 0 16px 16px;
+  }
+
+  .section-error {
+    padding: 16px;
+  }
+
+  .error-message {
+    flex-wrap: wrap;
+  }
+}
+
+/* =========================
+   Reduced motion
+   ========================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .is-spinning {
+    animation: none;
+  }
+}

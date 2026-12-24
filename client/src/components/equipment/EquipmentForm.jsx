@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react";
 import { X, Info, Plus } from "lucide-react";
 
@@ -7,6 +6,8 @@ import {
   updateEquipment,
   createCategory
 } from "../../services/equipmentApi";
+
+import Select from "../common/Select";
 
 import "./EquipmentForm.css";
 
@@ -65,6 +66,19 @@ function EquipmentForm({
     ).values()
   ].sort((a, b) => a.name.localeCompare(b.name));
 
+  const categoryOptions = [
+    ...availableCategories.map((category) => ({
+      value: String(category.id),
+      label: category.name
+    })),
+    { value: "new", label: "+ Create new category" }
+  ];
+
+  const conditionOptions = CONDITIONS.map((condition) => ({
+    value: condition,
+    label: condition
+  }));
+
   const initialQuantity = Number(formData.initialQuantity);
 
   const requiresMaintenance =
@@ -96,9 +110,7 @@ function EquipmentForm({
     }));
   }
 
-  function handleCategoryChange(event) {
-    const value = event.target.value;
-
+  function handleCategoryChange(value) {
     if (value === "new") {
       setShowCategoryForm(true);
       setCategoryError("");
@@ -217,7 +229,7 @@ function EquipmentForm({
       name: formData.name.trim(),
       categoryId: Number(formData.categoryId),
       dailyPrice: Number(formData.dailyPrice),
-      description: formData.description.trim() || null      
+      description: formData.description.trim() || null
     };
 
     if (!isEditing) {
@@ -295,23 +307,23 @@ function EquipmentForm({
   return (
     <dialog
       ref={dialogRef}
-      className="equipment-form-dialog"
+      className="form-dialog"
       onCancel={handleCancel}
-      aria-labelledby="equipment-form-title"
+      aria-labelledby="form-title"
     >
       <form
-        className="equipment-form"
+        className="form-layout"
         onSubmit={handleSubmit}
       >
         {/* Header */}
 
-        <div className="equipment-form-header">
+        <div className="form-header">
           <div>
-            <span className="equipment-form-eyebrow">
+            <span className="form-eyebrow">
               INVENTORY
             </span>
 
-            <h2 id="equipment-form-title">
+            <h2 id="form-title">
               {isEditing
                 ? "Edit equipment"
                 : "Add equipment"}
@@ -326,7 +338,7 @@ function EquipmentForm({
 
           <button
             type="button"
-            className="equipment-form-close"
+            className="form-close"
             onClick={handleClose}
             disabled={busy}
             aria-label="Close form"
@@ -337,11 +349,11 @@ function EquipmentForm({
 
         {/* Scrollable form body */}
 
-        <div className="equipment-form-body">
+        <div className="form-body">
 
           {/* Equipment name */}
 
-          <div className="equipment-form-field">
+          <div className="form-field">
             <label htmlFor="equipment-name">
               Equipment name *
             </label>
@@ -361,40 +373,25 @@ function EquipmentForm({
 
           {/* Category */}
 
-          <div className="equipment-form-field">
+          <div className="form-field">
             <label htmlFor="equipment-category">
               Category *
             </label>
 
-            <select
+            <Select
               id="equipment-category"
               name="categoryId"
               value={
                 showCategoryForm
                   ? "new"
-                  : formData.categoryId
+                  : String(formData.categoryId)
               }
-              onChange={handleCategoryChange}
+              onValueChange={handleCategoryChange}
+              options={categoryOptions}
+              placeholder="Select a category"
               disabled={busy}
               required
-            >
-              <option value="">
-                Select a category
-              </option>
-
-              {availableCategories.map((category) => (
-                <option
-                  key={category.id}
-                  value={category.id}
-                >
-                  {category.name}
-                </option>
-              ))}
-
-              <option value="new">
-                + Create new category
-              </option>
-            </select>
+            />
           </div>
 
           {/* Inline category creation */}
@@ -407,7 +404,7 @@ function EquipmentForm({
 
                 <button
                   type="button"
-                  className="equipment-form-close"
+                  className="form-close"
                   onClick={closeCategoryForm}
                   disabled={busy}
                   aria-label="Cancel category creation"
@@ -416,7 +413,7 @@ function EquipmentForm({
                 </button>
               </div>
 
-              <div className="equipment-form-field">
+              <div className="form-field">
                 <label htmlFor="new-category-name">
                   Category name *
                 </label>
@@ -433,7 +430,7 @@ function EquipmentForm({
                 />
               </div>
 
-              <div className="equipment-form-field">
+              <div className="form-field">
                 <label htmlFor="new-category-description">
                   Description (optional)
                 </label>
@@ -452,7 +449,7 @@ function EquipmentForm({
 
               {categoryError && (
                 <div
-                  className="equipment-form-error"
+                  className="form-error"
                   role="alert"
                 >
                   {categoryError}
@@ -462,7 +459,7 @@ function EquipmentForm({
               <div className="equipment-form-category-actions">
                 <button
                   type="button"
-                  className="equipment-form-cancel"
+                  className="secondary-button"
                   onClick={closeCategoryForm}
                   disabled={busy}
                 >
@@ -471,7 +468,7 @@ function EquipmentForm({
 
                 <button
                   type="button"
-                  className="equipment-form-submit"
+                  className="primary-button"
                   onClick={handleCreateCategory}
                   disabled={busy}
                 >
@@ -488,12 +485,12 @@ function EquipmentForm({
 
           {/* Daily rental rate */}
 
-          <div className="equipment-form-field">
+          <div className="form-field">
             <label htmlFor="equipment-price">
               Daily rental rate (CAD) *
             </label>
 
-            <div className="equipment-form-price">
+            <div className="form-price">
               <span>$</span>
 
               <input
@@ -510,7 +507,7 @@ function EquipmentForm({
                 required
               />
 
-              <span className="equipment-form-price-suffix">
+              <span className="form-price-suffix">
                 / day
               </span>
             </div>
@@ -518,13 +515,13 @@ function EquipmentForm({
 
           {/* Equipment description */}
 
-          <div className="equipment-form-field">
-            <label htmlFor="equipment-description">
+          <div className="form-field">
+            <label htmlFor="information-description">
               Description (optional)
             </label>
 
             <textarea
-              id="equipment-description"
+              id="information-description"
               name="description"
               placeholder="Equipment specifications and details..."
               rows={3}
@@ -534,7 +531,7 @@ function EquipmentForm({
               disabled={busy}
             />
 
-            <span className="equipment-form-character-count">
+            <span className="form-character-count">
               {formData.description.length} / 1000
             </span>
           </div>
@@ -542,9 +539,9 @@ function EquipmentForm({
           {/* Initial stock - creation only */}
 
           {!isEditing && (
-            <section className="equipment-form-section">
+            <section className="form-section">
 
-              <div className="equipment-form-section-heading">
+              <div className="form-section-heading">
                 <h3>Initial stock</h3>
 
                 <p>
@@ -552,7 +549,7 @@ function EquipmentForm({
                 </p>
               </div>
 
-              <div className="equipment-form-field">
+              <div className="form-field">
                 <label htmlFor="equipment-initial-quantity">
                   Initial quantity
                 </label>
@@ -570,39 +567,36 @@ function EquipmentForm({
                   required
                 />
 
-                <span className="equipment-form-hint">
+                <span className="form-hint">
                   Maximum 100 units per request.
                 </span>
               </div>
 
               {initialQuantity > 0 && (
                 <>
-                  <div className="equipment-form-field">
+                  <div className="form-field">
                     <label htmlFor="equipment-initial-condition">
                       Initial condition
                     </label>
 
-                    <select
+                    <Select
                       id="equipment-initial-condition"
                       name="initialCondition"
                       value={formData.initialCondition}
-                      onChange={handleChange}
+                      onValueChange={(value) =>
+                        setFormData((previous) => ({
+                          ...previous,
+                          initialCondition: value
+                        }))
+                      }
+                      options={conditionOptions}
                       disabled={busy}
-                    >
-                      {CONDITIONS.map((condition) => (
-                        <option
-                          key={condition}
-                          value={condition}
-                        >
-                          {condition}
-                        </option>
-                      ))}
-                    </select>
+                    />
                   </div>
 
-                  <div className="equipment-form-grid">
+                  <div className="form-grid">
 
-                    <div className="equipment-form-field">
+                    <div className="form-field">
                       <label htmlFor="equipment-purchase-date">
                         Purchase date
                       </label>
@@ -617,12 +611,12 @@ function EquipmentForm({
                       />
                     </div>
 
-                    <div className="equipment-form-field">
+                    <div className="form-field">
                       <label htmlFor="equipment-purchase-price">
                         Cost per unit (CAD)
                       </label>
 
-                      <div className="equipment-form-price">
+                      <div className="form-price">
                         <span>$</span>
 
                         <input
@@ -642,7 +636,7 @@ function EquipmentForm({
 
                   </div>
 
-                  <div className="equipment-form-field">
+                  <div className="form-field">
                     <label htmlFor="equipment-unit-notes">
                       Unit notes (optional)
                     </label>
@@ -658,7 +652,7 @@ function EquipmentForm({
                       disabled={busy}
                     />
 
-                    <span className="equipment-form-character-count">
+                    <span className="form-character-count">
                       {formData.unitNotes.length} / 1000
                     </span>
                   </div>
@@ -666,33 +660,33 @@ function EquipmentForm({
                   {/* Calculated inventory summary */}
 
                   <div
-                    className="equipment-form-stock-summary"
+                    className="form-stock-summary"
                     aria-live="polite"
                   >
-                    <div className="equipment-form-summary-row">
+                    <div className="form-summary-row">
                       <span>Total units</span>
                       <strong>{initialQuantity}</strong>
                     </div>
 
-                    <div className="equipment-form-summary-row">
+                    <div className="form-summary-row">
                       <span>Available units</span>
 
-                      <strong className="equipment-form-available">
+                      <strong className="form-available">
                         {availableQuantity}
                       </strong>
                     </div>
 
-                    <div className="equipment-form-summary-row">
+                    <div className="form-summary-row">
                       <span>Maintenance units</span>
 
-                      <strong className="equipment-form-maintenance">
+                      <strong className="form-maintenance">
                         {maintenanceQuantity}
                       </strong>
                     </div>
                   </div>
 
                   {requiresMaintenance && (
-                    <div className="equipment-form-info equipment-form-warning">
+                    <div className="form-info form-warning">
                       <Info size={18} />
 
                       <span>
@@ -710,7 +704,7 @@ function EquipmentForm({
           {/* Information */}
 
           {!isEditing && (
-            <div className="equipment-form-info">
+            <div className="form-info">
               <Info size={18} />
 
               <p>
@@ -724,7 +718,7 @@ function EquipmentForm({
 
           {error && (
             <div
-              className="equipment-form-error"
+              className="form-error"
               role="alert"
             >
               {error}
@@ -735,10 +729,10 @@ function EquipmentForm({
 
         {/* Fixed footer */}
 
-        <div className="equipment-form-footer">
+        <div className="form-footer">
           <button
             type="button"
-            className="equipment-form-cancel"
+            className="secondary-button"
             onClick={handleClose}
             disabled={busy}
           >
@@ -747,7 +741,7 @@ function EquipmentForm({
 
           <button
             type="submit"
-            className="equipment-form-submit"
+            className="primary-button"
             disabled={busy || showCategoryForm}
           >
             {submitting

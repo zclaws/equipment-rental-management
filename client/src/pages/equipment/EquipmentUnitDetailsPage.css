@@ -1,0 +1,79 @@
+
+/* =========================
+   Equipment parent link
+   ========================= */
+
+.equipment-parent-link {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.equipment-parent-link:hover {
+  text-decoration: underline;
+}
+
+/* =========================
+   Reservations
+   ========================= */
+
+.data-table.equipment-reservations-table {
+  min-width: 800px;
+}
+
+.equipment-reservation-warning {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* =========================
+   Rental history
+   ========================= */
+
+.equipment-rental-history {
+  margin-top: 24px;
+}
+
+.data-table.equipment-history-table {
+  min-width: 1000px;
+}
+
+.equipment-history-dates {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.equipment-history-secondary {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.equipment-history-condition {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.equipment-history-condition > svg {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+
+.equipment-history-notes {
+  display: block;
+  min-width: 140px;
+  max-width: 280px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

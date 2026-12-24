@@ -1,16 +1,15 @@
-
 /* Customer action confirmation dialog */
 
-.customer-action-dialog {
+.form-dialog.customer-action-dialog {
   width: min(440px, calc(100% - 32px));
 }
 
-.customer-action-dialog .equipment-form-header {
+.customer-action-dialog .form-header {
   padding-bottom: 0;
   border-bottom: none;
 }
 
-.customer-action-dialog .equipment-form-body {
+.customer-action-dialog .form-body {
   padding-top: 18px;
   gap: 18px;
 }
@@ -103,23 +102,13 @@
   color: var(--danger-bg);
 }
 
-.customer-action-confirm:hover:not(:disabled) {
-  opacity: 0.85;
-}
-
-.customer-action-dialog button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
 /* Responsive dialog */
-
 @media (max-width: 480px) {
   .customer-action-description h2 {
     font-size: 20px;
   }
 
-  .customer-action-dialog .equipment-form-footer {
+  .customer-action-dialog .form-footer {
     flex-wrap: wrap;
   }
 }

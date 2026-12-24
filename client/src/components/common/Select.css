@@ -1,0 +1,146 @@
+/* Prevent Radix scroll-lock compensation from shifting the page.
+   The HTML element already reserves vertical scrollbar space. */
+html body[data-scroll-locked] {
+  margin-right: 0 !important;
+}
+
+/* Select trigger */
+
+.select-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  background: var(--input-bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.select-trigger:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.select-trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.select-trigger[data-state="open"] {
+  border-color: var(--accent);
+}
+
+.select-trigger[data-placeholder] {
+  color: var(--text-secondary);
+}
+
+.select-trigger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.select-trigger > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Select arrow */
+
+.select-icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  transition: transform 0.2s ease;
+}
+
+.select-trigger[data-state="open"] .select-icon {
+  transform: rotate(180deg);
+}
+
+/* Dropdown container */
+
+.select-content {
+  z-index: 1000;
+  min-width: var(--radix-select-trigger-width);
+  max-width: var(--radix-select-content-available-width);
+  max-height: var(--radix-select-content-available-height);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+}
+
+.select-viewport {
+  padding: 5px;
+}
+
+/* Dropdown options */
+
+.select-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+  padding: 9px 12px;
+  border-radius: 5px;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.4;
+  outline: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.select-option[data-highlighted] {
+  background: var(--neutral-bg);
+}
+
+.select-option[data-state="checked"] {
+  background: var(--success-bg);
+  color: var(--success);
+  font-weight: 500;
+}
+
+.select-option[data-state="checked"][data-highlighted] {
+  background: var(--success-bg);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.select-option[data-disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Scroll controls */
+
+.select-scroll-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  cursor: default;
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .select-trigger,
+  .select-icon {
+    transition: none;
+  }
+}

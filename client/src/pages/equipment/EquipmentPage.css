@@ -1,0 +1,141 @@
+/* =========================
+   Page layout
+   ========================= */
+
+.equipment-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+
+.equipment-title-row h1 {
+  margin: 0;
+}
+
+/* =========================
+   Buttons
+   ========================= */
+
+.secondary-button.equipment-categories-button {
+  min-height: 32px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  gap: 6px;
+}
+
+/* =========================
+   Equipment table
+   ========================= */
+
+.equipment-price {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Equipment details button */
+
+.equipment-details-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.clickable-row:hover .equipment-details-button {
+  color: var(--accent);
+  transform: translateX(3px);
+}
+
+/* =========================
+   Availability
+   ========================= */
+
+.equipment-availability {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 100px;
+  max-width: 150px;
+}
+
+.equipment-availability > span {
+  color: var(--text-secondary);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.equipment-availability strong {
+  color: var(--text);
+}
+
+.equipment-availability-bar {
+  display: flex;
+  height: 7px;
+  width: 100%;
+  background: var(--neutral-bg);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.equipment-availability-segment {
+  height: 100%;
+  flex-shrink: 0;
+  transition: width 0.3s ease;
+}
+
+.equipment-availability-segment.available {
+  background: color-mix(in srgb,
+      var(--success) 70%,
+      var(--success-bg));
+}
+
+.equipment-availability-segment.rented {
+  background: color-mix(in srgb,
+      var(--warning) 40%,
+      var(--warning-bg));
+}
+
+.equipment-availability-segment.maintenance {
+  background: color-mix(in srgb,
+      var(--danger) 80%,
+      var(--danger-bg));
+}
+
+/* =========================
+   Responsive layout
+   ========================= */
+
+@media (max-width: 600px) {
+  .equipment-title-row {
+    gap: 10px;
+  }
+
+  .secondary-button.equipment-categories-button {
+    font-size: 11px;
+  }
+}
+
+/* =========================
+   Reduced motion
+   ========================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .equipment-details-button,
+  .equipment-availability-segment {
+    transition: none;
+  }
+
+  .clickable-row:hover .equipment-details-button {
+    transform: none;
+  }
+}

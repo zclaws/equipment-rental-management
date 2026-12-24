@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import RentalForm from "../components/RentalForm";
 import RentalItemForm from "../components/RentalItemForm";

@@ -1,0 +1,50 @@
+/* =========================
+   Equipment units table
+   ========================= */
+
+.data-table.equipment-units-table {
+  min-width: 700px;
+}
+
+.equipment-unit-tag {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.equipment-unit-tag svg {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+
+.equipment-unit-tag strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* =========================
+   Equipment units actions
+   ========================= */
+
+.equipment-units-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.equipment-units-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =========================
+   Responsive layout
+   ========================= */
+
+@media (max-width: 600px) {
+  .equipment-units-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

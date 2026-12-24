@@ -1,0 +1,90 @@
+/* =========================
+   Filter bar
+   ========================= */
+
+.filter-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0 24px 20px;
+}
+
+/* =========================
+   Search input
+   ========================= */
+
+.filter-search {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 10px;
+  min-width: 200px;
+  padding: 0 12px;
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  color: var(--text-secondary);
+}
+
+.filter-search input {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.filter-search input::placeholder {
+  color: var(--text-secondary);
+}
+
+.filter-search:focus-within {
+  border-color: var(--accent);
+}
+
+/* =========================
+   Clear filters button
+   ========================= */
+
+.clear-filters {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.clear-filters:hover {
+  color: var(--text);
+}
+
+/* =========================
+   Responsive layout
+   ========================= */
+
+@media (max-width: 600px) {
+  .filter-bar {
+    padding: 0 16px 16px;
+    gap: 10px;
+  }
+
+  .filter-search {
+    flex-basis: 100%;
+  }
+
+  .filter-select {
+    flex: 1;
+    min-width: 0;
+  }
+}

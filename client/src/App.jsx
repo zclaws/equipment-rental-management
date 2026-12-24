@@ -7,16 +7,16 @@ import {
 
 import { Moon, Sun } from "lucide-react";
 
-import Navbar from "./components/Navbar";
-import Dashboard from "./pages/Dashboard";
-import EquipmentPage from "./pages/EquipmentPage";
-import CategoriesPage from "./pages/CategoriesPage";
-import EquipmentDetailsPage from "./pages/EquipmentDetailsPage";
-import EquipmentUnitDetailsPage from "./pages/EquipmentUnitDetailsPage";
-import CustomersPage from "./pages/CustomersPage";
-import CustomerDetailsPage from "./pages/CustomerDetailsPage";
+import Navbar from "./components/layout/Navbar";
+import Dashboard from "./pages/dashboard/Dashboard";
+import EquipmentPage from "./pages/equipment/EquipmentPage";
+import EquipmentDetailsPage from "./pages/equipment/EquipmentDetailsPage";
+import EquipmentUnitDetailsPage from "./pages/equipment/EquipmentUnitDetailsPage";
+import CategoriesPage from "./pages/categories/CategoriesPage";
+import CustomersPage from "./pages/customers/CustomersPage";
+import CustomerDetailsPage from "./pages/customers/CustomerDetailsPage";
+import LoginPage from "./pages/auth/LoginPage";
 import RentalPage from "./pages/RentalPage";
-import LoginPage from "./pages/LoginPage";
 
 import { getCustomers } from "./services/customerApi";
 

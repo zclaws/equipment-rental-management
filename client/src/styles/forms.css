@@ -1,0 +1,404 @@
+/* Dialog container */
+
+.form-dialog {
+  width: min(520px, calc(100% - 32px));
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+}
+
+.form-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+/* Form layout */
+
+.form-layout {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 50px);
+  overflow: hidden;
+}
+
+/* Header */
+
+.form-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-shrink: 0;
+  gap: 16px;
+  padding: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.form-header h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.form-header p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.form-eyebrow {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.form-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.form-close:hover:not(:disabled) {
+  background: var(--neutral-bg);
+}
+
+/* Scrollable body */
+
+.form-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 18px;
+  padding: 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.form-body > * {
+  flex-shrink: 0;
+}
+
+/* Form fields */
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.form-field label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.form-field input,
+.form-field textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  background: var(--input-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.form-field input:focus,
+.form-field textarea:focus {
+  outline: 1px solid var(--accent);
+  border-color: var(--accent);
+}
+
+.form-field input::placeholder,
+.form-field textarea::placeholder {
+  color: var(--text-secondary);
+}
+
+.form-field textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+.form-field .select-trigger {
+  width: 100%;
+}
+
+.form-character-count {
+  align-self: flex-end;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.form-hint {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Read-only inputs */
+
+.form-field input.form-readonly {
+  background: var(--background);
+  color: var(--text-secondary);
+  cursor: default;
+}
+
+/* Price inputs */
+
+.form-price {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  background: var(--input-bg);
+}
+
+.form-price > span {
+  padding-left: 12px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.form-price input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+}
+
+.form-price:focus-within {
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
+}
+
+.form-price input:focus {
+  outline: none;
+}
+
+.form-price > .form-price-suffix {
+  padding: 0 12px 0 0;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+/* Checkbox status section */
+
+.form-status {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.form-status label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.form-status input {
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+}
+
+.form-status strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.form-status p {
+  margin: 5px 0 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* Form sections */
+
+.form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.form-section-heading h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.form-section-heading p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Two-column fields */
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.form-grid input[type="date"] {
+  min-width: 0;
+}
+
+/* Information messages */
+
+.form-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--icon-bg);
+  color: var(--success);
+}
+
+.form-info svg {
+  flex-shrink: 0;
+}
+
+.form-info p,
+.form-info > span {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+
+
+
+/* Warning messages */
+
+.form-warning {
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--warning-bg);
+  color: var(--warning);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Error messages */
+
+.form-error {
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Footer */
+
+.form-footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  gap: 10px;
+  padding: 18px 24px;
+  border-top: 1px solid var(--border);
+}
+
+.form-footer .primary-button,
+.form-footer .secondary-button {
+  padding: 11px 18px;
+}
+
+.form-footer .secondary-button {
+  color: var(--text);
+}
+
+/* Disabled controls */
+
+.form-layout button:disabled,
+.form-layout input:disabled,
+.form-layout textarea:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =========================
+   Inventory summary
+   ========================= */
+
+.form-stock-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.form-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.form-summary-row span {
+  color: var(--text-secondary);
+}
+
+.form-summary-row strong {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.form-available {
+  color: var(--success);
+}
+
+.form-maintenance {
+  color: var(--warning);
+}
+
+/* Responsive layout */
+
+@media (max-width: 480px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-header,
+  .form-body {
+    padding: 18px;
+  }
+
+  .form-footer {
+    padding: 16px 18px;
+  }
+
+  .form-footer button {
+    flex: 1;
+  }
+}

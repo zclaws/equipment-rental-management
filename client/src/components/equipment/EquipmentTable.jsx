@@ -6,7 +6,10 @@ import {
 
 import { Link, useNavigate } from "react-router-dom";
 
-import SortableTableHeader from "../SortableTableHeader";
+import SortableTableHeader from "../common/SortableTableHeader";
+import EmptyState from "../common/EmptyState";
+
+import { formatCurrency } from "../../utils/formatCurrency";
 
 function EquipmentTable({
   equipment,
@@ -15,13 +18,6 @@ function EquipmentTable({
   onSort
 }) {
   const navigate = useNavigate();
-
-  function formatPrice(price) {
-    return new Intl.NumberFormat("en-CA", {
-      style: "currency",
-      currency: "CAD"
-    }).format(price);
-  }
 
   const columns = [
     {
@@ -48,21 +44,17 @@ function EquipmentTable({
 
   if (equipment.length === 0) {
     return (
-      <div className="equipment-empty">
-        <SearchX size={36} />
-
-        <h3>No equipment found</h3>
-
-        <p>
-          Try changing your search or filters.
-        </p>
-      </div>
+      <EmptyState
+        icon={SearchX}
+        title="No equipment found"
+        description="Try changing your search or filters."
+      />
     );
   }
 
   return (
-    <div className="equipment-table-wrapper">
-      <table className="equipment-table">
+    <div className="table-wrapper">
+      <table className="data-table">
         <thead>
           <tr>
             {columns.map((column) => (
@@ -102,24 +94,24 @@ function EquipmentTable({
             return (
               <tr
                 key={item.id}
-                className="equipment-clickable-row"
+                className="clickable-row"
                 onClick={() =>
                   navigate(`/equipment/${item.id}`)
                 }
               >
                 {/* Equipment name */}
                 <td>
-                  <div className="equipment-table-name">
-                    <div className="equipment-product-icon">
+                  <div className="table-identity">
+                    <div className="table-identity-icon">
                       <Package size={20} />
                     </div>
 
-                    <div>
-                      <div className="equipment-product-name">
+                    <div className="table-identity-info">
+                      <div className="table-identity-name">
                         {item.name}
                       </div>
 
-                      <div className="equipment-product-code">
+                      <div className="table-identity-code">
                         {item.equipmentCode}
                       </div>
                     </div>
@@ -132,10 +124,10 @@ function EquipmentTable({
                 {/* Daily rate */}
                 <td>
                   <span className="equipment-price">
-                    {formatPrice(item.dailyPrice)}
+                    {formatCurrency(item.dailyPrice)}
                   </span>
 
-                  <span className="equipment-price-unit">
+                  <span className="price-unit">
                     /day
                   </span>
                 </td>
@@ -184,11 +176,9 @@ function EquipmentTable({
                 {/* Status */}
                 <td>
                   <span
-                    className={`equipment-status ${item.isActive ? "active" : "inactive"
+                    className={`status-badge with-dot ${item.isActive ? "active" : "inactive"
                       }`}
                   >
-                    <span className="equipment-status-dot" />
-
                     {item.isActive ? "Active" : "Inactive"}
                   </span>
                 </td>

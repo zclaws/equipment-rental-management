@@ -35,9 +35,7 @@
 .availability-form {
   display: grid;
   grid-template-columns:
-    minmax(0, 1fr)
-    minmax(0, 1fr)
-    auto;
+    minmax(0, 1fr) minmax(0, 1fr) auto;
   align-items: end;
   gap: 16px;
 }
@@ -91,21 +89,17 @@
 }
 
 /* =========================
-   Notices and errors
+   Notices
    ========================= */
-
-.availability-notice,
-.availability-error {
-  padding: 14px 16px;
-  border-radius: 8px;
-  font-size: 13px;
-  line-height: 1.6;
-}
 
 .availability-notice {
   display: flex;
   align-items: flex-start;
   gap: 10px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.6;
   background: var(--warning-bg);
   color: var(--warning);
 }
@@ -113,11 +107,6 @@
 .availability-notice svg {
   flex-shrink: 0;
   margin-top: 1px;
-}
-
-.availability-error {
-  background: var(--danger-bg);
-  color: var(--danger);
 }
 
 /* =========================
@@ -194,12 +183,12 @@
   gap: 12px;
 }
 
-.availability-unit-list .equipment-table-wrapper {
+.availability-unit-list .table-wrapper {
   border: 1px solid var(--border);
   border-radius: 8px;
 }
 
-.availability-table {
+.data-table.availability-table {
   min-width: 460px;
 }
 

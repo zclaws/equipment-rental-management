@@ -6,12 +6,18 @@ import {
   Search,
   SearchX,
   AlertTriangle,
-  Package
+  Package,
+  RefreshCw
 } from "lucide-react";
 
 import {
   checkEquipmentAvailability
 } from "../../services/equipmentApi";
+
+import ErrorMessage from "../common/ErrorMessage";
+import EmptyState from "../common/EmptyState";
+
+import { formatDate } from "../../utils/formatDate";
 
 import "./EquipmentAvailability.css";
 
@@ -59,15 +65,6 @@ function EquipmentAvailability({ equipment }) {
     clearResult();
   }
 
-  function formatDate(date) {
-    return new Date(date).toLocaleDateString("en-CA", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      timeZone: "UTC"
-    });
-  }
-
   async function handleSubmit(event) {
     event.preventDefault();
 
@@ -112,10 +109,10 @@ function EquipmentAvailability({ equipment }) {
   }
 
   return (
-    <section className="equipment-information-panel">
+    <section className="information-panel">
 
       {/* Section header */}
-      <div className="equipment-information-header availability-header">
+      <div className="information-panel-header availability-header">
         <div>
           <h2>Check availability</h2>
 
@@ -182,7 +179,7 @@ function EquipmentAvailability({ equipment }) {
 
           <button
             type="submit"
-            className="equipment-primary-button"
+            className="primary-button"
             disabled={
               loading ||
               !equipment.isActive ||
@@ -190,7 +187,15 @@ function EquipmentAvailability({ equipment }) {
               !dueDate
             }
           >
-            <Search size={17} />
+            {loading ? (
+              <RefreshCw
+                size={17}
+                className="is-spinning"
+                aria-hidden="true"
+              />
+            ) : (
+              <Search size={17} aria-hidden="true" />
+            )}
 
             {loading
               ? "Checking..."
@@ -204,14 +209,7 @@ function EquipmentAvailability({ equipment }) {
         </p>
 
         {/* Error */}
-        {error && (
-          <div
-            className="availability-error"
-            role="alert"
-          >
-            {error}
-          </div>
-        )}
+        <ErrorMessage message={error} />
 
         {/* Availability results */}
         {result && (
@@ -260,22 +258,18 @@ function EquipmentAvailability({ equipment }) {
 
             {/* Available units */}
             {result.availableUnits.length === 0 ? (
-              <div className="equipment-empty">
-                <SearchX size={32} />
-
-                <h3>No available units</h3>
-
-                <p>
-                  No units are available for the selected
-                  rental period. Try different dates.
-                </p>
-              </div>
+              <EmptyState
+                icon={SearchX}
+                iconSize={32}
+                title="No available units"
+                description="No units are available for the selected rental period. Try different dates."
+              />
             ) : (
               <div className="availability-unit-list">
                 <h3>Available units</h3>
 
-                <div className="equipment-table-wrapper">
-                  <table className="equipment-table availability-table">
+                <div className="table-wrapper">
+                  <table className="data-table availability-table">
                     <thead>
                       <tr>
                         <th>Asset tag</th>
@@ -299,7 +293,7 @@ function EquipmentAvailability({ equipment }) {
 
                           <td>
                             <span
-                              className={`equipment-condition-badge ${unit.condition.toLowerCase()}`}
+                              className={`status-badge ${unit.condition.toLowerCase()}`}
                             >
                               {unit.condition}
                             </span>
@@ -307,9 +301,8 @@ function EquipmentAvailability({ equipment }) {
 
                           <td>
                             <span
-                              className={`equipment-unit-status ${unit.status.toLowerCase()}`}
+                              className={`status-badge with-dot ${unit.status.toLowerCase()}`}
                             >
-                              <span className="equipment-status-dot" />
                               {unit.status}
                             </span>
                           </td>

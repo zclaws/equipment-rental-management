@@ -1,41 +1,15 @@
+import { History } from "lucide-react";
 
-import {
-  History,
-  RefreshCw,
-  AlertCircle,
-} from "lucide-react";
+import SortableTableHeader from "../common/SortableTableHeader";
+import Pagination from "../common/Pagination";
+import ErrorMessage from "../common/ErrorMessage";
+import LoadingState from "../common/LoadingState";
+import EmptyState from "../common/EmptyState";
 
-import SortableTableHeader from "../SortableTableHeader";
-import Pagination from "../Pagination";
-
-// Format date-only values.
-
-function formatDate(value) {
-  if (!value) {
-    return "—";
-  }
-
-  return new Date(`${value}T00:00:00`).toLocaleDateString(
-    "en-CA",
-    {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    }
-  );
-}
-
-// Format rental prices in Canadian dollars.
-
-function formatCurrency(value) {
-  return new Intl.NumberFormat("en-CA", {
-    style: "currency",
-    currency: "CAD",
-  }).format(value);
-}
+import { formatDate } from "../../utils/formatDate";
+import { formatCurrency } from "../../utils/formatCurrency";
 
 // Rental history table columns.
-
 const columns = [
   {
     label: "Rental ID",
@@ -81,12 +55,12 @@ function CustomerRentalHistory({
 }) {
   return (
     <section
-      className="equipment-information-panel customer-rental-history"
+      className="information-panel customer-rental-history"
       aria-busy={loading}
     >
       {/* Panel header */}
 
-      <div className="equipment-information-header customer-rental-history-header">
+      <div className="information-panel-header customer-rental-history-header">
         <div>
           <h2>Rental history</h2>
 
@@ -96,7 +70,7 @@ function CustomerRentalHistory({
         </div>
 
         {hasLoaded && (
-          <span className="customer-rental-history-count">
+          <span className="panel-count">
             {totalCount}{" "}
             {totalCount === 1 ? "record" : "records"}
           </span>
@@ -104,68 +78,44 @@ function CustomerRentalHistory({
       </div>
 
       {/* Initial loading state */}
-
       {loading && !hasLoaded && !error && (
-        <div className="customer-loading" role="status">
-          <RefreshCw
-            size={24}
-            className="equipment-refresh-spinning"
-            aria-hidden="true"
-          />
-
-          <p>Loading rental history...</p>
-        </div>
+        <LoadingState message="Loading rental history..." />
       )}
 
       {/* Error state */}
-
       {error && (
-        <div className="customer-rental-error">
-          <div className="customer-error" role="alert">
-            <AlertCircle size={20} aria-hidden="true" />
-
-            <span>{error}</span>
-
-            <button
-              type="button"
-              onClick={onRetry}
-              disabled={loading}
-            >
-              Retry
-            </button>
-          </div>
+        <div className="section-error">
+          <ErrorMessage
+            message={error}
+            onRetry={onRetry}
+            loading={loading}
+          />
         </div>
       )}
 
       {/* Empty rental history */}
-
       {hasLoaded &&
         !loading &&
         !error &&
         totalCount === 0 && (
-          <div className="customer-rental-empty">
-            <History size={36} aria-hidden="true" />
-
-            <h3>No rental history</h3>
-
-            <p>
-              This customer does not have any completed
-              or cancelled rentals yet.
-            </p>
-          </div>
+          <EmptyState
+            icon={History}
+            title="No rental history"
+            description="This customer does not have any completed or cancelled rentals yet."
+            compact
+          />
         )}
 
       {/* Rental history table */}
 
       {hasLoaded && totalCount > 0 && (
         <div
-          className={`equipment-table-content ${
-            loading || error ? "is-loading" : ""
-          }`}
+          className={`table-content ${loading || error ? "is-loading" : ""
+            }`}
           inert={loading || Boolean(error)}
         >
-          <div className="customer-table-wrapper">
-            <table className="customer-rental-table">
+          <div className="table-wrapper">
+            <table className="data-table customer-rental-table">
               <thead>
                 <tr>
                   {columns.map((column) => (
@@ -206,7 +156,7 @@ function CustomerRentalHistory({
 
                     <td>
                       <span
-                        className={`customer-activity-badge ${rental.status.toLowerCase()}`}
+                        className={`status-badge with-dot ${rental.status.toLowerCase()}`}
                       >
                         {rental.status}
                       </span>

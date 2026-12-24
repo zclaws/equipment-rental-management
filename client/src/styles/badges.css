@@ -1,0 +1,81 @@
+/* =========================
+   Base status badge
+   ========================= */
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* =========================
+   Status dot
+   ========================= */
+
+.status-badge.with-dot::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* =========================
+   Success
+   ========================= */
+
+.status-badge.success,
+.status-badge.active,
+.status-badge.available,
+.status-badge.borrowing,
+.status-badge.excellent,
+.status-badge.good,
+.status-badge.completed,
+.status-badge.returned {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+/* =========================
+   Warning
+   ========================= */
+
+.status-badge.warning,
+.status-badge.reserved,
+.status-badge.rented,
+.status-badge.fair {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+/* =========================
+   Danger
+   ========================= */
+
+.status-badge.danger,
+.status-badge.overdue,
+.status-badge.maintenance,
+.status-badge.poor,
+.status-badge.damaged {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+/* =========================
+   Neutral
+   ========================= */
+
+.status-badge.neutral,
+.status-badge.inactive,
+.status-badge.retired,
+.status-badge.cancelled,
+.status-badge.none {
+  background: var(--neutral-bg);
+  color: var(--text-secondary);
+}

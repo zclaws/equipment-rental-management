@@ -1,0 +1,110 @@
+/* =========================
+   Action menu
+   ========================= */
+
+.action-menu {
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* =========================
+   Dropdown
+   ========================= */
+
+.action-menu-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  min-width: 220px;
+  padding: 6px;
+
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+}
+
+/* =========================
+   Menu items
+   ========================= */
+
+.action-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  width: 100%;
+  padding: 11px 12px;
+
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+
+  transition: background 0.15s ease;
+}
+
+.action-menu-item:hover:not(:disabled) {
+  background: var(--background);
+}
+
+/* =========================
+   Action variants
+   ========================= */
+
+.action-menu-item .maintenance-icon {
+  color: var(--warning);
+}
+
+.action-menu-item .available-icon {
+  color: var(--success);
+}
+
+.action-menu-item.danger {
+  color: var(--danger);
+}
+
+.action-menu-item.danger:hover:not(:disabled) {
+  background: var(--danger-bg);
+}
+
+/* =========================
+   Divider
+   ========================= */
+
+.action-menu-divider {
+  height: 1px;
+  margin: 3px 6px;
+  background: var(--border);
+}
+
+/* =========================
+   Disabled state
+   ========================= */
+
+.action-menu-item:disabled,
+.action-menu > button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* =========================
+   Reduced motion
+   ========================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .action-menu-item {
+    transition: none;
+  }
+}
