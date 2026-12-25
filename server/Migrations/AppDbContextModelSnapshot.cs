@@ -209,19 +209,41 @@ namespace server.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<int>("CustomerId")
                         .HasColumnType("integer");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
 
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("IX_Rentals_CreatedAt");
 
                     b.HasIndex("CustomerId")
                         .IsUnique()
                         .HasDatabaseName("IX_Rentals_OneActivePerCustomer")
                         .HasFilter("\"Status\" = 'Active'");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("IX_Rentals_Status");
 
                     b.ToTable("Rentals");
                 });
@@ -234,21 +256,61 @@ namespace server.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("CancellationNotes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("CancellationReason")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("CheckoutCondition")
                         .HasColumnType("text");
 
                     b.Property<DateOnly?>("CheckoutDate")
                         .HasColumnType("date");
 
+                    b.Property<string>("CheckoutNotes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<decimal>("DailyPrice")
-                        .HasPrecision(10, 2)
-                        .HasColumnType("numeric(10,2)");
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<decimal>("DamageFee")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("DamageFeeReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
 
                     b.Property<DateOnly>("DueDate")
                         .HasColumnType("date");
 
                     b.Property<int>("EquipmentUnitId")
                         .HasColumnType("integer");
+
+                    b.Property<decimal?>("FinalBaseCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<decimal?>("FinalLateFee")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<decimal>("LateFeeMultiplier")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<bool>("MaintenanceRequiredOnReturn")
+                        .HasColumnType("boolean");
 
                     b.Property<int>("RentalId")
                         .HasColumnType("integer");
@@ -260,7 +322,8 @@ namespace server.Migrations
                         .HasColumnType("date");
 
                     b.Property<string>("ReturnNotes")
-                        .HasColumnType("text");
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
 
                     b.Property<DateOnly>("StartDate")
                         .HasColumnType("date");
@@ -269,13 +332,163 @@ namespace server.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.HasKey("Id");
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
 
-                    b.HasIndex("EquipmentUnitId");
+                    b.HasKey("Id");
 
                     b.HasIndex("RentalId");
 
-                    b.ToTable("RentalItems");
+                    b.HasIndex("Status", "DueDate")
+                        .HasDatabaseName("IX_RentalItems_Status_DueDate");
+
+                    b.HasIndex("EquipmentUnitId", "Status", "StartDate", "DueDate")
+                        .HasDatabaseName("IX_RentalItems_Availability");
+
+                    b.ToTable("RentalItems", t =>
+                        {
+                            t.HasCheckConstraint("CK_RentalItems_CheckoutDate", "\"CheckoutDate\" IS NULL OR (\"CheckoutDate\" >= \"StartDate\" AND \"CheckoutDate\" <= \"DueDate\")");
+
+                            t.HasCheckConstraint("CK_RentalItems_DailyPrice", "\"DailyPrice\" >= 0");
+
+                            t.HasCheckConstraint("CK_RentalItems_DamageFee", "\"DamageFee\" >= 0");
+
+                            t.HasCheckConstraint("CK_RentalItems_DateRange", "\"DueDate\" >= \"StartDate\"");
+
+                            t.HasCheckConstraint("CK_RentalItems_LateFeeMultiplier", "\"LateFeeMultiplier\" >= 1");
+
+                            t.HasCheckConstraint("CK_RentalItems_ReturnDate", "\"ReturnDate\" IS NULL OR (\"CheckoutDate\" IS NOT NULL AND \"ReturnDate\" >= \"CheckoutDate\")");
+                        });
+                });
+
+            modelBuilder.Entity("server.Models.RentalItemExtension", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("ExtendedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("ExtensionDate")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("LateSurcharge")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateOnly>("NewDueDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("OverdueDaysBeforeExtension")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly>("PreviousDueDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<int>("RentalItemId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RentalItemId", "ExtendedAt")
+                        .HasDatabaseName("IX_RentalItemExtensions_Item_ExtendedAt");
+
+                    b.ToTable("RentalItemExtensions", t =>
+                        {
+                            t.HasCheckConstraint("CK_RentalItemExtensions_DueDate", "\"NewDueDate\" > \"PreviousDueDate\"");
+
+                            t.HasCheckConstraint("CK_RentalItemExtensions_LateSurcharge", "\"LateSurcharge\" >= 0");
+
+                            t.HasCheckConstraint("CK_RentalItemExtensions_OverdueDays", "\"OverdueDaysBeforeExtension\" >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("server.Models.RentalPayment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTime>("PaidAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("RentalId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RentalId", "PaidAt")
+                        .HasDatabaseName("IX_RentalPayments_Rental_PaidAt");
+
+                    b.ToTable("RentalPayments", t =>
+                        {
+                            t.HasCheckConstraint("CK_RentalPayments_Amount", "\"Amount\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("server.Models.RentalRefund", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTime>("RefundedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("RentalPaymentId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RentalPaymentId", "RefundedAt")
+                        .HasDatabaseName("IX_RentalRefunds_Payment_RefundedAt");
+
+                    b.ToTable("RentalRefunds", t =>
+                        {
+                            t.HasCheckConstraint("CK_RentalRefunds_Amount", "\"Amount\" > 0");
+                        });
                 });
 
             modelBuilder.Entity("server.Models.Equipment", b =>
@@ -330,6 +543,39 @@ namespace server.Migrations
                     b.Navigation("Rental");
                 });
 
+            modelBuilder.Entity("server.Models.RentalItemExtension", b =>
+                {
+                    b.HasOne("server.Models.RentalItem", "RentalItem")
+                        .WithMany("Extensions")
+                        .HasForeignKey("RentalItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("RentalItem");
+                });
+
+            modelBuilder.Entity("server.Models.RentalPayment", b =>
+                {
+                    b.HasOne("server.Models.Rental", "Rental")
+                        .WithMany("Payments")
+                        .HasForeignKey("RentalId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Rental");
+                });
+
+            modelBuilder.Entity("server.Models.RentalRefund", b =>
+                {
+                    b.HasOne("server.Models.RentalPayment", "RentalPayment")
+                        .WithMany("Refunds")
+                        .HasForeignKey("RentalPaymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("RentalPayment");
+                });
+
             modelBuilder.Entity("server.Models.Category", b =>
                 {
                     b.Navigation("Equipment");
@@ -352,7 +598,19 @@ namespace server.Migrations
 
             modelBuilder.Entity("server.Models.Rental", b =>
                 {
+                    b.Navigation("Payments");
+
                     b.Navigation("RentalItems");
+                });
+
+            modelBuilder.Entity("server.Models.RentalItem", b =>
+                {
+                    b.Navigation("Extensions");
+                });
+
+            modelBuilder.Entity("server.Models.RentalPayment", b =>
+                {
+                    b.Navigation("Refunds");
                 });
 #pragma warning restore 612, 618
         }

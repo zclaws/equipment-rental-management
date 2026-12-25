@@ -1,4 +1,3 @@
-
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using server.Data;
@@ -16,19 +15,32 @@ public class CustomersController : ControllerBase
 {
     private readonly AppDbContext _context;
     private readonly TransactionService _transactionService;
+    private readonly RentalEligibilityService _eligibilityService;
+    private readonly RentalService _rentalService;
+    private readonly BusinessDateProvider _businessDateProvider;
+    private readonly RentalPricingService _pricingService;
 
     public CustomersController(
         AppDbContext context,
-        TransactionService transactionService)
+        TransactionService transactionService,
+        RentalEligibilityService eligibilityService,
+        RentalService rentalService,
+        BusinessDateProvider businessDateProvider,
+        RentalPricingService pricingService)
     {
         _context = context;
         _transactionService = transactionService;
+        _eligibilityService = eligibilityService;
+        _rentalService = rentalService;
+        _businessDateProvider = businessDateProvider;
+        _pricingService = pricingService;
     }
 
     // GET: api/Customers
     [HttpGet]
     public async Task<IActionResult> GetCustomers()
     {
+        var today = _businessDateProvider.GetToday();
         var customers = await _context.Customers
             .AsNoTracking()
             .OrderBy(c => c.FirstName)
@@ -48,8 +60,26 @@ public class CustomersController : ControllerBase
                 TotalRentals = c.Rentals.Count(),
 
                 HasActiveRental = c.Rentals.Any(r =>
-                    r.Status == "Active"),
+                    r.Status == RentalStatus.Active),
+                HasBorrowedEquipment = c.Rentals
+                    .SelectMany(r => r.RentalItems)
+                    .Any(ri => ri.Status == RentalItemStatus.Active),
 
+                HasReservedEquipment = c.Rentals
+                    .SelectMany(r => r.RentalItems)
+                    .Any(ri => ri.Status == RentalItemStatus.Reserved),
+
+                HasOverdueRental = c.Rentals
+                    .SelectMany(r => r.RentalItems)
+                    .Any(ri =>
+                        ri.Status == RentalItemStatus.Active &&
+                        ri.DueDate < today),
+
+                HasExpiredReservation = c.Rentals
+                    .SelectMany(r => r.RentalItems)
+                    .Any(ri =>
+                        ri.Status == RentalItemStatus.Reserved &&
+                        ri.DueDate < today),
                 c.CreatedAt,
                 c.UpdatedAt
             })
@@ -62,7 +92,7 @@ public class CustomersController : ControllerBase
     [HttpGet("statistics")]
     public async Task<IActionResult> GetCustomerStatistics()
     {
-        var today = DateOnly.FromDateTime(DateTime.Today);
+        var today = _businessDateProvider.GetToday();
 
         var statistics = await _context.Customers
             .AsNoTracking()
@@ -74,9 +104,12 @@ public class CustomersController : ControllerBase
                 ActiveCustomers = g.Count(c =>
                     c.IsActive),
 
+                RestrictedCustomers = g.Count(c =>
+                    !c.IsActive),
+
                 CustomersWithActiveRentals = g.Count(c =>
                     c.Rentals.Any(r =>
-                        r.Status == "Active")),
+                        r.Status == RentalStatus.Active)),
 
                 CustomersBorrowing = g.Count(c =>
                     c.Rentals.Any(r =>
@@ -92,6 +125,12 @@ public class CustomersController : ControllerBase
                     c.Rentals.Any(r =>
                         r.RentalItems.Any(ri =>
                             ri.Status == RentalItemStatus.Active &&
+                            ri.DueDate < today))),
+
+                CustomersWithExpiredReservations = g.Count(c =>
+                    c.Rentals.Any(r =>
+                        r.RentalItems.Any(ri =>
+                            ri.Status == RentalItemStatus.Reserved &&
                             ri.DueDate < today)))
             })
             .FirstOrDefaultAsync();
@@ -100,10 +139,12 @@ public class CustomersController : ControllerBase
         {
             TotalCustomers = 0,
             ActiveCustomers = 0,
+            RestrictedCustomers = 0,
             CustomersWithActiveRentals = 0,
             CustomersBorrowing = 0,
             CustomersWithReservations = 0,
-            CustomersWithOverdueRentals = 0
+            CustomersWithOverdueRentals = 0,
+            CustomersWithExpiredReservations = 0
         });
     }
 
@@ -112,7 +153,7 @@ public class CustomersController : ControllerBase
     public async Task<IActionResult> GetPagedCustomers(
         [FromQuery] CustomerQuery request)
     {
-        var today = DateOnly.FromDateTime(DateTime.Today);
+        var today = _businessDateProvider.GetToday();
 
         // Default sorting: most important rental activity first.
         var sortBy = string.IsNullOrWhiteSpace(request.SortBy)
@@ -231,7 +272,7 @@ public class CustomersController : ControllerBase
                 TotalRentals = c.Rentals.Count(),
 
                 HasActiveRental = c.Rentals.Any(r =>
-                    r.Status == "Active"),
+                    r.Status == RentalStatus.Active),
 
                 HasBorrowedEquipment = c.Rentals.Any(r =>
                     r.RentalItems.Any(ri =>
@@ -244,7 +285,12 @@ public class CustomersController : ControllerBase
                 HasOverdueRental = c.Rentals.Any(r =>
                     r.RentalItems.Any(ri =>
                         ri.Status == RentalItemStatus.Active &&
-                        ri.DueDate < today))
+                        ri.DueDate < today)),
+                HasExpiredReservation = c.Rentals
+                    .SelectMany(r => r.RentalItems)
+                    .Any(ri =>
+                        ri.Status == RentalItemStatus.Reserved &&
+                        ri.DueDate < today),
             })
             .Select(c => new
             {
@@ -261,6 +307,7 @@ public class CustomersController : ControllerBase
                 c.HasBorrowedEquipment,
                 c.HasReservedEquipment,
                 c.HasOverdueRental,
+                c.HasExpiredReservation,
 
                 RentalActivity =
                     c.HasOverdueRental
@@ -380,6 +427,7 @@ public class CustomersController : ControllerBase
             c.HasBorrowedEquipment,
             c.HasReservedEquipment,
             c.HasOverdueRental,
+            c.HasExpiredReservation,
 
             RentalActivity = c.RentalActivity.ToString(),
 
@@ -401,7 +449,7 @@ public class CustomersController : ControllerBase
     [HttpGet("{id}")]
     public async Task<IActionResult> GetCustomerById(int id)
     {
-        var today = DateOnly.FromDateTime(DateTime.Today);
+        var today = _businessDateProvider.GetToday();
 
         var customer = await _context.Customers
             .AsNoTracking()
@@ -419,10 +467,10 @@ public class CustomersController : ControllerBase
                 TotalRentals = c.Rentals.Count(),
 
                 HasActiveRental = c.Rentals.Any(r =>
-                    r.Status == "Active"),
+                    r.Status == RentalStatus.Active),
 
                 ActiveRentalId = c.Rentals
-                    .Where(r => r.Status == "Active")
+                    .Where(r => r.Status == RentalStatus.Active)
                     .Select(r => (int?)r.Id)
                     .FirstOrDefault(),
 
@@ -430,6 +478,12 @@ public class CustomersController : ControllerBase
                     .SelectMany(r => r.RentalItems)
                     .Count(ri =>
                         ri.Status == RentalItemStatus.Reserved),
+
+                ExpiredItems = c.Rentals
+                    .SelectMany(r => r.RentalItems)
+                    .Count(ri =>
+                        ri.Status == RentalItemStatus.Reserved &&
+                        ri.DueDate < today),
 
                 ActiveItems = c.Rentals
                     .SelectMany(r => r.RentalItems)
@@ -461,6 +515,9 @@ public class CustomersController : ControllerBase
                         ? CustomerRentalActivity.Reserved
                         : CustomerRentalActivity.None;
 
+        var eligibility = await _eligibilityService
+            .GetEligibilityAsync(id, today);
+
         return Ok(new
         {
             customer.Id,
@@ -478,14 +535,24 @@ public class CustomersController : ControllerBase
             customer.ActiveRentalId,
 
             customer.ReservedItems,
+            customer.ExpiredItems,
             customer.ActiveItems,
             customer.OverdueItems,
+
+            ValidReservedItems =
+                customer.ReservedItems - customer.ExpiredItems,
+
+            BorrowedItems =
+                customer.ActiveItems - customer.OverdueItems,
 
             HasReservedEquipment = customer.ReservedItems > 0,
             HasBorrowedEquipment = customer.ActiveItems > 0,
             HasOverdueRental = customer.OverdueItems > 0,
+            HasExpiredReservation = customer.ExpiredItems > 0,
 
             RentalActivity = rentalActivity.ToString(),
+
+            Eligibility = eligibility,
 
             customer.CreatedAt,
             customer.UpdatedAt
@@ -497,7 +564,13 @@ public class CustomersController : ControllerBase
     [HttpGet("{id}/current-rental")]
     public async Task<IActionResult> GetCustomerCurrentRental(int id)
     {
+        if (id <= 0)
+        {
+            return BadRequest("Invalid customer ID.");
+        }
+
         var customerExists = await _context.Customers
+            .AsNoTracking()
             .AnyAsync(c => c.Id == id);
 
         if (!customerExists)
@@ -505,69 +578,15 @@ public class CustomersController : ControllerBase
             return NotFound("Customer not found.");
         }
 
-        var today = DateOnly.FromDateTime(DateTime.Today);
-
-        var rental = await _context.Rentals
+        var rentalId = await _context.Rentals
             .AsNoTracking()
-            .Where(r => r.CustomerId == id && r.Status == "Active")
-            .Select(r => new
-            {
-                r.Id,
-                r.Status,
-
-                TotalItems = r.RentalItems.Count(),
-
-                ReservedItems = r.RentalItems.Count(ri =>
-                    ri.Status == RentalItemStatus.Reserved),
-
-                ActiveItems = r.RentalItems.Count(ri =>
-                    ri.Status == RentalItemStatus.Active),
-
-                OverdueItems = r.RentalItems.Count(ri =>
-                    ri.Status == RentalItemStatus.Active &&
-                    ri.DueDate < today),
-
-                ReturnedItems = r.RentalItems.Count(ri =>
-                    ri.Status == RentalItemStatus.Returned),
-
-                CancelledItems = r.RentalItems.Count(ri =>
-                    ri.Status == RentalItemStatus.Cancelled),
-
-                Items = r.RentalItems
-                    .OrderBy(ri =>
-                        ri.Status == RentalItemStatus.Active &&
-                        ri.DueDate < today ? 0 :
-                        ri.Status == RentalItemStatus.Active ? 1 :
-                        ri.Status == RentalItemStatus.Reserved ? 2 :
-                        ri.Status == RentalItemStatus.Returned ? 3 : 4)
-                    .ThenBy(ri => ri.DueDate)
-                    .ThenBy(ri => ri.Id)
-                    .Select(ri => new
-                    {
-                        ri.Id,
-                        ri.EquipmentUnitId,
-
-                        EquipmentId = ri.EquipmentUnit!.EquipmentId,
-                        EquipmentName = ri.EquipmentUnit.Equipment!.Name,
-                        AssetTag = ri.EquipmentUnit.AssetTag,
-
-                        ri.StartDate,
-                        ri.DueDate,
-                        ri.CheckoutDate,
-                        ri.ReturnDate,
-                        ri.DailyPrice,
-
-                        Status = ri.Status.ToString(),
-
-                        IsOverdue =
-                            ri.Status == RentalItemStatus.Active &&
-                            ri.DueDate < today
-                    })
-                    .ToList()
-            })
+            .Where(r =>
+                r.CustomerId == id &&
+                r.Status == RentalStatus.Active)
+            .Select(r => (int?)r.Id)
             .FirstOrDefaultAsync();
 
-        if (rental == null)
+        if (!rentalId.HasValue)
         {
             return Ok(new
             {
@@ -576,6 +595,19 @@ public class CustomersController : ControllerBase
             });
         }
 
+        var result = await _rentalService
+            .GetRentalDetailsAsync(rentalId.Value);
+
+        if (!result.IsSuccess || result.Data == null)
+        {
+            return Conflict(new
+            {
+                Message = result.Message
+            });
+        }
+
+        var rental = result.Data;
+
         return Ok(new
         {
             HasCurrentRental = true,
@@ -583,19 +615,55 @@ public class CustomersController : ControllerBase
             Rental = new
             {
                 rental.Id,
-                RentalCode = $"RNT-{rental.Id:D4}",
+
+                // Preserve legacy property name
+                RentalCode = rental.RentalReference,
+                rental.RentalReference,
+
+                rental.CustomerId,
+                rental.CustomerName,
+                rental.IsCustomerActive,
                 rental.Status,
+
                 rental.TotalItems,
-                rental.ReservedItems,
-                rental.ActiveItems,
+
+                // Preserve legacy count meanings
+                ReservedItems =
+                    rental.ReservedItems + rental.ExpiredItems,
+
+                ActiveItems =
+                    rental.BorrowedItems + rental.OverdueItems,
+
+                ValidReservedItems = rental.ReservedItems,
+
+                rental.ExpiredItems,
+                rental.BorrowedItems,
                 rental.OverdueItems,
                 rental.ReturnedItems,
                 rental.CancelledItems,
-                rental.Items
+
+                rental.Notes,
+
+                rental.TotalCost,
+                rental.NetPayments,
+                rental.OutstandingBalance,
+                rental.RefundDue,
+                rental.PaymentStatus,
+
+                rental.FinancialSummary,
+                rental.Eligibility,
+                rental.Payments,
+
+                // Preserve legacy Items property
+                Items = rental.RentalItems,
+
+                rental.CreatedAt,
+                rental.UpdatedAt,
+                rental.CompletedAt,
+                rental.CancelledAt
             }
         });
     }
-
 
     // GET: api/Customers/5/rental-history/paged
     [HttpGet("{id}/rental-history/paged")]
@@ -603,7 +671,13 @@ public class CustomersController : ControllerBase
         int id,
         [FromQuery] PaginationRequest query)
     {
+        if (id <= 0)
+        {
+            return BadRequest("Invalid customer ID.");
+        }
+
         var customerExists = await _context.Customers
+            .AsNoTracking()
             .AnyAsync(c => c.Id == id);
 
         if (!customerExists)
@@ -611,8 +685,7 @@ public class CustomersController : ControllerBase
             return NotFound("Customer not found.");
         }
 
-        // Validate sorting.
-
+        // Validate sorting
         var sortBy = string.IsNullOrWhiteSpace(query.SortBy)
             ? "rentalid"
             : query.SortBy.Trim().ToLowerInvariant();
@@ -637,14 +710,15 @@ public class CustomersController : ControllerBase
                 ? true
                 : query.SortDescending;
 
-        // Retrieve previous rentals.
-
+        // Retrieve completed and cancelled rentals
         var historyQuery = _context.Rentals
             .AsNoTracking()
             .Where(r =>
                 r.CustomerId == id &&
-                (r.Status == "Completed" ||
-                 r.Status == "Cancelled"))
+                (
+                    r.Status == RentalStatus.Completed ||
+                    r.Status == RentalStatus.Cancelled
+                ))
             .Select(r => new
             {
                 r.Id,
@@ -664,19 +738,45 @@ public class CustomersController : ControllerBase
                 CancelledItems = r.RentalItems.Count(ri =>
                     ri.Status == RentalItemStatus.Cancelled),
 
+                BaseCost = r.RentalItems
+                    .Where(ri =>
+                        ri.Status == RentalItemStatus.Returned)
+                    .Sum(ri => ri.FinalBaseCost) ?? 0m,
+
+                TotalLateFee = r.RentalItems
+                    .Where(ri =>
+                        ri.Status == RentalItemStatus.Returned)
+                    .Sum(ri => ri.FinalLateFee) ?? 0m,
+
+                TotalDamageFee = r.RentalItems
+                    .Where(ri =>
+                        ri.Status == RentalItemStatus.Returned)
+                    .Sum(ri => (decimal?)ri.DamageFee) ?? 0m,
+
                 TotalCost = r.RentalItems
                     .Where(ri =>
-                        ri.Status != RentalItemStatus.Cancelled)
+                        ri.Status == RentalItemStatus.Returned)
                     .Sum(ri =>
                         (decimal?)(
-                            (ri.DueDate.DayNumber -
-                             ri.StartDate.DayNumber + 1)
-                            * ri.DailyPrice
-                        )) ?? 0m
+                            (ri.FinalBaseCost ?? 0m) +
+                            (ri.FinalLateFee ?? 0m) +
+                            ri.DamageFee
+                        )) ?? 0m,
+
+                TotalPayments = r.Payments
+                    .Sum(p => (decimal?)p.Amount) ?? 0m,
+
+                TotalRefunds = r.Payments
+                    .SelectMany(p => p.Refunds)
+                    .Sum(refund => (decimal?)refund.Amount) ?? 0m,
+
+                r.CreatedAt,
+                r.UpdatedAt,
+                r.CompletedAt,
+                r.CancelledAt
             });
 
-        // Calculate pagination.
-
+        // Calculate pagination
         var totalCount = await historyQuery.CountAsync();
 
         var totalPages = (int)Math.Ceiling(
@@ -686,8 +786,7 @@ public class CustomersController : ControllerBase
             query.Page,
             Math.Max(totalPages, 1));
 
-        // Apply sorting.
-
+        // Apply sorting before pagination
         var sortedQuery = sortBy switch
         {
             "startdate" => sortDescending
@@ -723,25 +822,66 @@ public class CustomersController : ControllerBase
                 : historyQuery.OrderBy(r => r.Id)
         };
 
-        // Retrieve the requested page.
-
+        // Retrieve the requested page
         var rentals = await sortedQuery
             .ThenByDescending(r => r.Id)
             .Skip((page - 1) * query.PageSize)
             .Take(query.PageSize)
             .ToListAsync();
 
-        var items = rentals.Select(r => new
+        // Calculate financial information for the response
+        var items = rentals.Select(r =>
         {
-            r.Id,
-            RentalCode = $"RNT-{r.Id:D4}",
-            r.Status,
-            r.StartDate,
-            r.LastReturnDate,
-            r.TotalItems,
-            r.ReturnedItems,
-            r.CancelledItems,
-            r.TotalCost
+            var netPayments =
+                r.TotalPayments - r.TotalRefunds;
+
+            var outstandingBalance =
+                Math.Max(0m, r.TotalCost - netPayments);
+
+            var refundDue =
+                Math.Max(0m, netPayments - r.TotalCost);
+
+            var paymentStatus = _pricingService
+                .CalculatePaymentStatus(
+                    r.TotalCost,
+                    netPayments
+                );
+
+            return new
+            {
+                r.Id,
+
+                RentalCode = $"RNT-{r.Id:D6}",
+                RentalReference = $"RNT-{r.Id:D6}",
+
+                r.Status,
+                r.StartDate,
+                r.LastReturnDate,
+
+                r.TotalItems,
+                r.ReturnedItems,
+                r.CancelledItems,
+
+                r.BaseCost,
+                r.TotalLateFee,
+                r.TotalDamageFee,
+                r.TotalCost,
+
+                r.TotalPayments,
+                r.TotalRefunds,
+
+                NetPayments = netPayments,
+                OutstandingBalance = outstandingBalance,
+                RefundDue = refundDue,
+                PaymentStatus = paymentStatus,
+
+                IsFinalized = true,
+
+                r.CreatedAt,
+                r.UpdatedAt,
+                r.CompletedAt,
+                r.CancelledAt
+            };
         }).ToList();
 
         return Ok(new
@@ -945,35 +1085,48 @@ public class CustomersController : ControllerBase
 
             bool isActive = request.IsActive.Value;
 
+            // No changes required
             if (customer.IsActive == isActive)
             {
                 return NoContent();
             }
 
-            if (!isActive)
-            {
-                var hasActiveRental = await _context.Rentals
-                    .AnyAsync(r =>
-                        r.CustomerId == id &&
-                        r.Status == "Active"
-                    );
-
-                if (hasActiveRental)
-                {
-                    return Conflict(
-                        "This customer has an open rental " +
-                        "and cannot be deactivated."
-                    );
-                }
-            }
-
+            // Customer eligibility is independent of rental activity.
+            // Existing rentals remain unchanged when restricting
+            // or reactivating a customer.
             customer.IsActive = isActive;
-            customer.UpdatedAt = DateTime.UtcNow;
+            customer.UpdatedAt = _businessDateProvider.GetUtcNow();
 
             await _context.SaveChangesAsync();
 
             return NoContent();
         });
+    }
+
+    // GET: api/Customers/1/eligibility
+    [HttpGet("{id}/eligibility")]
+    public async Task<IActionResult> GetCustomerEligibility(int id)
+    {
+        if (id <= 0)
+        {
+            return BadRequest("Invalid customer ID.");
+        }
+
+        var customerExists = await _context.Customers
+            .AsNoTracking()
+            .AnyAsync(c => c.Id == id);
+
+        if (!customerExists)
+        {
+            return NotFound("Customer not found.");
+        }
+
+        var today = _businessDateProvider.GetToday();
+
+        var eligibility = await _eligibilityService
+            .GetEligibilityAsync(id, today);
+
+        return Ok(eligibility);
     }
 
     // DELETE: api/Customers/1

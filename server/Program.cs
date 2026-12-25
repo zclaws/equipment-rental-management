@@ -34,10 +34,22 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+// Application services
 builder.Services.AddScoped<TransactionService>();
 builder.Services.AddScoped<EquipmentUnitService>();
+builder.Services.AddScoped<RentalAvailabilityService>();
+builder.Services.AddScoped<RentalEligibilityService>();
+builder.Services.AddScoped<RentalPricingService>();
+builder.Services.AddScoped<RentalService>();
+
+// Business date and time services
+builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
+builder.Services.AddSingleton<BusinessDateProvider>();
 
 var app = builder.Build();
+
+
 
 app.UseSwagger();
 app.UseSwaggerUI();

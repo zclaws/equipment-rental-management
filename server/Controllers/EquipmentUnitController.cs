@@ -15,15 +15,24 @@ public class EquipmentUnitController : ControllerBase
     private readonly AppDbContext _context;
     private readonly TransactionService _transactionService;
     private readonly EquipmentUnitService _equipmentUnitService;
+    private readonly RentalAvailabilityService _availabilityService;
+    private readonly BusinessDateProvider _businessDateProvider;
+    private readonly RentalPricingService _pricingService;
 
     public EquipmentUnitController(
         AppDbContext context,
         TransactionService transactionService,
-        EquipmentUnitService equipmentUnitService)
+        EquipmentUnitService equipmentUnitService,
+        RentalAvailabilityService availabilityService,
+        BusinessDateProvider businessDateProvider,
+        RentalPricingService pricingService)
     {
         _context = context;
         _transactionService = transactionService;
         _equipmentUnitService = equipmentUnitService;
+        _availabilityService = availabilityService;
+        _businessDateProvider = businessDateProvider;
+        _pricingService = pricingService;
     }
 
     // GET: api/EquipmentUnit
@@ -305,6 +314,15 @@ public class EquipmentUnitController : ControllerBase
     public async Task<IActionResult> CreateUnits(
         EquipmentUnitRequest request)
     {
+        if (request.PurchasePrice.HasValue &&
+    !_pricingService.HasValidMoneyPrecision(
+        request.PurchasePrice.Value))
+        {
+            return BadRequest(
+                "Purchase price cannot have more than two decimal places."
+            );
+        }
+
         return await _transactionService.ExecuteAsync<IActionResult>(
             async () =>
             {
@@ -360,6 +378,15 @@ public class EquipmentUnitController : ControllerBase
         int id,
         EquipmentUnitUpdateRequest request)
     {
+        if (request.PurchasePrice.HasValue &&
+    !_pricingService.HasValidMoneyPrecision(
+        request.PurchasePrice.Value))
+        {
+            return BadRequest(
+                "Purchase price cannot have more than two decimal places."
+            );
+        }
+
         return await _transactionService.ExecuteAsync<IActionResult>(async () =>
         {
             var unit = await _context.EquipmentUnits
@@ -397,8 +424,7 @@ public class EquipmentUnitController : ControllerBase
             unit.Notes = request.Notes?.Trim();
             unit.UpdatedAt = DateTime.UtcNow;
 
-            if (unit.Condition == EquipmentCondition.Damaged ||
-                unit.Condition == EquipmentCondition.Poor)
+            if (!_availabilityService.IsRentableCondition(unit.Condition))
             {
                 unit.Status = EquipmentUnitStatus.Maintenance;
             }
@@ -415,7 +441,8 @@ public class EquipmentUnitController : ControllerBase
         int id,
         EquipmentUnitStatusRequest request)
     {
-        return await _transactionService.ExecuteAsync<IActionResult>(async () =>
+        return await _transactionService.ExecuteAsync<IActionResult>(
+            async () =>
         {
             var unit = await _context.EquipmentUnits
                 .Include(u => u.Equipment)
@@ -490,8 +517,8 @@ public class EquipmentUnitController : ControllerBase
                     );
                 }
 
-                if (unit.Condition == EquipmentCondition.Damaged ||
-                    unit.Condition == EquipmentCondition.Poor)
+                if (!_availabilityService.IsRentableCondition(
+                    unit.Condition))
                 {
                     return Conflict(
                         "The unit must be repaired before becoming available."
@@ -510,26 +537,29 @@ public class EquipmentUnitController : ControllerBase
 
     // GET: api/EquipmentUnit/1/reservations
     [HttpGet("{id}/reservations")]
-    public async Task<ActionResult<IEnumerable<object>>>
-        GetUnitReservations(int id)
+    public async Task<IActionResult> GetUnitReservations(int id)
     {
-        var unitExists = await _context.EquipmentUnits
-            .AnyAsync(u => u.Id == id);
+        if (id <= 0)
+            return BadRequest("Invalid equipment unit ID.");
 
-        if (!unitExists)
-        {
-            return NotFound("Equipment unit does not exist.");
-        }
+        var unit = await _context.EquipmentUnits
+            .AsNoTracking()
+            .Include(u => u.Equipment)
+            .FirstOrDefaultAsync(u => u.Id == id);
 
-        var reservations = await _context.RentalItems
+        if (unit == null)
+            return NotFound("Equipment unit not found.");
+
+        var today = _businessDateProvider.GetToday();
+
+        var rentalItems = await _context.RentalItems
+            .AsNoTracking()
             .Where(ri =>
                 ri.EquipmentUnitId == id &&
-                (
-                    ri.Status == RentalItemStatus.Reserved ||
-                    ri.Status == RentalItemStatus.Active
-                )
-            )
+                (ri.Status == RentalItemStatus.Reserved ||
+                 ri.Status == RentalItemStatus.Active))
             .OrderBy(ri => ri.StartDate)
+            .ThenBy(ri => ri.Id)
             .Select(ri => new
             {
                 ri.Id,
@@ -540,19 +570,102 @@ public class EquipmentUnitController : ControllerBase
                     ri.Rental.Customer.LastName,
                 ri.StartDate,
                 ri.DueDate,
-                ri.Status,
-
-                RequiresAttention =
-                    ri.Status == RentalItemStatus.Reserved &&
-                    (
-                        ri.EquipmentUnit!.Status ==
-                            EquipmentUnitStatus.Maintenance ||
-                        ri.EquipmentUnit.Status ==
-                            EquipmentUnitStatus.Retired ||
-                        !ri.EquipmentUnit.Equipment!.IsActive
-                    )
+                ri.Status
             })
             .ToListAsync();
+
+        var hasOverdueRental = rentalItems.Any(ri =>
+            ri.Status == RentalItemStatus.Active &&
+            ri.DueDate < today
+        );
+
+        var reservations = rentalItems.Select(ri =>
+        {
+            var isOverdue =
+                ri.Status == RentalItemStatus.Active &&
+                ri.DueDate < today;
+
+            var isExpired =
+                ri.Status == RentalItemStatus.Reserved &&
+                ri.DueDate < today;
+
+            var displayStatus = ri.Status switch
+            {
+                RentalItemStatus.Reserved =>
+                    isExpired ? "Expired" : "Reserved",
+
+                RentalItemStatus.Active =>
+                    isOverdue ? "Overdue" : "Borrowed",
+
+                _ => ri.Status.ToString()
+            };
+
+            var attentionReasons = new List<string>();
+
+            if (ri.Status == RentalItemStatus.Reserved)
+            {
+                if (isExpired)
+                {
+                    attentionReasons.Add(
+                        "Reservation has expired."
+                    );
+                }
+
+                if (unit.Status == EquipmentUnitStatus.Maintenance)
+                {
+                    attentionReasons.Add(
+                        "Equipment unit is under maintenance."
+                    );
+                }
+
+                if (unit.Status == EquipmentUnitStatus.Retired)
+                {
+                    attentionReasons.Add(
+                        "Equipment unit has been retired."
+                    );
+                }
+
+                if (unit.Equipment == null ||
+                    !unit.Equipment.IsActive)
+                {
+                    attentionReasons.Add(
+                        "Equipment is inactive."
+                    );
+                }
+
+                if (!_availabilityService.IsRentableCondition(
+                    unit.Condition))
+                {
+                    attentionReasons.Add(
+                        "Equipment unit is not in rentable condition."
+                    );
+                }
+
+                if (hasOverdueRental)
+                {
+                    attentionReasons.Add(
+                        "Equipment unit has an overdue rental."
+                    );
+                }
+            }
+
+            return new
+            {
+                ri.Id,
+                ri.RentalId,
+                RentalReference = $"RNT-{ri.RentalId:D6}",
+                ri.EquipmentUnitId,
+                ri.CustomerName,
+                ri.StartDate,
+                ri.DueDate,
+                Status = ri.Status.ToString(),
+                DisplayStatus = displayStatus,
+                IsOverdue = isOverdue,
+                IsExpired = isExpired,
+                RequiresAttention = attentionReasons.Count > 0,
+                AttentionReasons = attentionReasons
+            };
+        }).ToList();
 
         return Ok(reservations);
     }
@@ -578,12 +691,13 @@ public class EquipmentUnitController : ControllerBase
                     ri.Status == RentalItemStatus.Cancelled
                 )
             )
-            .OrderByDescending(ri => ri.ReturnDate ?? ri.StartDate)
+            .OrderByDescending(ri => ri.UpdatedAt)
             .ThenByDescending(ri => ri.Id)
             .Select(ri => new
             {
                 ri.Id,
                 ri.RentalId,
+                RentalReference = $"RNT-{ri.RentalId:D6}",
                 ri.EquipmentUnitId,
 
                 CustomerName =
@@ -595,9 +709,26 @@ public class EquipmentUnitController : ControllerBase
                 ri.CheckoutDate,
                 ri.ReturnDate,
                 ri.Status,
+
                 ri.CheckoutCondition,
+                ri.CheckoutNotes,
                 ri.ReturnCondition,
-                ri.ReturnNotes
+                ri.ReturnNotes,
+                ri.MaintenanceRequiredOnReturn,
+
+                ri.CancelledAt,
+                ri.CancellationReason,
+                ri.CancellationNotes,
+
+                ri.DailyPrice,
+                ri.FinalBaseCost,
+                ri.FinalLateFee,
+                ri.DamageFee,
+                ri.DamageFeeReason,
+
+                ExtensionCount = ri.Extensions.Count(),
+
+                HistoryEventAt = ri.UpdatedAt
             })
             .ToListAsync();
 
@@ -731,10 +862,8 @@ public class EquipmentUnitController : ControllerBase
                                 EquipmentCondition.Poor ? 3 : 4),
 
                 _ => sortDescending
-                    ? query.OrderByDescending(ri =>
-                        ri.ReturnDate ?? ri.StartDate)
-                    : query.OrderBy(ri =>
-                        ri.ReturnDate ?? ri.StartDate)
+                    ? query.OrderByDescending(ri => ri.UpdatedAt)
+                    : query.OrderBy(ri => ri.UpdatedAt)
             };
 
         // Apply pagination
