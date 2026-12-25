@@ -203,6 +203,10 @@ function EquipmentUnitDetailsContent({ id, unitId }) {
   }
 
   function handleHistorySort(field) {
+    if (historyLoading) {
+      return;
+    }
+
     prepareHistoryRequest();
 
     if (historySortBy === field) {
@@ -221,9 +225,10 @@ function EquipmentUnitDetailsContent({ id, unitId }) {
 
     setHistoryPage(1);
   }
-
+  
   function handleHistoryPageChange(nextPage) {
     if (
+      historyLoading ||
       nextPage === historyPage ||
       nextPage < 1 ||
       nextPage > historyPagination.totalPages
@@ -236,13 +241,19 @@ function EquipmentUnitDetailsContent({ id, unitId }) {
   }
 
   function handleHistoryPageSizeChange(nextPageSize) {
-    if (nextPageSize === historyPageSize) {
+    const size = Number(nextPageSize);
+
+    if (
+      historyLoading ||
+      size === historyPageSize ||
+      ![10, 25, 50].includes(size)
+    ) {
       return;
     }
 
     prepareHistoryRequest();
 
-    setHistoryPageSize(nextPageSize);
+    setHistoryPageSize(size);
     setHistoryPage(1);
   }
 
@@ -252,6 +263,18 @@ function EquipmentUnitDetailsContent({ id, unitId }) {
   }
 
   function handleSelectStatus(status) {
+    if (
+      !unit ||
+      loading ||
+      error ||
+      updatingStatus ||
+      pendingStatus ||
+      unit.status === status ||
+      !["Maintenance", "Available", "Retired"].includes(status)
+    ) {
+      return;
+    }
+
     setStatusError("");
     setPendingStatus(status);
   }
@@ -292,21 +315,25 @@ function EquipmentUnitDetailsContent({ id, unitId }) {
       message:
         `Are you sure you want to send ${unit?.assetTag} ` +
         "to maintenance? This unit will not be available " +
-        "for rentals." +
+        "for new reservations or equipment checkout." +
         (reservations.length > 0
-          ? " Existing reservations will require attention."
+          ? " Existing reservations will be preserved " +
+          "but may require rescheduling, replacement " +
+          "or cancellation."
           : ""),
       confirmLabel: "Send to maintenance",
-      variant: "warning"
+      variant: "warning",
     },
 
     Available: {
       title: "Make unit available?",
       message:
         `Confirm that ${unit?.assetTag} is ready ` +
-        "to be rented again.",
+        "to be rented again. Rental availability " +
+        "will still depend on equipment condition, " +
+        "parent equipment status and existing reservations.",
       confirmLabel: "Make available",
-      variant: "default"
+      variant: "default",
     },
 
     Retired: {
@@ -317,8 +344,8 @@ function EquipmentUnitDetailsContent({ id, unitId }) {
         "be available for rentals, but its rental history " +
         "will be preserved.",
       confirmLabel: "Retire unit",
-      variant: "danger"
-    }
+      variant: "danger",
+    },
   };
 
   const isRefreshing = loading || historyLoading;
@@ -377,7 +404,7 @@ function EquipmentUnitDetailsContent({ id, unitId }) {
                 type="button"
                 className="secondary-button"
                 onClick={handleRefresh}
-                disabled={isRefreshing}
+                disabled={isRefreshing || updatingStatus}
                 aria-label="Refresh unit details"
                 title="Refresh unit details"
               >
@@ -398,6 +425,7 @@ function EquipmentUnitDetailsContent({ id, unitId }) {
                 disabled={
                   loading ||
                   Boolean(error) ||
+                  updatingStatus ||
                   unit.status === "Rented" ||
                   unit.status === "Retired"
                 }
@@ -413,7 +441,13 @@ function EquipmentUnitDetailsContent({ id, unitId }) {
                 Edit unit
               </button>
 
-              <div inert={loading || Boolean(error)}>
+              <div
+                inert={
+                  loading ||
+                  Boolean(error) ||
+                  updatingStatus
+                }
+              >
                 <EquipmentUnitActions
                   unit={unit}
                   reservations={reservations}
@@ -443,6 +477,34 @@ function EquipmentUnitDetailsContent({ id, unitId }) {
             </div>
           )}
 
+          {/* Unsuitable equipment condition warning */}
+
+          {["Poor", "Damaged"].includes(unit.condition) &&
+            unit.status !== "Retired" && (
+              <div
+                className="warning-notice"
+                role="status"
+              >
+                <AlertTriangle
+                  size={20}
+                  aria-hidden="true"
+                />
+
+                <div>
+                  <strong>
+                    Equipment condition requires attention
+                  </strong>
+
+                  <p>
+                    This unit is currently marked as{" "}
+                    {unit.condition.toLowerCase()}.
+                    It cannot be reserved or checked out
+                    until its condition is suitable for rental.
+                  </p>
+                </div>
+              </div>
+            )}
+
           {/* Current and upcoming rentals */}
           <div
             className={`table-content ${loading || error ? "is-loading" : ""
@@ -452,7 +514,6 @@ function EquipmentUnitDetailsContent({ id, unitId }) {
           >
             <EquipmentUnitReservations
               reservations={reservations}
-              formatDate={formatDate}
             />
           </div>
 
@@ -469,7 +530,6 @@ function EquipmentUnitDetailsContent({ id, unitId }) {
             hasLoaded={hasHistoryLoaded}
             error={historyError}
             onRetry={handleHistoryRetry}
-            formatDate={formatDate}
           />
 
           {/* Unit information */}

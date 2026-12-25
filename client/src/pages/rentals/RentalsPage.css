@@ -1,0 +1,46 @@
+/* =========================
+   Rental identity
+   ========================= */
+
+.rental-reference {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.rental-reference:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+/* =========================
+   Customer information
+   ========================= */
+
+.rental-customer-name {
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.rental-customer-name.restricted {
+  color: var(--danger);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+/* =========================
+   Financial information
+   ========================= */
+
+.rental-cost {
+  font-weight: 500;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

@@ -77,3 +77,244 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* =========================
+   Equipment unit reservations
+   ========================= */
+
+.equipment-reservations-table {
+  min-width: 950px;
+}
+
+.equipment-reservations-table td {
+  vertical-align: top;
+}
+
+/* Rental reference */
+
+.equipment-reservation-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.equipment-reservation-link:hover {
+  text-decoration: underline;
+}
+
+.equipment-reservation-link svg {
+  flex-shrink: 0;
+}
+
+/* =========================
+   Reservation attention
+   ========================= */
+
+.equipment-reservation-attention {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 180px;
+  max-width: 300px;
+}
+
+.equipment-reservation-warning {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--warning);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.equipment-reservation-warning svg {
+  flex-shrink: 0;
+}
+
+.equipment-reservation-reasons {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.equipment-reservation-no-warning {
+  color: var(--text-secondary);
+}
+
+/* =========================
+   Attention summary
+   ========================= */
+
+.equipment-reservations-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 20px 16px;
+  padding: 14px;
+  border-radius: 8px;
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.equipment-reservations-notice > svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.equipment-reservations-notice > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.equipment-reservations-notice strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.equipment-reservations-notice p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+  .equipment-reservations-notice {
+    margin: 0 12px 12px;
+  }
+}
+
+/* =========================
+   Equipment unit rental history
+   ========================= */
+
+.equipment-history-table {
+  min-width: 1350px;
+}
+
+.equipment-history-table td {
+  vertical-align: top;
+}
+
+/* Rental status */
+
+.equipment-history-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+/* Rental dates */
+
+.equipment-history-dates {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.equipment-history-secondary {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Equipment condition */
+
+.equipment-history-condition {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.equipment-history-condition > svg {
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+/* =========================
+   Rental charges
+   ========================= */
+
+.equipment-history-charges {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.equipment-history-total {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.equipment-history-fee {
+  color: var(--warning);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* =========================
+   Inspection information
+   ========================= */
+
+.equipment-history-inspection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 220px;
+  max-width: 320px;
+  white-space: normal;
+}
+
+.equipment-history-note {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.equipment-history-note strong {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.equipment-history-note > span {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.equipment-history-maintenance {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  background: var(--warning-bg);
+  color: var(--warning);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.equipment-history-maintenance svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}

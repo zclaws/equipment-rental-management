@@ -85,6 +85,10 @@ export function getCustomerById(id) {
   return request(`/${id}`);
 }
 
+export function getCustomerEligibility(id) {
+  return request(`/${id}/eligibility`);
+}
+
 export function getCustomerCurrentRental(id) {
   return request(`/${id}/current-rental`);
 }

@@ -1,0 +1,904 @@
+/* =========================
+   Rental details layout
+   ========================= */
+
+.rental-details-page {
+  min-width: 0;
+}
+
+.rental-details-header {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.rental-details-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rental-details-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.rental-details-content[aria-busy="true"] {
+  opacity: 0.65;
+}
+
+/* =========================
+   Rental title
+   ========================= */
+
+.rental-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.rental-title-row h1 {
+  margin: 0;
+}
+
+.rental-details-title {
+  align-items: center;
+}
+
+.rental-terminal-information {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+/* =========================
+   Rental detail panels
+   ========================= */
+
+.rental-details-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  min-width: 0;
+}
+
+.rental-details-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.rental-details-section-heading h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.rental-details-section-heading p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+/* =========================
+   Rental actions
+   ========================= */
+
+.rental-cancel-action {
+  color: var(--danger);
+}
+
+.rental-cancel-action:hover:not(:disabled) {
+  background: var(--danger-bg);
+  border-color: var(--danger);
+}
+
+/* =========================
+   Loading animation
+   ========================= */
+
+.rental-details-page .is-spinning {
+  animation: rental-details-spin 0.8s linear infinite;
+}
+
+@keyframes rental-details-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================
+   Responsive layout
+   ========================= */
+
+@media (max-width: 768px) {
+  .rental-details-title {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .rental-details-title .page-actions {
+    flex-wrap: wrap;
+  }
+
+  .rental-details-panel {
+    padding: 16px;
+  }
+
+  .rental-details-section-heading {
+    flex-wrap: wrap;
+  }
+}
+
+/* =========================
+   Rental details statistics
+   ========================= */
+
+.rental-details-stats {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.rental-details-stats .stat-card {
+  min-width: 0;
+}
+
+.rental-details-stats .stat-icon.expired {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.rental-details-stats .stat-icon.returned {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.rental-details-stats .stat-icon.cancelled {
+  background: var(--neutral-bg);
+  color: var(--text-secondary);
+}
+
+/* =========================
+   Customer identity
+   ========================= */
+
+.rental-customer-identity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.rental-customer-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  background: var(--neutral-bg);
+  color: var(--text-secondary);
+}
+
+.rental-customer-identity-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.rental-customer-identity-info h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.rental-customer-identity-info > span {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* =========================
+   Customer contact
+   ========================= */
+
+.rental-customer-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.rental-customer-contact {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.rental-customer-contact > svg {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+
+.rental-customer-contact > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.rental-customer-contact span {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.rental-customer-contact strong {
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* =========================
+   Customer warnings
+   ========================= */
+
+.rental-customer-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--warning-bg);
+  color: var(--warning);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.rental-customer-warning > svg {
+  flex-shrink: 0;
+}
+
+.rental-customer-warning ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.rental-customer-warning li + li {
+  margin-top: 4px;
+}
+
+/* =========================
+   Responsive layout
+   ========================= */
+
+@media (max-width: 1200px) {
+  .rental-details-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .rental-details-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rental-customer-contact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rental-customer-identity {
+    flex-wrap: wrap;
+  }
+}
+
+/* =========================
+   Rental item filters
+   ========================= */
+
+.rental-item-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.rental-item-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.rental-item-filter:hover {
+  background: var(--neutral-bg);
+}
+
+.rental-item-filter.selected {
+  background: var(--success-bg);
+  color: var(--success);
+  font-weight: 600;
+}
+
+.rental-item-filter-count {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--neutral-bg);
+}
+
+.rental-item-filter.selected .rental-item-filter-count {
+  background: var(--card-bg);
+}
+
+.rental-items-count {
+  font-size: 14px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* =========================
+   Batch actions
+   ========================= */
+
+.rental-batch-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.rental-batch-selection {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.rental-clear-selection {
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.rental-clear-selection:hover {
+  text-decoration: underline;
+}
+
+.rental-batch-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* =========================
+   Rental items table
+   ========================= */
+
+.rental-items-table {
+  min-width: 850px;
+}
+
+.rental-selection-column {
+  width: 42px;
+  text-align: center;
+}
+
+.rental-selection-column input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.rental-selection-column input:disabled {
+  cursor: not-allowed;
+}
+
+.rental-item-row-selected > td {
+  background: var(--success-bg);
+}
+
+.rental-equipment-link {
+  color: inherit;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.rental-asset-link {
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.rental-equipment-link:hover,
+.rental-asset-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/* =========================
+   Rental dates and costs
+   ========================= */
+
+.rental-item-period,
+.rental-item-cost {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rental-item-period {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.rental-item-period small {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.rental-item-money {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rental-item-fee {
+  font-size: 11px;
+  color: var(--warning);
+}
+
+/* =========================
+   Individual item actions
+   ========================= */
+
+.rental-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rental-item-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.rental-item-action-button:hover:not(:disabled) {
+  background: var(--neutral-bg);
+  color: var(--accent);
+}
+
+.rental-item-action-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* =========================
+   Responsive layout
+   ========================= */
+
+@media (max-width: 768px) {
+  .rental-batch-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .rental-batch-actions {
+    width: 100%;
+  }
+}
+
+/* =========================
+   Financial section layout
+   ========================= */
+
+.rental-financial-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.rental-financial-panel,
+.rental-payment-history {
+  min-width: 0;
+}
+
+/* =========================
+   Financial breakdown
+   ========================= */
+
+.rental-financial-group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rental-financial-group + .rental-financial-group {
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.rental-financial-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 14px;
+}
+
+.rental-financial-row > span {
+  color: var(--text-secondary);
+}
+
+.rental-financial-row > strong {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rental-financial-total {
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.rental-financial-total > span {
+  color: inherit;
+  font-weight: 600;
+}
+
+.rental-financial-total > strong {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.rental-financial-net > strong {
+  font-weight: 600;
+}
+
+/* =========================
+   Outstanding balance
+   ========================= */
+
+.rental-financial-balance {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  border-radius: 8px;
+  background: var(--neutral-bg);
+}
+
+.rental-financial-balance > span {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.rental-financial-balance > strong {
+  font-size: 26px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.rental-financial-balance.outstanding {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.rental-financial-balance.settled {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+/* =========================
+   Refund due
+   ========================= */
+
+.rental-financial-refund-due {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.rental-financial-refund-due > svg {
+  flex-shrink: 0;
+}
+
+.rental-financial-refund-due > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rental-financial-refund-due span {
+  font-size: 13px;
+}
+
+.rental-financial-refund-due strong {
+  font-size: 22px;
+}
+
+.rental-financial-refund-due p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* =========================
+   Financial notice
+   ========================= */
+
+.rental-financial-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.rental-financial-notice > svg {
+  flex-shrink: 0;
+}
+
+.rental-record-payment {
+  width: 100%;
+  justify-content: center;
+}
+
+/* =========================
+   Payment history
+   ========================= */
+
+.rental-payment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.rental-payment-record {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.rental-payment-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.rental-payment-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: var(--neutral-bg);
+  color: var(--text-secondary);
+}
+
+.rental-payment-identity {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.rental-payment-identity > strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.rental-payment-identity > span {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.rental-payment-amount {
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rental-payment-notes {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* =========================
+   Nested refunds
+   ========================= */
+
+.rental-payment-refunds {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 12px;
+  border-left: 2px solid var(--border);
+}
+
+.rental-refund-record {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--neutral-bg);
+}
+
+.rental-refund-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rental-refund-identity {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.rental-refund-identity > svg {
+  color: var(--text-secondary);
+}
+
+.rental-refund-amount {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rental-refund-meta {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.rental-refund-reason {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* =========================
+   Payment breakdown
+   ========================= */
+
+.rental-payment-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.rental-payment-breakdown > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.rental-payment-breakdown span {
+  color: var(--text-secondary);
+}
+
+.rental-payment-breakdown strong {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.rental-payment-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* =========================
+   Responsive layout
+   ========================= */
+
+@media (max-width: 1100px) {
+  .rental-financial-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .rental-payment-heading {
+    flex-wrap: wrap;
+  }
+
+  .rental-payment-amount {
+    font-size: 16px;
+  }
+
+  .rental-payment-record {
+    padding: 12px;
+  }
+}
+
+/* =========================
+   Rental notes
+   ========================= */
+
+.rental-notes-content {
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--neutral-bg);
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.rental-notes-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}

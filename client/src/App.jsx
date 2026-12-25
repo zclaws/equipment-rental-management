@@ -15,43 +15,12 @@ import EquipmentUnitDetailsPage from "./pages/equipment/EquipmentUnitDetailsPage
 import CategoriesPage from "./pages/categories/CategoriesPage";
 import CustomersPage from "./pages/customers/CustomersPage";
 import CustomerDetailsPage from "./pages/customers/CustomerDetailsPage";
+import RentalsPage from "./pages/rentals/RentalsPage";
+import CreateRentalPage from "./pages/rentals/CreateRentalPage";
+import RentalDetailsPage from "./pages/rentals/RentalDetailsPage";
 import LoginPage from "./pages/auth/LoginPage";
-import RentalPage from "./pages/RentalPage";
-
-import { getCustomers } from "./services/customerApi";
 
 import "./App.css";
-
-// Temporary wrapper for the existing Rentals page.
-function RentalPageWrapper() {
-  const [customers, setCustomers] = useState([]);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function fetchCustomers() {
-      try {
-        const data = await getCustomers();
-
-        if (!cancelled) {
-          setCustomers(data);
-        }
-      } catch (error) {
-        if (!cancelled) {
-          console.error(error);
-        }
-      }
-    }
-
-    fetchCustomers();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  return <RentalPage customers={customers} />;
-}
 
 function App() {
   const [darkMode, setDarkMode] = useState(() => {
@@ -114,7 +83,17 @@ function App() {
 
           <Route
             path="/rentals"
-            element={<RentalPageWrapper />}
+            element={<RentalsPage />}
+          />
+
+          <Route
+            path="/rentals/create"
+            element={<CreateRentalPage />}
+          />
+
+          <Route
+            path="/rentals/:id"
+            element={<RentalDetailsPage />}
           />
 
           <Route

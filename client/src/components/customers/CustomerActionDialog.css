@@ -112,3 +112,37 @@
     flex-wrap: wrap;
   }
 }
+
+/* Active rental restriction warning */
+
+.customer-action-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.customer-action-warning > svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.customer-action-warning > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.customer-action-warning strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.customer-action-warning p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+}

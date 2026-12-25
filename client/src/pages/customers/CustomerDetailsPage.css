@@ -31,7 +31,7 @@
   padding: 22px 0;
 }
 
-.customer-management-row + .customer-management-row {
+.customer-management-row+.customer-management-row {
   border-top: 1px solid var(--border);
 }
 
@@ -372,8 +372,584 @@
    ========================= */
 
 @media (prefers-reduced-motion: reduce) {
+
   .customer-management-button,
   .customer-rental-table tbody tr {
     transition: none;
+  }
+}
+
+/* =========================
+   Current rental content
+   ========================= */
+
+.customer-current-rental-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.customer-current-rental-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.customer-current-rental-meta>span {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.customer-view-rental-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.customer-rental-id-badge {
+  text-decoration: none;
+}
+
+.customer-rental-id-badge:hover {
+  text-decoration: underline;
+}
+
+/* =========================
+   Current rental statistics
+   ========================= */
+
+.customer-current-rental-statistics {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.customer-current-rental-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+}
+
+.customer-current-rental-stat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.customer-current-rental-stat-header>span {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.customer-current-rental-stat>strong {
+  color: var(--text);
+  font-size: 25px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.customer-current-rental-stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 29px;
+  height: 29px;
+  border-radius: 7px;
+  background: var(--neutral-bg);
+  color: var(--text-secondary);
+}
+
+.customer-current-rental-stat-icon.reserved {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.customer-current-rental-stat-icon.expired,
+.customer-current-rental-stat-icon.overdue {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.customer-current-rental-stat-icon.borrowing,
+.customer-current-rental-stat-icon.returned {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+/* =========================
+   Rental sections
+   ========================= */
+
+.customer-current-rental-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.customer-current-rental-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.customer-current-rental-section-heading h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.customer-current-rental-section-heading>span:not(.status-badge) {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+/* =========================
+   Rental warnings
+   ========================= */
+
+.customer-current-rental-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.customer-current-rental-warning>svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.customer-current-rental-warning>div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.customer-current-rental-warning strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.customer-current-rental-warning p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* =========================
+   Financial summary
+   ========================= */
+
+.customer-current-rental-financial-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.customer-current-rental-financial-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.customer-current-rental-financial-item>span {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.customer-current-rental-financial-item>strong {
+  color: var(--text);
+  font-size: 19px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.customer-current-rental-financial-item .customer-rental-balance-due {
+  color: var(--danger);
+}
+
+.customer-current-rental-financial-item .customer-rental-refund-due {
+  color: var(--warning);
+}
+
+.customer-current-rental-financial-note {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* =========================
+   Responsive layout
+   ========================= */
+
+@media (max-width: 1200px) {
+  .customer-current-rental-statistics {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .customer-current-rental-statistics {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .customer-current-rental-stat {
+    padding: 12px;
+  }
+
+  .customer-current-rental-financial-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .customer-current-rental-meta {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* =========================
+   Rental history table
+   ========================= */
+
+.customer-rental-history-table {
+  min-width: 1050px;
+}
+
+/* =========================
+   Rental history identity
+   ========================= */
+
+.customer-history-rental-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.customer-history-rental-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.customer-history-rental-link:hover {
+  text-decoration: underline;
+}
+
+.customer-history-rental-link>svg {
+  flex-shrink: 0;
+}
+
+.customer-history-rental-identity>span {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+/* =========================
+   Rental item counts
+   ========================= */
+
+.customer-history-item-counts {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.customer-history-item-counts>strong {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.customer-history-item-counts>span {
+  color: var(--text-secondary);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.customer-history-item-counts .customer-history-returned-count {
+  color: var(--success);
+}
+
+/* =========================
+   Rental total
+   ========================= */
+
+.customer-history-total-cost {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* =========================
+   Rental and payment status
+   ========================= */
+
+.customer-history-status,
+.customer-history-payment {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.customer-history-status>span:not(.status-badge) {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.customer-history-balance {
+  color: var(--danger);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.customer-history-refund {
+  color: var(--warning);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* =========================
+   Customer eligibility
+   ========================= */
+
+.customer-eligibility-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.customer-eligibility-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.customer-eligibility-heading h3 {
+  margin: 0 0 5px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.customer-eligibility-heading p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.customer-eligibility-content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.customer-eligibility-content.is-loading {
+  opacity: 0.6;
+}
+
+/* =========================
+   Eligibility permissions
+   ========================= */
+
+.customer-eligibility-rules {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 14px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+
+.customer-eligibility-rule {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+}
+
+.customer-eligibility-rule+.customer-eligibility-rule {
+  border-top: 1px solid var(--border);
+}
+
+.customer-eligibility-rule>span {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.customer-eligibility-result {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.customer-eligibility-result.allowed {
+  color: var(--success);
+}
+
+.customer-eligibility-result.blocked {
+  color: var(--danger);
+}
+
+/* =========================
+   Restriction warnings
+   ========================= */
+
+.customer-eligibility-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 8px;
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.customer-eligibility-warning>svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.customer-eligibility-warning strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.customer-eligibility-warning ul {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 8px 0 0;
+  padding-left: 17px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* =========================
+   Outstanding rental balance
+   ========================= */
+
+.customer-eligibility-debt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 8px;
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.customer-eligibility-debt>div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.customer-eligibility-debt>div>strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.customer-eligibility-debt p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.customer-eligibility-debt-amount {
+  flex-shrink: 0;
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================
+   Eligibility explanation
+   ========================= */
+
+.customer-eligibility-note {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 480px) {
+  .customer-eligibility-debt {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .customer-eligibility-rules {
+    padding: 4px 10px;
+  }
+}
+
+.customer-details-statistics {
+  grid-template-columns:
+    repeat(5, minmax(0, 1fr));
+}
+
+.customer-details-statistics .stat-icon.expired {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+@media (max-width: 1200px) {
+  .customer-details-statistics {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .customer-details-statistics {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
   }
 }

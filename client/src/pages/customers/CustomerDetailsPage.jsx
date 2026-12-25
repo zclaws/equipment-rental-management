@@ -10,12 +10,14 @@ import {
   Package,
   CalendarClock,
   AlertTriangle,
+  CalendarX
 } from "lucide-react";
 
 import {
   getCustomerById,
   getCustomerCurrentRental,
   getCustomerRentalHistory,
+  getCustomerEligibility,
   updateCustomerStatus,
   deleteCustomer,
 } from "../../services/customerApi";
@@ -62,6 +64,20 @@ function CustomerDetailsContent({ id }) {
     useState("");
 
   const [currentRentalRefreshKey, setCurrentRentalRefreshKey] =
+    useState(0);
+
+  // Customer rental eligibility.
+
+  const [eligibility, setEligibility] =
+    useState(null);
+
+  const [eligibilityLoading, setEligibilityLoading] =
+    useState(true);
+
+  const [eligibilityError, setEligibilityError] =
+    useState("");
+
+  const [eligibilityRefreshKey, setEligibilityRefreshKey] =
     useState(0);
 
   // Rental history.
@@ -168,6 +184,42 @@ function CustomerDetailsContent({ id }) {
     };
   }, [id, currentRentalRefreshKey]);
 
+  // Load customer rental eligibility.
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadEligibility() {
+      setEligibilityLoading(true);
+      setEligibilityError("");
+
+      try {
+        const data = await getCustomerEligibility(id);
+
+        if (!cancelled) {
+          setEligibility(data);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setEligibilityError(
+            error.message ||
+            "Failed to load customer eligibility."
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setEligibilityLoading(false);
+        }
+      }
+    }
+
+    loadEligibility();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, eligibilityRefreshKey]);
+
   // Load paginated rental history.
 
   useEffect(() => {
@@ -248,6 +300,17 @@ function CustomerDetailsContent({ id }) {
     );
   }
 
+  // Refresh customer rental eligibility only.
+
+  function handleEligibilityRefresh() {
+    setEligibilityLoading(true);
+    setEligibilityError("");
+
+    setEligibilityRefreshKey(
+      (previous) => previous + 1
+    );
+  }
+
   // Prepare a new rental history request.
 
   function prepareHistoryRequest() {
@@ -271,6 +334,7 @@ function CustomerDetailsContent({ id }) {
     handleCustomerRefresh();
     handleCurrentRentalRefresh();
     handleHistoryRefresh();
+    handleEligibilityRefresh();
   }
 
   // Change rental history sorting.
@@ -343,6 +407,31 @@ function CustomerDetailsContent({ id }) {
 
   const currentCustomer = customer;
 
+
+  // Create a rental for the current customer.
+
+  function handleCreateRental() {
+    if (
+      !currentCustomer ||
+      !currentCustomer.isActive ||
+      loading ||
+      error ||
+      currentRentalLoading ||
+      currentRentalError ||
+      currentRental ||
+      eligibilityLoading ||
+      eligibilityError ||
+      eligibility?.canCreateRental !== true ||
+      actionSubmitting
+    ) {
+      return;
+    }
+
+    navigate(
+      `/rentals/create?customerId=${currentCustomer.id}`
+    );
+  }
+
   // Open customer action confirmation.
 
   function handleOpenAction(action) {
@@ -413,7 +502,7 @@ function CustomerDetailsContent({ id }) {
       if (selectedAction === "delete") {
         navigate("/customers", { replace: true });
       } else {
-        handleCustomerRefresh();
+        handleRefresh();
       }
     } catch (error) {
       setActionError(error.message);
@@ -429,7 +518,8 @@ function CustomerDetailsContent({ id }) {
   const isRefreshing =
     loading ||
     currentRentalLoading ||
-    historyLoading;
+    historyLoading ||
+    eligibilityLoading;
 
   // Customer rental statistics.
 
@@ -443,21 +533,27 @@ function CustomerDetailsContent({ id }) {
       },
       {
         label: "Borrowed items",
-        value: currentCustomer.activeItems,
+        value: currentRental?.borrowedItems ?? 0,
         icon: Package,
         variant: "borrowing",
       },
       {
         label: "Reserved items",
-        value: currentCustomer.reservedItems,
+        value: currentRental?.validReservedItems ?? 0,
         icon: CalendarClock,
         variant: "reserved",
       },
       {
         label: "Overdue items",
-        value: currentCustomer.overdueItems,
+        value: currentRental?.overdueItems ?? 0,
         icon: AlertTriangle,
         variant: "overdue",
+      },
+      {
+        label: "Expired reservations",
+        value: currentRental?.expiredItems ?? 0,
+        icon: CalendarX,
+        variant: "expired",
       },
     ]
     : [];
@@ -590,9 +686,9 @@ function CustomerDetailsContent({ id }) {
           {/* Customer rental statistics */}
 
           <section
-            className="stats-grid"
+            className="stats-grid customer-details-statistics"
             aria-label="Customer rental statistics"
-            aria-busy={loading}
+            aria-busy={loading || currentRentalLoading}
           >
             {statistics.map(
               ({ label, value, icon: Icon, variant }) => (
@@ -611,7 +707,14 @@ function CustomerDetailsContent({ id }) {
                   </div>
 
                   <span className="stat-number">
-                    {value ?? 0}
+                    {label !== "Total rentals" &&
+                      currentRentalError
+                      ? "—"
+                      : label !== "Total rentals" &&
+                        currentRentalLoading &&
+                        !currentRental
+                        ? "—"
+                        : value ?? 0}
                   </span>
                 </div>
               )
@@ -625,6 +728,17 @@ function CustomerDetailsContent({ id }) {
             loading={currentRentalLoading}
             error={currentRentalError}
             onRetry={handleCurrentRentalRefresh}
+            eligibility={
+              eligibilityLoading ||
+                eligibilityError ||
+                loading ||
+                error ||
+                actionSubmitting ||
+                !currentCustomer.isActive
+                ? null
+                : eligibility
+            }
+            onCreateRental={handleCreateRental}
           />
 
           {/* Rental history */}
@@ -686,7 +800,7 @@ function CustomerDetailsContent({ id }) {
               </div>
 
               <div className="information-field">
-                <dt>Rental eligibility</dt>
+                <dt>Account status</dt>
 
                 <dd>
                   {currentCustomer.isActive
@@ -727,6 +841,10 @@ function CustomerDetailsContent({ id }) {
 
           <CustomerManagement
             customer={currentCustomer}
+            eligibility={eligibility}
+            eligibilityLoading={eligibilityLoading}
+            eligibilityError={eligibilityError}
+            onRetryEligibility={handleEligibilityRefresh}
             onRestrict={() => handleOpenAction("restrict")}
             onReactivate={() => handleOpenAction("reactivate")}
             onDelete={() => handleOpenAction("delete")}

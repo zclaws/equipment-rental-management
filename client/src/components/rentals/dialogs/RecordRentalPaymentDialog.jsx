@@ -1,0 +1,435 @@
+import { useEffect, useRef, useState } from "react";
+
+import {
+  X,
+  Wallet,
+  AlertTriangle,
+  LoaderCircle,
+  Info,
+} from "lucide-react";
+
+import RentalPaymentMethodField from
+  "./RentalPaymentMethodField";
+
+import RentalMoneyAmountField from
+  "./RentalMoneyAmountField";
+
+import PaymentStatusBadge from
+  "../PaymentStatusBadge";
+
+import {
+  recordRentalPayment,
+} from "../../../services/rentalApi";
+
+import {
+  canRecordRentalPayment,
+  isValidPaymentAmount,
+  calculatePaymentEstimate,
+  RENTAL_PAYMENT_METHODS,
+} from "../../../utils/rentalUtils";
+
+import {
+  formatCurrency,
+} from "../../../utils/formatCurrency";
+
+import "./RentalDialogs.css";
+
+const MAX_NOTES_LENGTH = 1000;
+
+export default function RecordRentalPaymentDialog({
+  rental,
+  onClose,
+  onSuccess,
+}) {
+  const dialogRef = useRef(null);
+  const submittingRef = useRef(false);
+
+  const financialSummary =
+    rental.financialSummary;
+
+  const outstandingBalance =
+    financialSummary?.outstandingBalance ?? 0;
+
+  const [amount, setAmount] = useState("");
+  const [method, setMethod] = useState("");
+  const [notes, setNotes] = useState("");
+
+  const [submitting, setSubmitting] =
+    useState(false);
+
+  const [error, setError] = useState("");
+
+  // =========================
+  // Eligibility and validation
+  // =========================
+
+  const isEligible =
+    canRecordRentalPayment(rental);
+
+  const validAmount =
+    isValidPaymentAmount(
+      amount,
+      outstandingBalance
+    );
+
+  const validMethod =
+    RENTAL_PAYMENT_METHODS.some(
+      (option) => option.value === method
+    );
+
+  const validNotes =
+    notes.length <= MAX_NOTES_LENGTH;
+
+  const canSubmit =
+    isEligible &&
+    validAmount &&
+    validMethod &&
+    validNotes &&
+    !submitting;
+
+  // =========================
+  // Payment estimate
+  // =========================
+
+  const estimate =
+    financialSummary && validAmount
+      ? calculatePaymentEstimate(
+          rental,
+          Number(amount)
+        )
+      : null;
+
+  // =========================
+  // Open dialog
+  // =========================
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+    }
+
+    return () => {
+      if (dialog?.open) {
+        dialog.close();
+      }
+    };
+  }, []);
+
+  // =========================
+  // Field changes
+  // =========================
+
+  function handleAmountChange(value) {
+    setAmount(value);
+    setError("");
+  }
+
+  function handleMethodChange(value) {
+    setMethod(value);
+    setError("");
+  }
+
+  function handleNotesChange(value) {
+    setNotes(value);
+    setError("");
+  }
+
+  function handleClose() {
+    if (!submittingRef.current) {
+      onClose();
+    }
+  }
+
+  // =========================
+  // Submit payment
+  // =========================
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+
+    if (!canSubmit || submittingRef.current) {
+      return;
+    }
+
+    submittingRef.current = true;
+
+    setSubmitting(true);
+    setError("");
+
+    const request = {
+      amount: Number(amount),
+      method,
+      notes: notes.trim() || null,
+    };
+
+    let result;
+
+    try {
+      result = await recordRentalPayment(
+        rental.id,
+        request
+      );
+    } catch (err) {
+      setError(
+        err.message ||
+          "Failed to record payment."
+      );
+
+      submittingRef.current = false;
+      setSubmitting(false);
+      return;
+    }
+
+    submittingRef.current = false;
+    setSubmitting(false);
+
+    onSuccess(result);
+  }
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="rental-dialog"
+      aria-labelledby="record-payment-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        handleClose();
+      }}
+    >
+      <form onSubmit={handleSubmit}>
+        {/* Header */}
+
+        <div className="rental-dialog-header">
+          <div>
+            <h2 id="record-payment-title">
+              Record payment
+            </h2>
+
+            <p>
+              {rental.rentalReference}
+              {" · "}
+              {rental.customerName}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            className="rental-dialog-close"
+            aria-label="Close payment dialog"
+            disabled={submitting}
+            onClick={handleClose}
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        {/* Content */}
+
+        <div className="rental-dialog-body">
+          {!isEligible && (
+            <div className="rental-dialog-warning">
+              <AlertTriangle size={18} />
+
+              <span>
+                This rental does not currently
+                have an outstanding balance.
+              </span>
+            </div>
+          )}
+
+          {/* Current financial information */}
+
+          <div className="rental-payment-overview">
+            <div className="rental-payment-overview-grid">
+              <div>
+                <span>Rental total</span>
+
+                <strong>
+                  {formatCurrency(
+                    financialSummary?.totalCost
+                  )}
+                </strong>
+              </div>
+
+              <div>
+                <span>Net payments</span>
+
+                <strong>
+                  {formatCurrency(
+                    financialSummary?.netPayments
+                  )}
+                </strong>
+              </div>
+            </div>
+
+            <div className="rental-payment-overview-balance">
+              <div>
+                <span>Outstanding balance</span>
+
+                <strong>
+                  {formatCurrency(
+                    outstandingBalance
+                  )}
+                </strong>
+              </div>
+
+              <Wallet size={26} />
+            </div>
+          </div>
+
+          {/* Payment amount */}
+
+          <RentalMoneyAmountField
+            amount={amount}
+            maximumAmount={outstandingBalance}
+            onAmountChange={handleAmountChange}
+            disabled={submitting || !isEligible}
+          />
+
+          {/* Payment method */}
+
+          <RentalPaymentMethodField
+            method={method}
+            onMethodChange={handleMethodChange}
+            disabled={submitting || !isEligible}
+          />
+
+          {/* Payment notes */}
+
+          <div className="rental-dialog-field">
+            <label htmlFor="payment-notes">
+              Payment notes (optional)
+            </label>
+
+            <textarea
+              id="payment-notes"
+              rows={3}
+              maxLength={MAX_NOTES_LENGTH}
+              value={notes}
+              disabled={submitting || !isEligible}
+              placeholder="Enter payment reference or additional notes..."
+              onChange={(event) =>
+                handleNotesChange(
+                  event.target.value
+                )
+              }
+            />
+
+            <span className="rental-dialog-counter">
+              {notes.length}/{MAX_NOTES_LENGTH}
+            </span>
+          </div>
+
+          {/* Payment summary */}
+
+          {estimate && (
+            <div className="rental-return-summary">
+              <h3>Payment summary</h3>
+
+              <div className="rental-return-summary-row">
+                <span>Payment amount</span>
+
+                <strong>
+                  {formatCurrency(
+                    estimate.paymentAmount
+                  )}
+                </strong>
+              </div>
+
+              <div className="rental-return-summary-row">
+                <span>Updated net payments</span>
+
+                <strong>
+                  {formatCurrency(
+                    estimate.updatedNetPayments
+                  )}
+                </strong>
+              </div>
+
+              <div className="rental-return-summary-total">
+                <span>Remaining balance</span>
+
+                <strong>
+                  {formatCurrency(
+                    estimate.remainingBalance
+                  )}
+                </strong>
+              </div>
+
+              <div className="rental-return-summary-row">
+                <span>
+                  Resulting payment status
+                </span>
+
+                <PaymentStatusBadge
+                  status={estimate.paymentStatus}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Manual payment notice */}
+
+          <div className="rental-payment-notice">
+            <Info size={18} />
+
+            <div>
+              <strong>Manual payment record</strong>
+
+              <p>
+                Only record payments that have
+                already been received. This action
+                does not charge the customer or
+                transfer money. Recorded payments
+                cannot be edited or deleted.
+              </p>
+            </div>
+          </div>
+
+          {error && (
+            <div
+              className="rental-dialog-error"
+              role="alert"
+            >
+              {error}
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+
+        <div className="rental-dialog-footer">
+          <button
+            type="button"
+            className="secondary-button"
+            disabled={submitting}
+            onClick={handleClose}
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            className="primary-button"
+            disabled={!canSubmit}
+          >
+            {submitting ? (
+              <LoaderCircle
+                size={17}
+                className="is-spinning"
+              />
+            ) : (
+              <Wallet size={17} />
+            )}
+
+            {submitting
+              ? "Recording..."
+              : "Record Payment"}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  );
+}

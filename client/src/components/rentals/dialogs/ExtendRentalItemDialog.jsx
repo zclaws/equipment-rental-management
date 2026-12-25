@@ -1,0 +1,593 @@
+import { useEffect, useRef, useState } from "react";
+
+import {
+  X,
+  Package,
+  CalendarPlus,
+  CalendarDays,
+  LoaderCircle,
+  AlertTriangle,
+} from "lucide-react";
+
+import {
+  extendRentalItem,
+} from "../../../services/rentalApi";
+
+import {
+  getBusinessToday,
+  addRentalDateDays,
+  calculateExtensionEstimate,
+  formatRentalDate,
+  canExtendRentalItem,
+} from "../../../utils/rentalUtils";
+
+import {
+  formatCurrency,
+} from "../../../utils/formatCurrency";
+
+import "./RentalDialogs.css";
+
+const MAX_REASON_LENGTH = 1000;
+
+export default function ExtendRentalItemDialog({
+  rental,
+  item,
+  onClose,
+  onSuccess,
+}) {
+  const dialogRef = useRef(null);
+  const submittingRef = useRef(false);
+
+  const today = getBusinessToday();
+
+  const isOverdue = item.dueDate < today;
+
+  const nextDueDate = addRentalDateDays(
+    item.dueDate,
+    1
+  );
+
+  const minimumDueDate =
+    nextDueDate > today
+      ? nextDueDate
+      : today;
+
+  const [newDueDate, setNewDueDate] =
+    useState(minimumDueDate);
+
+  const [reason, setReason] = useState("");
+
+  const [
+    confirmOverdueExtension,
+    setConfirmOverdueExtension,
+  ] = useState(false);
+
+  const [submitting, setSubmitting] =
+    useState(false);
+
+  const [error, setError] = useState("");
+
+  // =========================
+  // Eligibility and validation
+  // =========================
+
+  const isEligible =
+    canExtendRentalItem(item, rental);
+
+  const validDueDate =
+    Boolean(newDueDate) &&
+    newDueDate > item.dueDate &&
+    newDueDate >= today;
+
+  const validReason =
+    reason.length <= MAX_REASON_LENGTH &&
+    (!isOverdue || reason.trim().length > 0);
+
+  const validConfirmation =
+    !isOverdue || confirmOverdueExtension;
+
+  const canSubmit =
+    isEligible &&
+    validDueDate &&
+    validReason &&
+    validConfirmation &&
+    !submitting;
+
+  // =========================
+  // Extension estimate
+  // =========================
+
+  const estimate = validDueDate
+    ? calculateExtensionEstimate(
+        item,
+        newDueDate,
+        today
+      )
+    : null;
+
+  // =========================
+  // Open dialog
+  // =========================
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+    }
+
+    return () => {
+      if (dialog?.open) {
+        dialog.close();
+      }
+    };
+  }, []);
+
+  // =========================
+  // Field changes
+  // =========================
+
+  function handleDueDateChange(value) {
+    setNewDueDate(value);
+    setConfirmOverdueExtension(false);
+    setError("");
+  }
+
+  function handleReasonChange(value) {
+    setReason(value);
+    setError("");
+  }
+
+  function handleClose() {
+    if (!submittingRef.current) {
+      onClose();
+    }
+  }
+
+  // =========================
+  // Submit extension
+  // =========================
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+
+    if (!canSubmit || submittingRef.current) {
+      return;
+    }
+
+    submittingRef.current = true;
+
+    setSubmitting(true);
+    setError("");
+
+    const request = {
+      newDueDate,
+
+      reason: reason.trim() || null,
+
+      confirmOverdueExtension:
+        isOverdue && confirmOverdueExtension,
+    };
+
+    let result;
+
+    try {
+      result = await extendRentalItem(
+        item.id,
+        request
+      );
+    } catch (err) {
+      setError(
+        err.message ||
+          "Failed to extend rental item."
+      );
+
+      submittingRef.current = false;
+      setSubmitting(false);
+      return;
+    }
+
+    submittingRef.current = false;
+    setSubmitting(false);
+
+    onSuccess(result);
+  }
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="rental-dialog"
+      aria-labelledby="extend-rental-item-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        handleClose();
+      }}
+    >
+      <form onSubmit={handleSubmit}>
+        {/* Header */}
+
+        <div className="rental-dialog-header">
+          <div>
+            <h2 id="extend-rental-item-title">
+              Extend rental item
+            </h2>
+
+            <p>{rental.rentalReference}</p>
+          </div>
+
+          <button
+            type="button"
+            className="rental-dialog-close"
+            aria-label="Close extension dialog"
+            disabled={submitting}
+            onClick={handleClose}
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        {/* Content */}
+
+        <div className="rental-dialog-body">
+          <p className="rental-dialog-description">
+            Extend the rental period without changing
+            the assigned equipment unit or original
+            daily rental rate.
+          </p>
+
+          {/* Equipment identity */}
+
+          <div className="rental-dialog-equipment">
+            <div className="rental-dialog-equipment-icon">
+              <Package size={24} />
+            </div>
+
+            <div className="rental-dialog-equipment-info">
+              <strong>{item.equipmentName}</strong>
+
+              <span className="rental-asset-link">
+                {item.assetTag}
+              </span>
+            </div>
+
+            <span
+              className={`status-badge ${
+                isOverdue ? "overdue" : "borrowed"
+              }`}
+            >
+              {isOverdue ? "Overdue" : "Borrowed"}
+            </span>
+          </div>
+
+          {!isEligible && (
+            <div className="rental-dialog-warning">
+              <AlertTriangle size={18} />
+
+              <span>
+                This rental item is not currently
+                eligible for an extension.
+              </span>
+            </div>
+          )}
+
+          {/* Current rental information */}
+
+          <div className="rental-inspection-information">
+            <div>
+              <span>Current due date</span>
+
+              <strong>
+                {formatRentalDate(item.dueDate)}
+              </strong>
+            </div>
+
+            <div>
+              <span>Daily rental rate</span>
+
+              <strong>
+                {formatCurrency(item.dailyPrice)}
+              </strong>
+            </div>
+
+            <div>
+              <span>Late fee multiplier</span>
+
+              <strong>
+                {item.lateFeeMultiplier}×
+              </strong>
+            </div>
+
+            <div>
+              <span>Previous extensions</span>
+
+              <strong>
+                {item.extensionCount ?? 0}
+              </strong>
+            </div>
+          </div>
+
+          {/* Overdue warning */}
+
+          {isOverdue && (
+            <div className="rental-dialog-warning">
+              <AlertTriangle size={20} />
+
+              <div>
+                <strong>Overdue extension</strong>
+
+                <p>
+                  This rental item is overdue.
+                  A historical late surcharge will
+                  be calculated when the due date
+                  is extended.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* New due date */}
+
+          <div className="rental-dialog-field">
+            <label htmlFor="extension-due-date">
+              New due date *
+            </label>
+
+            <input
+              id="extension-due-date"
+              type="date"
+              min={minimumDueDate}
+              value={newDueDate}
+              required
+              disabled={submitting || !isEligible}
+              onChange={(event) =>
+                handleDueDateChange(
+                  event.target.value
+                )
+              }
+            />
+          </div>
+
+          {!validDueDate && (
+            <div className="rental-dialog-warning">
+              <AlertTriangle size={18} />
+
+              <span>
+                The new due date must be later
+                than the current due date and
+                cannot be before today.
+              </span>
+            </div>
+          )}
+
+          {estimate && (
+            <div className="rental-dialog-duration">
+              <CalendarDays size={17} />
+
+              <span>
+                Additional rental duration:{" "}
+                {estimate.additionalDays}{" "}
+                {estimate.additionalDays === 1
+                  ? "day"
+                  : "days"}
+              </span>
+            </div>
+          )}
+
+          {/* Extension reason */}
+
+          <div className="rental-dialog-field">
+            <label htmlFor="extension-reason">
+              Extension reason{" "}
+              {isOverdue ? "*" : "(optional)"}
+            </label>
+
+            <textarea
+              id="extension-reason"
+              rows={3}
+              maxLength={MAX_REASON_LENGTH}
+              value={reason}
+              required={isOverdue}
+              disabled={submitting || !isEligible}
+              placeholder={
+                isOverdue
+                  ? "Explain why the overdue rental is being extended..."
+                  : "Enter an optional reason for the extension..."
+              }
+              onChange={(event) =>
+                handleReasonChange(
+                  event.target.value
+                )
+              }
+            />
+
+            <span className="rental-dialog-counter">
+              {reason.length}/{MAX_REASON_LENGTH}
+            </span>
+          </div>
+
+          {/* Financial estimate */}
+
+          {estimate && (
+            <div className="rental-return-summary">
+              <h3>Extension cost estimate</h3>
+
+              <div className="rental-return-summary-row">
+                <span>Current item cost</span>
+
+                <strong>
+                  {formatCurrency(
+                    estimate.currentTotal
+                  )}
+                </strong>
+              </div>
+
+              <div className="rental-return-summary-row">
+                <span>Additional base cost</span>
+
+                <strong>
+                  +{formatCurrency(
+                    estimate.additionalBaseCost
+                  )}
+                </strong>
+              </div>
+
+              {isOverdue && (
+                <>
+                  <div className="rental-return-summary-row">
+                    <span>
+                      Historical overdue days
+                    </span>
+
+                    <strong>
+                      {estimate.historicalOverdueDays}
+                    </strong>
+                  </div>
+
+                  <div className="rental-return-summary-row">
+                    <span>
+                      New historical late surcharge
+                    </span>
+
+                    <strong>
+                      +{formatCurrency(
+                        estimate.newLateSurcharge
+                      )}
+                    </strong>
+                  </div>
+
+                  <div className="rental-return-summary-row">
+                    <span>
+                      Current provisional late fee removed
+                    </span>
+
+                    <strong>
+                      -{formatCurrency(
+                        estimate.currentLateFee
+                      )}
+                    </strong>
+                  </div>
+                </>
+              )}
+
+              <div className="rental-return-summary-row">
+                <span>
+                  Estimated change in total
+                </span>
+
+                <strong
+                  className={
+                    estimate.costDifference > 0
+                      ? "rental-cost-increase"
+                      : estimate.costDifference < 0
+                        ? "rental-cost-decrease"
+                        : ""
+                  }
+                >
+                  {estimate.costDifference > 0
+                    ? "+"
+                    : ""}
+
+                  {formatCurrency(
+                    estimate.costDifference
+                  )}
+                </strong>
+              </div>
+
+              <div className="rental-return-summary-total">
+                <span>
+                  Estimated new item cost
+                </span>
+
+                <strong>
+                  {formatCurrency(
+                    estimate.estimatedTotal
+                  )}
+                </strong>
+              </div>
+
+              <p>
+                Existing payments and previous
+                extension surcharges remain unchanged.
+                The server will calculate the final
+                updated rental balance.
+              </p>
+            </div>
+          )}
+
+          {/* Overdue confirmation */}
+
+          {isOverdue && (
+            <label className="rental-extension-confirmation">
+              <input
+                type="checkbox"
+                checked={confirmOverdueExtension}
+                disabled={submitting || !isEligible}
+                onChange={(event) => {
+                  setConfirmOverdueExtension(
+                    event.target.checked
+                  );
+
+                  setError("");
+                }}
+              />
+
+              <span>
+                I confirm this overdue extension
+                and acknowledge the historical
+                late surcharge.
+              </span>
+            </label>
+          )}
+
+          <p className="rental-dialog-description">
+            Equipment availability will be validated
+            before the extension is approved.
+            The extension cannot conflict with
+            another reservation.
+          </p>
+
+          {error && (
+            <div
+              className="rental-dialog-error"
+              role="alert"
+            >
+              {error}
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+
+        <div className="rental-dialog-footer">
+          <button
+            type="button"
+            className="secondary-button"
+            disabled={submitting}
+            onClick={handleClose}
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            className="primary-button"
+            disabled={!canSubmit}
+          >
+            {submitting ? (
+              <LoaderCircle
+                size={17}
+                className="is-spinning"
+              />
+            ) : (
+              <CalendarPlus size={17} />
+            )}
+
+            {submitting
+              ? "Extending..."
+              : "Extend Rental"}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  );
+}

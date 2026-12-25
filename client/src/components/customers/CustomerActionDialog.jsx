@@ -1,12 +1,18 @@
 import { useEffect, useRef } from "react";
-import { Ban, UserCheck, Trash2, X } from "lucide-react";
+import {
+  Ban,
+  UserCheck,
+  Trash2,
+  X,
+  AlertTriangle,
+} from "lucide-react";
 import "./CustomerActionDialog.css";
 
 const actionConfig = {
   restrict: {
     title: "Restrict customer?",
     description:
-      "This customer will no longer be able to create new rentals. Their existing records and rental history will be preserved.",
+      "This customer will no longer be able to create rentals, add rental items, check out equipment or modify existing reservations and rental periods. Returns, cancellations, payments and refunds will remain available.",
     confirmLabel: "Restrict customer",
     submittingLabel: "Restricting...",
     icon: Ban,
@@ -15,7 +21,7 @@ const actionConfig = {
   reactivate: {
     title: "Reactivate customer?",
     description:
-      "This customer will become eligible to create new rentals again.",
+      "This customer's account restriction will be removed. Rental operations will remain subject to eligibility requirements, including overdue equipment and outstanding completed rental balances.",
     confirmLabel: "Reactivate customer",
     submittingLabel: "Reactivating...",
     icon: UserCheck,
@@ -24,7 +30,7 @@ const actionConfig = {
   delete: {
     title: "Delete customer?",
     description:
-      "This customer and their personal information will be permanently removed. This action cannot be undone.",
+      "This customer and their personal information will be permanently removed. Only customers without rental records can be deleted. This action cannot be undone.",
     confirmLabel: "Delete customer",
     submittingLabel: "Deleting...",
     icon: Trash2,
@@ -121,11 +127,26 @@ function CustomerActionDialog({
             </p>
           </div>
 
-          <div className="customer-action-summary">
-            <strong>{customer.fullName}</strong>
+          {action === "restrict" &&
+            customer.hasActiveRental && (
+              <div className="customer-action-warning">
+                <AlertTriangle
+                  size={18}
+                  aria-hidden="true"
+                />
 
-            <span>{customer.customerCode}</span>
-          </div>
+                <div>
+                  <strong>Customer has an open rental</strong>
+
+                  <p>
+                    Existing reservations and borrowed
+                    equipment will be preserved.
+                    Staff can still process returns,
+                    cancellations, payments and refunds.
+                  </p>
+                </div>
+              </div>
+            )}
 
           {error && (
             <div

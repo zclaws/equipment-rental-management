@@ -71,6 +71,39 @@ function EquipmentUnitActions({
   }, [isOpen]);
 
   function handleSelect(status) {
+    if (
+      isLocked ||
+      typeof onSelectAction !== "function"
+    ) {
+      return;
+    }
+
+    const canSendToMaintenance =
+      status === "Maintenance" &&
+      unit.status === "Available";
+
+    const canMakeAvailable =
+      status === "Available" &&
+      unit.status === "Maintenance" &&
+      !requiresMaintenance &&
+      !isEquipmentInactive;
+
+    const canRetire =
+      status === "Retired" &&
+      !hasOutstandingRentals &&
+      (
+        unit.status === "Available" ||
+        unit.status === "Maintenance"
+      );
+
+    if (
+      !canSendToMaintenance &&
+      !canMakeAvailable &&
+      !canRetire
+    ) {
+      return;
+    }
+
     setIsOpen(false);
     onSelectAction(status);
   }

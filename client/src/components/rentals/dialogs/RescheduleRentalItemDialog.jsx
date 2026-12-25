@@ -1,0 +1,497 @@
+import { useEffect, useRef, useState } from "react";
+
+import {
+  X,
+  Package,
+  CalendarDays,
+  LoaderCircle,
+  AlertTriangle,
+} from "lucide-react";
+
+import {
+  rescheduleRentalItem,
+} from "../../../services/rentalApi";
+
+import {
+  getBusinessToday,
+  calculateRentalDays,
+  calculateEstimatedCost,
+  formatRentalDate,
+  canRescheduleRentalItem,
+} from "../../../utils/rentalUtils";
+
+import {
+  formatCurrency,
+} from "../../../utils/formatCurrency";
+
+import "./RentalDialogs.css";
+
+export default function RescheduleRentalItemDialog({
+  rental,
+  item,
+  onClose,
+  onSuccess,
+}) {
+  const dialogRef = useRef(null);
+  const submittingRef = useRef(false);
+
+  const today = getBusinessToday();
+
+  const [startDate, setStartDate] = useState(
+    item.startDate < today
+      ? today
+      : item.startDate
+  );
+
+  const [dueDate, setDueDate] = useState(
+    item.dueDate < today
+      ? today
+      : item.dueDate
+  );
+
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
+  // =========================
+  // Eligibility and validation
+  // =========================
+
+  const isEligible =
+    canRescheduleRentalItem(item, rental);
+
+  const validDates =
+    Boolean(startDate) &&
+    Boolean(dueDate) &&
+    startDate >= today &&
+    dueDate >= startDate;
+
+  const hasChanges =
+    startDate !== item.startDate ||
+    dueDate !== item.dueDate;
+
+  const canSubmit =
+    isEligible &&
+    validDates &&
+    hasChanges &&
+    !submitting;
+
+  // =========================
+  // Cost calculations
+  // =========================
+
+  const currentDays = calculateRentalDays(
+    item.startDate,
+    item.dueDate
+  );
+
+  const newDays = validDates
+    ? calculateRentalDays(startDate, dueDate)
+    : 0;
+
+  const currentCost =
+    item.cost?.totalCost ??
+    calculateEstimatedCost(
+      item.dailyPrice,
+      item.startDate,
+      item.dueDate
+    );
+
+  const newCost = validDates
+    ? calculateEstimatedCost(
+        item.dailyPrice,
+        startDate,
+        dueDate
+      )
+    : 0;
+
+  const costDifference =
+    Math.round((newCost - currentCost) * 100) / 100;
+
+  // =========================
+  // Open dialog
+  // =========================
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+    }
+
+    return () => {
+      if (dialog?.open) {
+        dialog.close();
+      }
+    };
+  }, []);
+
+  // =========================
+  // Date changes
+  // =========================
+
+  function handleStartDateChange(value) {
+    setStartDate(value);
+
+    if (value && dueDate < value) {
+      setDueDate(value);
+    }
+
+    setError("");
+  }
+
+  function handleDueDateChange(value) {
+    setDueDate(value);
+    setError("");
+  }
+
+  function handleClose() {
+    if (!submittingRef.current) {
+      onClose();
+    }
+  }
+
+  // =========================
+  // Submit reschedule
+  // =========================
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+
+    if (!canSubmit || submittingRef.current) {
+      return;
+    }
+
+    submittingRef.current = true;
+
+    setSubmitting(true);
+    setError("");
+
+    const request = {
+      startDate,
+      dueDate,
+    };
+
+    let result;
+
+    try {
+      result = await rescheduleRentalItem(
+        item.id,
+        request
+      );
+    } catch (err) {
+      setError(
+        err.message ||
+          "Failed to reschedule reservation."
+      );
+
+      submittingRef.current = false;
+      setSubmitting(false);
+      return;
+    }
+
+    submittingRef.current = false;
+    setSubmitting(false);
+
+    onSuccess(result);
+  }
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="rental-dialog"
+      aria-labelledby="reschedule-rental-item-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        handleClose();
+      }}
+    >
+      <form onSubmit={handleSubmit}>
+        {/* Header */}
+
+        <div className="rental-dialog-header">
+          <div>
+            <h2 id="reschedule-rental-item-title">
+              Reschedule reservation
+            </h2>
+
+            <p>{rental.rentalReference}</p>
+          </div>
+
+          <button
+            type="button"
+            className="rental-dialog-close"
+            aria-label="Close reschedule dialog"
+            disabled={submitting}
+            onClick={handleClose}
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        {/* Content */}
+
+        <div className="rental-dialog-body">
+          {/* Equipment identity */}
+
+          <div className="rental-dialog-equipment">
+            <div className="rental-dialog-equipment-icon">
+              <Package size={24} />
+            </div>
+
+            <div className="rental-dialog-equipment-info">
+              <strong>{item.equipmentName}</strong>
+
+              <span className="rental-asset-link">
+                {item.assetTag}
+              </span>
+            </div>
+
+            <span
+              className={`status-badge ${
+                item.displayStatus.toLowerCase()
+              }`}
+            >
+              {item.displayStatus}
+            </span>
+          </div>
+
+          {!isEligible && (
+            <div className="rental-dialog-warning">
+              <AlertTriangle size={18} />
+
+              <span>
+                This reservation is not currently
+                eligible for rescheduling.
+              </span>
+            </div>
+          )}
+
+          {/* Current reservation */}
+
+          <div className="rental-inspection-information">
+            <div>
+              <span>Current start date</span>
+
+              <strong>
+                {formatRentalDate(item.startDate)}
+              </strong>
+            </div>
+
+            <div>
+              <span>Current due date</span>
+
+              <strong>
+                {formatRentalDate(item.dueDate)}
+              </strong>
+            </div>
+
+            <div>
+              <span>Current duration</span>
+
+              <strong>
+                {currentDays}{" "}
+                {currentDays === 1 ? "day" : "days"}
+              </strong>
+            </div>
+
+            <div>
+              <span>Daily rental rate</span>
+
+              <strong>
+                {formatCurrency(item.dailyPrice)}
+              </strong>
+            </div>
+          </div>
+
+          {/* Expired reservation warning */}
+
+          {item.isExpired && (
+            <div className="rental-dialog-warning">
+              <AlertTriangle size={18} />
+
+              <span>
+                This reservation has expired. Select
+                a new reservation period starting
+                today or later.
+              </span>
+            </div>
+          )}
+
+          {/* New reservation dates */}
+
+          <div className="rental-dialog-date-grid">
+            <div className="rental-dialog-field">
+              <label htmlFor="reschedule-start-date">
+                New start date *
+              </label>
+
+              <input
+                id="reschedule-start-date"
+                type="date"
+                min={today}
+                value={startDate}
+                required
+                disabled={submitting || !isEligible}
+                onChange={(event) =>
+                  handleStartDateChange(
+                    event.target.value
+                  )
+                }
+              />
+            </div>
+
+            <div className="rental-dialog-field">
+              <label htmlFor="reschedule-due-date">
+                New due date *
+              </label>
+
+              <input
+                id="reschedule-due-date"
+                type="date"
+                min={startDate || today}
+                value={dueDate}
+                required
+                disabled={submitting || !isEligible}
+                onChange={(event) =>
+                  handleDueDateChange(
+                    event.target.value
+                  )
+                }
+              />
+            </div>
+          </div>
+
+          {!validDates && (
+            <div className="rental-dialog-warning">
+              <AlertTriangle size={18} />
+
+              <span>
+                The start date must be today or later,
+                and the due date must not be before
+                the start date.
+              </span>
+            </div>
+          )}
+
+          {validDates && (
+            <div className="rental-dialog-duration">
+              <CalendarDays size={17} />
+
+              <span>
+                New rental duration: {newDays}{" "}
+                {newDays === 1 ? "day" : "days"}
+              </span>
+            </div>
+          )}
+
+          {/* Cost adjustment */}
+
+          <div className="rental-return-summary">
+            <h3>Cost adjustment</h3>
+
+            <div className="rental-return-summary-row">
+              <span>Original daily rate</span>
+
+              <strong>
+                {formatCurrency(item.dailyPrice)}
+              </strong>
+            </div>
+
+            <div className="rental-return-summary-row">
+              <span>Current item cost</span>
+
+              <strong>
+                {formatCurrency(currentCost)}
+              </strong>
+            </div>
+
+            <div className="rental-return-summary-row">
+              <span>New estimated item cost</span>
+
+              <strong>
+                {validDates
+                  ? formatCurrency(newCost)
+                  : "—"}
+              </strong>
+            </div>
+
+            <div className="rental-return-summary-total">
+              <span>Cost difference</span>
+
+              <strong
+                className={
+                  !validDates
+                    ? ""
+                    : costDifference > 0
+                      ? "rental-cost-increase"
+                      : costDifference < 0
+                        ? "rental-cost-decrease"
+                        : ""
+                }
+              >
+                {validDates
+                  ? `${
+                      costDifference > 0 ? "+" : ""
+                    }${formatCurrency(costDifference)}`
+                  : "—"}
+              </strong>
+            </div>
+
+            <p>
+              The original daily rental rate and
+              existing payments will remain unchanged.
+              The server will recalculate the rental
+              balance after rescheduling.
+            </p>
+          </div>
+
+          <p className="rental-dialog-description">
+            Equipment availability will be validated
+            when the reservation is updated.
+          </p>
+
+          {error && (
+            <div
+              className="rental-dialog-error"
+              role="alert"
+            >
+              {error}
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+
+        <div className="rental-dialog-footer">
+          <button
+            type="button"
+            className="secondary-button"
+            disabled={submitting}
+            onClick={handleClose}
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            className="primary-button"
+            disabled={!canSubmit}
+          >
+            {submitting ? (
+              <LoaderCircle
+                size={17}
+                className="is-spinning"
+              />
+            ) : (
+              <CalendarDays size={17} />
+            )}
+
+            {submitting
+              ? "Rescheduling..."
+              : "Reschedule"}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  );
+}

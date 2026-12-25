@@ -1,42 +1,119 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 import {
   CalendarCheck,
-  AlertTriangle
+  AlertTriangle,
+  ArrowUpRight,
 } from "lucide-react";
 
 import SortableTableHeader from "../common/SortableTableHeader";
 import Pagination from "../common/Pagination";
 import EmptyState from "../common/EmptyState";
 
+import {
+  formatRentalDate,
+} from "../../utils/rentalUtils";
+
 const columns = [
-  { label: "Rental ID", field: "rentalId" },
+  { label: "Rental", field: "rentalId" },
   { label: "Customer", field: "customerName" },
   { label: "Start date", field: "startDate" },
   { label: "Due date", field: "dueDate" },
   { label: "Status", field: "status" },
-  { label: "Attention", field: "requiresAttention" }
+  { label: "Attention", field: "requiresAttention" },
 ];
 
+// =========================
+// Reservation status
+// =========================
+
+function ReservationStatus({ reservation }) {
+  const status =
+    reservation.displayStatus ??
+    reservation.status;
+
+  return (
+    <span
+      className={`status-badge with-dot ${status.toLowerCase()}`}
+    >
+      {status}
+    </span>
+  );
+}
+
+// =========================
+// Reservation attention
+// =========================
+
+function ReservationAttention({ reservation }) {
+  if (!reservation.requiresAttention) {
+    return (
+      <span className="equipment-reservation-no-warning">
+        —
+      </span>
+    );
+  }
+
+  const reasons = Array.isArray(
+    reservation.attentionReasons
+  )
+    ? reservation.attentionReasons
+    : [];
+
+  return (
+    <div className="equipment-reservation-attention">
+      <div className="equipment-reservation-warning">
+        <AlertTriangle
+          size={16}
+          aria-hidden="true"
+        />
+
+        <span>Requires attention</span>
+      </div>
+
+      {reasons.length > 0 && (
+        <ul className="equipment-reservation-reasons">
+          {reasons.map((reason, index) => (
+            <li key={index}>{reason}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+// =========================
+// Main component
+// =========================
+
 function EquipmentUnitReservations({
-  reservations,
-  formatDate
+  reservations = [],
 }) {
-  // Sorting
-  const [sortBy, setSortBy] = useState("startDate");
+  // Sorting.
+
+  const [sortBy, setSortBy] =
+    useState("startDate");
+
   const [sortDescending, setSortDescending] =
     useState(false);
 
-  // Pagination
+  // Pagination.
+
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
   function handleSort(field) {
     if (sortBy === field) {
-      setSortDescending((previous) => !previous);
+      setSortDescending(
+        (previous) => !previous
+      );
     } else {
       setSortBy(field);
-      setSortDescending(field === "requiresAttention");
+
+      setSortDescending(
+        field === "requiresAttention"
+      );
     }
 
     setPage(1);
@@ -55,15 +132,23 @@ function EquipmentUnitReservations({
   }
 
   function handlePageSizeChange(newPageSize) {
-    if (newPageSize === pageSize) {
+    const size = Number(newPageSize);
+
+    if (
+      size === pageSize ||
+      ![10, 25, 50].includes(size)
+    ) {
       return;
     }
 
-    setPageSize(newPageSize);
+    setPageSize(size);
     setPage(1);
   }
 
-  // Compare reservations by the selected field
+  // =========================
+  // Compare reservations
+  // =========================
+
   function compareReservations(a, b) {
     switch (sortBy) {
       case "rentalId":
@@ -77,10 +162,16 @@ function EquipmentUnitReservations({
         );
 
       case "dueDate":
-        return a.dueDate.localeCompare(b.dueDate);
+        return a.dueDate.localeCompare(
+          b.dueDate
+        );
 
       case "status":
-        return a.status.localeCompare(b.status);
+        return (
+          a.displayStatus ?? a.status
+        ).localeCompare(
+          b.displayStatus ?? b.status
+        );
 
       case "requiresAttention":
         return (
@@ -90,30 +181,37 @@ function EquipmentUnitReservations({
 
       case "startDate":
       default:
-        return a.startDate.localeCompare(b.startDate);
+        return a.startDate.localeCompare(
+          b.startDate
+        );
     }
   }
 
-  // Step 1: Sort reservations
-  const sortedReservations = [...reservations].sort(
-    (a, b) => {
-      const comparison = compareReservations(a, b);
+  // =========================
+  // Sort reservations
+  // =========================
 
-      if (comparison !== 0) {
-        return sortDescending
-          ? -comparison
-          : comparison;
-      }
+  const sortedReservations = [
+    ...reservations,
+  ].sort((a, b) => {
+    const comparison = compareReservations(a, b);
 
-      // Consistent ordering when values are equal
-      return (
-        a.startDate.localeCompare(b.startDate) ||
-        a.id - b.id
-      );
+    if (comparison !== 0) {
+      return sortDescending
+        ? -comparison
+        : comparison;
     }
-  );
 
-  // Step 2: Calculate pagination
+    return (
+      a.startDate.localeCompare(b.startDate) ||
+      a.id - b.id
+    );
+  });
+
+  // =========================
+  // Calculate pagination
+  // =========================
+
   const totalCount = sortedReservations.length;
 
   const totalPages = Math.ceil(
@@ -125,14 +223,25 @@ function EquipmentUnitReservations({
     Math.max(1, totalPages)
   );
 
-  // Step 3: Select records for the current page
-  const paginatedReservations = sortedReservations.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize
-  );
+  const paginatedReservations =
+    sortedReservations.slice(
+      (currentPage - 1) * pageSize,
+      currentPage * pageSize
+    );
+
+  // =========================
+  // Attention count
+  // =========================
+
+  const attentionCount = reservations.filter(
+    (reservation) =>
+      reservation.requiresAttention
+  ).length;
 
   return (
     <section className="table-panel">
+      {/* Panel header */}
+
       <div className="table-panel-header">
         <div>
           <h2>Current and upcoming rentals</h2>
@@ -145,9 +254,40 @@ function EquipmentUnitReservations({
 
         <span className="panel-count">
           {totalCount}{" "}
-          {totalCount === 1 ? "record" : "records"}
+          {totalCount === 1
+            ? "record"
+            : "records"}
         </span>
       </div>
+
+      {/* Attention summary */}
+
+      {attentionCount > 0 && (
+        <div className="equipment-reservations-notice">
+          <AlertTriangle
+            size={18}
+            aria-hidden="true"
+          />
+
+          <div>
+            <strong>
+              {attentionCount}{" "}
+              {attentionCount === 1
+                ? "record requires"
+                : "records require"}{" "}
+              attention
+            </strong>
+
+            <p>
+              Review the affected rentals before
+              processing equipment checkout or
+              changing reservations.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Empty state */}
 
       {totalCount === 0 ? (
         <EmptyState
@@ -157,6 +297,8 @@ function EquipmentUnitReservations({
         />
       ) : (
         <>
+          {/* Reservations table */}
+
           <div className="table-wrapper">
             <table className="data-table equipment-reservations-table">
               <thead>
@@ -178,39 +320,57 @@ function EquipmentUnitReservations({
                 {paginatedReservations.map(
                   (reservation) => (
                     <tr key={reservation.id}>
+                      {/* Rental reference */}
+
                       <td>
-                        #{reservation.rentalId}
+                        <Link
+                          to={`/rentals/${reservation.rentalId}`}
+                          className="equipment-reservation-link"
+                        >
+                          {reservation.rentalReference ??
+                            `#${reservation.rentalId}`}
+
+                          <ArrowUpRight
+                            size={14}
+                            aria-hidden="true"
+                          />
+                        </Link>
                       </td>
+
+                      {/* Customer */}
 
                       <td>
                         {reservation.customerName}
                       </td>
 
-                      <td>
-                        {formatDate(reservation.startDate)}
-                      </td>
+                      {/* Reservation dates */}
 
                       <td>
-                        {formatDate(reservation.dueDate)}
-                      </td>
-
-                      <td>
-                        <span
-                          className={`status-badge ${reservation.status.toLowerCase()}`}
-                        >
-                          {reservation.status}
-                        </span>
-                      </td>
-
-                      <td>
-                        {reservation.requiresAttention ? (
-                          <span className="equipment-reservation-warning">
-                            <AlertTriangle size={16} />
-                            Requires attention
-                          </span>
-                        ) : (
-                          "—"
+                        {formatRentalDate(
+                          reservation.startDate
                         )}
+                      </td>
+
+                      <td>
+                        {formatRentalDate(
+                          reservation.dueDate
+                        )}
+                      </td>
+
+                      {/* Display status */}
+
+                      <td>
+                        <ReservationStatus
+                          reservation={reservation}
+                        />
+                      </td>
+
+                      {/* Attention reasons */}
+
+                      <td>
+                        <ReservationAttention
+                          reservation={reservation}
+                        />
                       </td>
                     </tr>
                   )
@@ -219,13 +379,17 @@ function EquipmentUnitReservations({
             </table>
           </div>
 
+          {/* Pagination */}
+
           <Pagination
             page={currentPage}
             pageSize={pageSize}
             totalCount={totalCount}
             totalPages={totalPages}
             onPageChange={handlePageChange}
-            onPageSizeChange={handlePageSizeChange}
+            onPageSizeChange={
+              handlePageSizeChange
+            }
           />
         </>
       )}

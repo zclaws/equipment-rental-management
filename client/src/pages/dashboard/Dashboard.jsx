@@ -10,6 +10,7 @@ import {
 import "./Dashboard.css";
 
 import { formatDate } from "../../utils/formatDate";
+import { getBusinessToday } from "../../utils/rentalUtils";
 
 const API_URL = "http://localhost:5065/api";
 
@@ -49,7 +50,11 @@ function Dashboard() {
 
         setEquipment(equipmentData);
         setCustomers(customersData);
-        setRentals(rentalsData);
+        setRentals(
+          Array.isArray(rentalsData)
+            ? rentalsData
+            : rentalsData.items ?? []
+        );
         setRentalItems(rentalItemsData);
         setCategories(categoriesData);
       } catch (error) {
@@ -64,14 +69,10 @@ function Dashboard() {
 
   // Current local date
   const now = new Date();
-
-  const today = [
-    now.getFullYear(),
-    String(now.getMonth() + 1).padStart(2, "0"),
-    String(now.getDate()).padStart(2, "0")
-  ].join("-");
+  const today = getBusinessToday();
 
   const formattedDate = now.toLocaleDateString("en-CA", {
+    timeZone: "America/Toronto",
     year: "numeric",
     month: "long",
     day: "numeric"
@@ -325,9 +326,8 @@ function Dashboard() {
 
                         <td>
                           <span
-                            className={`return-status ${
-                              status.toLowerCase().replace(" ", "-")
-                            }`}
+                            className={`return-status ${status.toLowerCase().replace(" ", "-")
+                              }`}
                           >
                             {status}
                           </span>
