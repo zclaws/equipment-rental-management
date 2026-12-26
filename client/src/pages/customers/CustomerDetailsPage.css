@@ -383,10 +383,14 @@
    Current rental content
    ========================= */
 
-.customer-current-rental-content {
+.customer-current-rental .customer-current-rental-content {
+  --rental-content-padding: 24px;
+
   display: flex;
   flex-direction: column;
   gap: 20px;
+  min-width: 0;
+  padding: 20px 0 24px;
 }
 
 .customer-current-rental-meta {
@@ -395,6 +399,7 @@
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+  padding: 0 var(--rental-content-padding);
 }
 
 .customer-current-rental-meta>span {
@@ -426,6 +431,7 @@
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 12px;
+  padding: 0 var(--rental-content-padding);
 }
 
 .customer-current-rental-stat {
@@ -505,6 +511,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  padding: 0 var(--rental-content-padding);
 }
 
 .customer-current-rental-section-heading h3 {
@@ -527,6 +534,7 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
+  margin: 0 var(--rental-content-padding);
   padding: 12px 14px;
   border-radius: 8px;
   background: var(--warning-bg);
@@ -564,6 +572,7 @@
   grid-template-columns:
     repeat(auto-fit, minmax(150px, 1fr));
   gap: 12px;
+  padding: 0 var(--rental-content-padding);
 }
 
 .customer-current-rental-financial-item {
@@ -598,6 +607,7 @@
 
 .customer-current-rental-financial-note {
   margin: 0;
+  padding: 0 var(--rental-content-padding);
   color: var(--text-secondary);
   font-size: 12px;
   line-height: 1.6;
@@ -615,22 +625,12 @@
 }
 
 @media (max-width: 600px) {
-  .customer-current-rental-statistics {
-    grid-template-columns:
-      repeat(2, minmax(0, 1fr));
-  }
+  .customer-current-rental .customer-current-rental-content {
+    --rental-content-padding: 16px;
 
-  .customer-current-rental-stat {
-    padding: 12px;
-  }
-
-  .customer-current-rental-financial-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .customer-current-rental-meta {
-    align-items: flex-start;
-    flex-direction: column;
+    gap: 16px;
+    padding-top: 16px;
+    padding-bottom: 18px;
   }
 }
 

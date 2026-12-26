@@ -15,7 +15,15 @@ using System.Text.Json.Serialization;
 using server.Services;
 using server.Middleware;
 
-var builder = WebApplication.CreateBuilder(args);
+var seedDemo = args.Contains(
+    "--seed-demo",
+    StringComparer.Ordinal);
+
+var applicationArgs = args
+    .Where(arg => arg != "--seed-demo")
+    .ToArray();
+
+var builder = WebApplication.CreateBuilder(applicationArgs);
 
 builder.Services.AddCors(options =>
 {
@@ -274,13 +282,12 @@ builder.Services.AddScoped<RentalAvailabilityService>();
 builder.Services.AddScoped<RentalEligibilityService>();
 builder.Services.AddScoped<RentalPricingService>();
 builder.Services.AddScoped<RentalService>();
-builder.Services.AddScoped<RentalService>();
 builder.Services.AddScoped<DashboardService>();
-builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<StaffService>();
 builder.Services.AddSingleton<LoginTimingProtection>();
 builder.Services.AddScoped<AdminSeedService>();
+builder.Services.AddScoped<DemoSeedService>();
 
 // Business date and time services
 builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
@@ -288,7 +295,46 @@ builder.Services.AddSingleton<BusinessDateProvider>();
 
 var app = builder.Build();
 
-// Initialize the first administrator account
+if (seedDemo)
+{
+    if (!app.Environment.IsDevelopment())
+    {
+        throw new InvalidOperationException(
+            "Demo seeding is only permitted in Development.");
+    }
+
+    await using var scope =
+        app.Services.CreateAsyncScope();
+
+    var context = scope.ServiceProvider
+        .GetRequiredService<AppDbContext>();
+
+    var databaseName =
+        context.Database.GetDbConnection().Database;
+
+    if (!string.Equals(
+            databaseName,
+            "equipment_rental_demo",
+            StringComparison.Ordinal))
+    {
+        throw new InvalidOperationException(
+            "Demo seeding requires the equipment_rental_demo database.");
+    }
+
+    var adminSeedService = scope.ServiceProvider
+        .GetRequiredService<AdminSeedService>();
+
+    await adminSeedService.SeedAsync();
+
+    var demoSeedService = scope.ServiceProvider
+        .GetRequiredService<DemoSeedService>();
+
+    await demoSeedService.SeedAsync();
+
+    return;
+}
+
+// Normal application startup
 await using (var scope = app.Services.CreateAsyncScope())
 {
     var adminSeedService = scope.ServiceProvider
