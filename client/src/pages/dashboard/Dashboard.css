@@ -8,6 +8,10 @@
   color: var(--text);
 }
 
+.dashboard-content {
+  min-width: 0;
+}
+
 /* Dashboard banner */
 
 .dashboard-banner {
@@ -15,70 +19,98 @@
   justify-content: space-between;
   align-items: center;
   gap: 24px;
-
   min-height: 184px;
   padding: 30px;
   margin-bottom: 24px;
-
   background: var(--primary);
   color: var(--on-primary);
   border-radius: 16px;
 }
 
+.dashboard-banner-content {
+  min-width: 0;
+}
+
 .dashboard-eyebrow {
   margin: 0 0 8px;
-
-  color: var(--banner-accent);
+  color: var(--banner-accent, var(--on-primary));
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 1.5px;
   text-transform: uppercase;
+  letter-spacing: 1.5px;
 }
 
 .dashboard-banner h1 {
   margin: 0;
-
-  color: var(--on-primary);
   font-size: 42px;
   font-weight: 700;
   letter-spacing: -1px;
 }
 
 .dashboard-subtitle {
-  margin-top: 8px;
-  color: var(--banner-text);
+  margin: 8px 0 0;
+  color: var(--banner-text, var(--on-primary));
   font-size: 14px;
+}
+
+.dashboard-banner-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  flex-shrink: 0;
 }
 
 .dashboard-date {
   display: flex;
   align-items: center;
   gap: 8px;
-
   padding: 9px 12px;
   border-radius: 7px;
-
-  background: var(--banner-date-bg);
+  background: var(--banner-date-bg, rgba(255, 255, 255, 0.1));
   color: var(--on-primary);
-
   font-size: 13px;
   white-space: nowrap;
 }
 
-/* Statistic cards */
+.dashboard-refresh-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--on-primary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.dashboard-refresh-button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.dashboard-refresh-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Statistics cards */
 
 .dashboard-cards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
-
   margin-bottom: 24px;
 }
 
 .dashboard-card {
   min-width: 0;
   padding: 18px;
-
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -89,13 +121,11 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-
   margin-bottom: 8px;
 }
 
 .dashboard-card-header h3 {
   margin: 0;
-
   color: var(--text-secondary);
   font-size: 14px;
   font-weight: 600;
@@ -105,54 +135,48 @@
   display: flex;
   align-items: center;
   justify-content: center;
-
   width: 32px;
   height: 32px;
+  flex-shrink: 0;
   border-radius: 8px;
-
   background: var(--icon-bg);
   color: var(--accent);
-
-  flex-shrink: 0;
 }
 
-.dashboard-card-icon.overdue-icon {
+.dashboard-card-icon.overdue {
   background: var(--danger-bg);
   color: var(--danger);
 }
 
-.dashboard-number {
-  margin: 4px 0;
-
-  color: var(--text);
+.dashboard-card-number {
   font-size: 34px;
   font-weight: 700;
   line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
 
 .dashboard-card-description {
-  margin: 0;
-
+  margin: 6px 0 0;
   color: var(--text-secondary);
   font-size: 13px;
 }
 
-/* Dashboard lower panels */
+/* Dashboard panels */
 
 .dashboard-details {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   gap: 18px;
 }
 
 .dashboard-panel {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   min-height: 330px;
-
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
-
   overflow: hidden;
 }
 
@@ -161,21 +185,18 @@
 }
 
 .dashboard-panel-header h2 {
-  margin: 0 0 4px;
-
-  color: var(--text);
+  margin: 0;
   font-size: 21px;
   font-weight: 600;
 }
 
 .dashboard-panel-header p {
-  margin: 0;
-
+  margin: 5px 0 0;
   color: var(--text-secondary);
   font-size: 13px;
 }
 
-/* Returns table */
+/* Returns and reservations tables */
 
 .dashboard-table-wrapper {
   width: 100%;
@@ -193,16 +214,13 @@
   padding: 12px 20px;
   border-top: 1px solid var(--border);
   font-size: 13px;
+  vertical-align: middle;
 }
 
 .dashboard-table th {
   color: var(--text-secondary);
   font-weight: 600;
-}
-
-.dashboard-table td {
-  color: var(--text-secondary);
-  vertical-align: middle;
+  white-space: nowrap;
 }
 
 .dashboard-table tbody tr:hover {
@@ -216,37 +234,57 @@
 }
 
 .return-customer {
-  margin-top: 2px;
-
+  margin-top: 3px;
   color: var(--text-secondary);
   font-size: 12px;
+  overflow-wrap: anywhere;
 }
 
-/* Return status */
+.dashboard-rental-link {
+  display: inline-block;
+  margin-top: 4px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
 
-.return-status {
+.dashboard-rental-link:hover {
+  text-decoration: underline;
+}
+
+.dashboard-table-date {
+  white-space: nowrap;
+  color: var(--text-secondary);
+}
+
+/* Rental status badges */
+
+.return-status,
+.reservation-status {
   display: inline-flex;
   align-items: center;
-
   padding: 4px 8px;
   border-radius: 5px;
-
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
 }
 
-.return-status.overdue {
+.return-status.overdue,
+.reservation-status.awaiting-pickup {
   background: var(--danger-bg);
   color: var(--danger);
 }
 
-.return-status.due-today {
+.return-status.due-today,
+.reservation-status.today {
   background: var(--warning-bg);
   color: var(--warning);
 }
 
-.return-status.upcoming {
+.return-status.upcoming,
+.reservation-status.upcoming {
   background: var(--success-bg);
   color: var(--success);
 }
@@ -257,7 +295,6 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
-
   padding: 0 20px 20px;
 }
 
@@ -272,24 +309,20 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-
-  color: var(--text);
   font-size: 14px;
   font-weight: 500;
 }
 
-.inventory-quantity {
+.inventory-category-quantity {
   color: var(--text-secondary);
   font-size: 13px;
   font-weight: 600;
+  white-space: nowrap;
 }
-
-/* Inventory availability bars */
 
 .inventory-bar {
   width: 100%;
   height: 8px;
-
   background: var(--neutral-bg);
   border-radius: 999px;
   overflow: hidden;
@@ -297,21 +330,15 @@
 
 .inventory-bar-fill {
   height: 100%;
-
   background: var(--accent);
   border-radius: 999px;
-
   transition: width 0.3s ease;
 }
 
-/* Inventory legend */
-
 .inventory-legend {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
   gap: 16px;
-
   padding: 0 20px 18px;
 }
 
@@ -319,43 +346,32 @@
   display: flex;
   align-items: center;
   gap: 6px;
-
   color: var(--text-secondary);
   font-size: 12px;
 }
 
-.legend-available,
-.legend-unavailable {
-  display: inline-block;
-
+.inventory-legend-dot {
   width: 10px;
   height: 10px;
   border-radius: 3px;
-
-  flex-shrink: 0;
 }
 
-.legend-available {
+.inventory-legend-dot.available {
   background: var(--accent);
 }
 
-.legend-unavailable {
+.inventory-legend-dot.unavailable {
   background: var(--neutral-bg);
 }
-
-/* Inventory total */
 
 .inventory-total {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-
-  margin: 0 20px;
+  margin: auto 20px 0;
   padding: 16px 0;
-
   border-top: 1px solid var(--border);
-
   color: var(--text-secondary);
   font-size: 13px;
 }
@@ -363,15 +379,130 @@
 .inventory-total strong {
   color: var(--text);
   font-size: 15px;
+  white-space: nowrap;
 }
 
-/* Loading, error and empty states */
+/* Financial overview */
 
-.dashboard-message,
-.dashboard-empty {
-  padding: 24px;
+.dashboard-financials {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 14px;
+  padding: 0 20px 20px;
+}
+
+.financial-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.financial-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   color: var(--text-secondary);
-  text-align: center;
+  font-size: 13px;
+}
+
+.financial-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: var(--neutral-bg);
+  color: var(--text-secondary);
+}
+
+.financial-icon.positive {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.financial-icon.negative {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.financial-icon.outstanding {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.financial-value {
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.financial-value.positive {
+  color: var(--success);
+}
+
+.financial-value.negative {
+  color: var(--danger);
+}
+
+.financial-value.outstanding {
+  color: var(--warning);
+}
+
+.financial-net {
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.financial-net .financial-label {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.financial-net .financial-value {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.financial-outstanding {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.financial-note {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Loading, errors and update information */
+
+.dashboard>.error-message {
+  margin-bottom: 20px;
+}
+
+.dashboard-panel .empty-state {
+  flex: 1;
+}
+
+.dashboard-update-info {
+  margin-top: 16px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  text-align: right;
+}
+
+.dashboard-refresh-button:focus-visible,
+.dashboard-rental-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
 }
 
 /* Responsive layout */
@@ -382,25 +513,37 @@
   }
 
   .dashboard-details {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-panel {
+    min-height: 280px;
   }
 }
 
 @media (max-width: 600px) {
   .dashboard {
-    padding: 20px 16px;
+    padding: 20px 16px 16px;
   }
 
   .dashboard-banner {
     flex-direction: column;
     align-items: flex-start;
-
     min-height: auto;
     padding: 24px;
   }
 
   .dashboard-banner h1 {
     font-size: 30px;
+  }
+
+  .dashboard-banner-actions {
+    width: 100%;
+    align-items: flex-start;
+  }
+
+  .dashboard-date {
+    white-space: normal;
   }
 
   .dashboard-cards {
@@ -411,18 +554,67 @@
     padding: 14px;
   }
 
-  .dashboard-number {
+  .dashboard-card-number {
     font-size: 28px;
   }
 
-  .dashboard-table td,
-  .dashboard-table th {
+  .dashboard-card-header {
+    gap: 8px;
+  }
+
+  .dashboard-panel-header {
+    padding: 16px;
+  }
+
+  .dashboard-panel-header h2 {
+    font-size: 19px;
+  }
+
+  .dashboard-table th,
+  .dashboard-table td {
     padding: 12px;
+  }
+
+  .inventory-categories,
+  .inventory-legend,
+  .dashboard-financials {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .inventory-total {
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+
+  .financial-net .financial-value {
+    font-size: 20px;
   }
 }
 
 @media (max-width: 380px) {
   .dashboard-cards {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .financial-label {
+    gap: 6px;
+  }
+
+  .financial-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .financial-value {
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .inventory-bar-fill,
+  .dashboard-refresh-button {
+    transition: none;
   }
 }

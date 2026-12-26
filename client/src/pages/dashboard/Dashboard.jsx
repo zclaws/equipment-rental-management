@@ -1,78 +1,43 @@
-
 import { useEffect, useState } from "react";
-import {
-  Package,
-  Users,
-  ShoppingBag,
-  Clock,
-  CalendarDays
-} from "lucide-react";
+import { CalendarDays, RefreshCw } from "lucide-react";
+
+import DashboardStatistics from "../../components/dashboard/DashboardStatistics";
+import DashboardReturns from "../../components/dashboard/DashboardReturns";
+import DashboardInventory from "../../components/dashboard/DashboardInventory";
+import DashboardReservations from "../../components/dashboard/DashboardReservations";
+import DashboardFinancials from "../../components/dashboard/DashboardFinancials";
+
+import LoadingState from "../../components/common/LoadingState";
+import ErrorMessage from "../../components/common/ErrorMessage";
+
+import { getDashboard } from "../../services/dashboardApi";
+
 import "./Dashboard.css";
 
-import { formatDate } from "../../utils/formatDate";
-import { getBusinessToday } from "../../utils/rentalUtils";
-
-import {
-  getEquipment,
-  getCategories
-} from "../../services/equipmentApi";
-
-import {
-  getCustomers
-} from "../../services/customerApi";
-
-import {
-  getRentals,
-  getRentalItems
-} from "../../services/rentalApi";
-
 function Dashboard() {
-  const [equipment, setEquipment] = useState([]);
-  const [customers, setCustomers] = useState([]);
-  const [rentals, setRentals] = useState([]);
-  const [rentalItems, setRentalItems] = useState([]);
-  const [categories, setCategories] = useState([]);
+  const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
 
-    async function fetchDashboardData() {
+    async function loadDashboard() {
+      setLoading(true);
+      setError("");
+
       try {
-        const [
-          equipmentData,
-          customersData,
-          rentalsData,
-          rentalItemsData,
-          categoriesData
-        ] = await Promise.all([
-          getEquipment(),
-          getCustomers(),
-          getRentals(),
-          getRentalItems(),
-          getCategories()
-        ]);
+        const data = await getDashboard();
 
-        if (cancelled) {
-          return;
-        }
-
-        setEquipment(equipmentData);
-        setCustomers(customersData);
-
-        setRentals(
-          Array.isArray(rentalsData)
-            ? rentalsData
-            : rentalsData.items ?? []
-        );
-
-        setRentalItems(rentalItemsData);
-        setCategories(categoriesData);
-
-      } catch (error) {
         if (!cancelled) {
-          setError(error.message);
+          setDashboard(data);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(
+            err.message || "Failed to load dashboard."
+          );
         }
       } finally {
         if (!cancelled) {
@@ -81,356 +46,146 @@ function Dashboard() {
       }
     }
 
-    fetchDashboardData();
+    loadDashboard();
 
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [refreshKey]);
 
-  // Current local date
-  const now = new Date();
-  const today = getBusinessToday();
-
-  const formattedDate = now.toLocaleDateString("en-CA", {
-    timeZone: "America/Toronto",
-    year: "numeric",
-    month: "long",
-    day: "numeric"
-  });
-
-  // Equipment statistics
-  const totalEquipmentUnits = equipment.reduce(
-    (total, item) => total + item.totalQuantity,
-    0
-  );
-
-  const availableEquipmentUnits = equipment.reduce(
-    (total, item) => total + item.availableQuantity,
-    0
-  );
-
-  // Rental statistics
-  const activeRentals = rentals.filter(
-    (rental) => rental.status === "Active"
-  );
-
-  // Only physically checked-out equipment
-  const checkedOutItems = rentalItems.filter(
-    (item) => item.status === "Active"
-  );
-
-  // Overdue rental items
-  const overdueItems = checkedOutItems.filter(
-    (item) => item.isOverdue
-  );
-
-  // Count unique rentals rather than individual units
-  const overdueRentals = new Set(
-    overdueItems.map((item) => item.rentalId)
-  ).size;
-
-  const dueTodayRentals = new Set(
-    checkedOutItems
-      .filter((item) => item.dueDate === today)
-      .map((item) => item.rentalId)
-  ).size;
-
-  // Returns to watch, sorted by due date
-  const upcomingReturns = [...checkedOutItems]
-    .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
-    .slice(0, 5);
-
-  function getReturnStatus(item) {
-    if (item.isOverdue) {
-      return "Overdue";
-    }
-
-    if (item.dueDate === today) {
-      return "Due today";
-    }
-
-    return "Upcoming";
+  function handleRefresh() {
+    setRefreshKey((previous) => previous + 1);
   }
 
-  function getCustomerName(rentalId) {
-    return (
-      rentals.find((rental) => rental.id === rentalId)
-        ?.customerName || "Unknown customer"
-    );
-  }
+  const businessDate = dashboard
+    ? new Date(
+      `${dashboard.businessDate}T00:00:00`
+    ).toLocaleDateString("en-CA", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    })
+    : new Date().toLocaleDateString("en-CA", {
+      timeZone: "America/Toronto",
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
 
-  // Inventory grouped by category
-  const inventoryByCategory = categories.map((category) => {
-    const categoryEquipment = equipment.filter(
-      (item) => item.categoryId === category.id
-    );
-
-    const total = categoryEquipment.reduce(
-      (sum, item) => sum + item.totalQuantity,
-      0
-    );
-
-    const available = categoryEquipment.reduce(
-      (sum, item) => sum + item.availableQuantity,
-      0
-    );
-
-    return {
-      id: category.id,
-      name: category.name,
-      total,
-      available,
-      percentage: total > 0
-        ? (available / total) * 100
-        : 0
-    };
-  });
-
-  if (loading) {
-    return (
-      <p className="dashboard-message">
-        Loading dashboard...
-      </p>
-    );
-  }
-
-  if (error) {
-    return (
-      <p className="dashboard-message">
-        {error}
-      </p>
-    );
-  }
+  const lastUpdated = dashboard
+    ? new Date(dashboard.generatedAt).toLocaleTimeString(
+      "en-CA",
+      {
+        timeZone: "America/Toronto",
+        hour: "numeric",
+        minute: "2-digit",
+        second: "2-digit",
+      }
+    )
+    : null;
 
   return (
-    <div className="dashboard">
-
-      {/* Dashboard banner */}
-      <div className="dashboard-banner">
-        <div>
+    <main className="dashboard">
+      <section className="dashboard-banner">
+        <div className="dashboard-banner-content">
           <p className="dashboard-eyebrow">
             Operations overview
           </p>
 
           <h1>Rental dashboard</h1>
-        </div>
 
-        <div className="dashboard-date">
-          <CalendarDays size={18} />
-          <span>{formattedDate}</span>
-        </div>
-      </div>
-
-      {/* Statistic cards */}
-      <div className="dashboard-cards">
-
-        <div className="dashboard-card">
-          <div className="dashboard-card-header">
-            <h3>Equipment units</h3>
-
-            <div className="dashboard-card-icon">
-              <Package size={20} />
-            </div>
-          </div>
-
-          <p className="dashboard-number">
-            {totalEquipmentUnits}
-          </p>
-
-          <p className="dashboard-card-description">
-            {availableEquipmentUnits} available
+          <p className="dashboard-subtitle">
+            Monitor inventory and daily rental operations.
           </p>
         </div>
 
-        <div className="dashboard-card">
-          <div className="dashboard-card-header">
-            <h3>Registered renters</h3>
+        <div className="dashboard-banner-actions">
+          <div className="dashboard-date">
+            <CalendarDays
+              size={16}
+              aria-hidden="true"
+            />
 
-            <div className="dashboard-card-icon">
-              <Users size={20} />
-            </div>
+            <span>{businessDate}</span>
           </div>
 
-          <p className="dashboard-number">
-            {customers.length}
-          </p>
+          <button
+            type="button"
+            className="dashboard-refresh-button"
+            onClick={handleRefresh}
+            disabled={loading}
+          >
+            <RefreshCw
+              size={16}
+              className={loading ? "is-spinning" : ""}
+              aria-hidden="true"
+            />
 
-          <p className="dashboard-card-description">
-            Customer directory
-          </p>
+            {loading ? "Refreshing..." : "Refresh"}
+          </button>
         </div>
+      </section>
 
-        <div className="dashboard-card">
-          <div className="dashboard-card-header">
-            <h3>Open rentals</h3>
+      {error && (
+        <ErrorMessage
+          message={error}
+          onRetry={handleRefresh}
+          loading={loading}
+        />
+      )}
 
-            <div className="dashboard-card-icon">
-              <ShoppingBag size={20} />
-            </div>
+      {loading && !dashboard && (
+        <LoadingState message="Loading dashboard..." />
+      )}
+
+      {dashboard && (
+        <div
+          className="dashboard-content"
+          aria-busy={loading}
+        >
+          <DashboardStatistics
+            statistics={dashboard.statistics}
+          />
+
+          <div className="dashboard-details">
+            <DashboardReturns
+              returns={dashboard.upcomingReturns}
+            />
+
+            <DashboardInventory
+              inventory={dashboard.inventoryByCategory}
+              totalEquipmentUnits={
+                dashboard.statistics.totalEquipmentUnits
+              }
+              availableEquipmentUnits={
+                dashboard.statistics.availableEquipmentUnits
+              }
+            />
+
+            <DashboardReservations
+              reservations={dashboard.upcomingReservations}
+            />
+
+            <DashboardFinancials
+              financials={dashboard.financialOverview}
+            />
           </div>
 
-          <p className="dashboard-number">
-            {activeRentals.length}
-          </p>
-
-          <p className="dashboard-card-description">
-            {dueTodayRentals} due today
-          </p>
+          <div
+            className="dashboard-update-info"
+            role="status"
+          >
+            {loading
+              ? "Updating dashboard..."
+              : error
+                ? `Showing previously loaded data · ${lastUpdated} ET`
+                : `Last updated at ${lastUpdated} ET`}
+          </div>
         </div>
-
-        <div className="dashboard-card">
-          <div className="dashboard-card-header">
-            <h3>Overdue rentals</h3>
-
-            <div className="dashboard-card-icon overdue-icon">
-              <Clock size={20} />
-            </div>
-          </div>
-
-          <p className="dashboard-number">
-            {overdueRentals}
-          </p>
-
-          <p className="dashboard-card-description">
-            {overdueRentals > 0
-              ? "Needs follow-up"
-              : "All rentals on track"}
-          </p>
-        </div>
-
-      </div>
-
-      <div className="dashboard-details">
-
-        {/* Returns to watch */}
-        <section className="dashboard-panel">
-          <div className="dashboard-panel-header">
-            <h2>Returns to watch</h2>
-            <p>Checked-out equipment, ordered by due date</p>
-          </div>
-
-          {upcomingReturns.length === 0 ? (
-            <p className="dashboard-empty">
-              No upcoming returns.
-            </p>
-          ) : (
-            <div className="dashboard-table-wrapper">
-              <table className="dashboard-table">
-                <thead>
-                  <tr>
-                    <th>Equipment</th>
-                    <th>Due date</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {upcomingReturns.map((item) => {
-                    const status = getReturnStatus(item);
-
-                    return (
-                      <tr key={item.id}>
-                        <td>
-                          <div className="return-equipment">
-                            {item.equipmentName}
-                          </div>
-
-                          <div className="return-customer">
-                            {getCustomerName(item.rentalId)}
-                            {" · "}
-                            {item.assetTag}
-                          </div>
-                        </td>
-
-                        <td>{formatDate(item.dueDate)}</td>
-
-                        <td>
-                          <span
-                            className={`return-status ${status.toLowerCase().replace(" ", "-")
-                              }`}
-                          >
-                            {status}
-                          </span>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
-
-        {/* Inventory by category */}
-        <section className="dashboard-panel">
-          <div className="dashboard-panel-header">
-            <h2>Inventory by category</h2>
-            <p>Available units across all categories</p>
-          </div>
-
-          <div className="inventory-categories">
-            {inventoryByCategory.length === 0 && (
-              <p className="dashboard-empty">
-                No categories found.
-              </p>
-            )}
-
-            {inventoryByCategory.map((category) => (
-              <div
-                className="inventory-category"
-                key={category.id}
-              >
-                <div className="inventory-category-header">
-                  <span>{category.name}</span>
-
-                  <span className="inventory-quantity">
-                    {category.available} / {category.total}
-                  </span>
-                </div>
-
-                <div
-                  className="inventory-bar"
-                  role="progressbar"
-                  aria-label={`${category.name} availability`}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={Math.round(category.percentage)}
-                >
-                  <div
-                    className="inventory-bar-fill"
-                    style={{
-                      width: `${category.percentage}%`
-                    }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="inventory-legend">
-            <div className="inventory-legend-item">
-              <span className="legend-available" />
-              Available
-            </div>
-
-            <div className="inventory-legend-item">
-              <span className="legend-unavailable" />
-              Unavailable
-            </div>
-          </div>
-
-          <div className="inventory-total">
-            <span>Total available units</span>
-
-            <strong>
-              {availableEquipmentUnits} / {totalEquipmentUnits}
-            </strong>
-          </div>
-        </section>
-
-      </div>
-    </div>
+      )}
+    </main>
   );
 }
 

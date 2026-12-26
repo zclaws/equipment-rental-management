@@ -43,4 +43,17 @@ public class BusinessDateProvider
 
         return DateOnly.FromDateTime(businessTime.DateTime);
     }
+    
+    public DateTime GetUtcStartOfDay(DateOnly date)
+    {
+        var localDateTime = date.ToDateTime(
+            TimeOnly.MinValue,
+            DateTimeKind.Unspecified
+        );
+
+        return TimeZoneInfo.ConvertTimeToUtc(
+            localDateTime,
+            _businessTimeZone
+        );
+    }
 }
