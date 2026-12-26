@@ -1,8 +1,10 @@
 # React / Node.js
 node_modules/
 dist/
+dist-ssr/
 coverage/
 *.local
+*.tsbuildinfo
 npm-debug.log*
 
 # ASP.NET Core / .NET
@@ -20,7 +22,15 @@ TestResults/
 server/appsettings.json
 server/appsettings.Development.json
 server/appsettings.Local.json
+server/appsettings.*.Local.json
+server/appsettings.Secrets.json
 secrets.json
+
+# Private keys and certificates
+*.pfx
+*.p12
+*.pem
+*.key
 
 # IDE
 .vscode/
@@ -32,7 +42,12 @@ Thumbs.db
 
 # Logs
 *.log
+logs/
 
 # Database backups
 *.dump
 *.bak
+
+# Automated testing
+playwright-report/
+test-results/

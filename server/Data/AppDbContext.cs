@@ -23,11 +23,95 @@ public class AppDbContext : DbContext
     public DbSet<RentalItemExtension> RentalItemExtensions { get; set; }
     public DbSet<RentalPayment> RentalPayments { get; set; }
     public DbSet<RentalRefund> RentalRefunds { get; set; }
-
+    public DbSet<User> Users { get; set; }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
 
+        // =========================
+        // User configurations
+        // =========================
+
+        modelBuilder.Entity<User>()
+            .Property(u => u.Username)
+            .HasMaxLength(50)
+            .IsRequired();
+
+        modelBuilder.Entity<User>()
+            .Property(u => u.NormalizedUsername)
+            .HasMaxLength(50)
+            .IsRequired();
+
+        modelBuilder.Entity<User>()
+            .Property(u => u.PasswordHash)
+            .HasMaxLength(500)
+            .IsRequired();
+
+        modelBuilder.Entity<User>()
+            .Property(u => u.FirstName)
+            .HasMaxLength(100)
+            .IsRequired();
+
+        modelBuilder.Entity<User>()
+            .Property(u => u.LastName)
+            .HasMaxLength(100)
+            .IsRequired();
+
+        modelBuilder.Entity<User>()
+            .Property(u => u.Role)
+            .HasConversion<string>()
+            .HasMaxLength(20)
+            .IsRequired();
+
+        modelBuilder.Entity<User>()
+            .Property(u => u.IsActive)
+            .HasDefaultValue(true);
+
+        // Unique normalized username
+        modelBuilder.Entity<User>()
+            .HasIndex(u => u.NormalizedUsername)
+            .IsUnique()
+            .HasDatabaseName("IX_Users_UniqueNormalizedUsername");
+
+        // Timestamp configurations
+        modelBuilder.Entity<User>()
+            .Property(u => u.CreatedAt)
+            .HasColumnType("timestamp with time zone");
+
+        modelBuilder.Entity<User>()
+            .Property(u => u.UpdatedAt)
+            .HasColumnType("timestamp with time zone");
+
+        modelBuilder.Entity<User>()
+            .Property(u => u.LastLoginAt)
+            .HasColumnType("timestamp with time zone");
+
+        // User check constraints
+        modelBuilder.Entity<User>()
+            .ToTable(t =>
+            {
+                t.HasCheckConstraint(
+                    "CK_Users_UsernameRequired",
+                    "BTRIM(\"Username\") <> ''");
+
+                t.HasCheckConstraint(
+                    "CK_Users_NormalizedUsernameRequired",
+                    "BTRIM(\"NormalizedUsername\") <> ''");
+
+                t.HasCheckConstraint(
+                    "CK_Users_PasswordHashRequired",
+                    "BTRIM(\"PasswordHash\") <> ''");
+
+                t.HasCheckConstraint(
+                    "CK_Users_ValidRole",
+                    "\"Role\" IN ('Staff', 'Admin')");
+            });
+
+        modelBuilder.Entity<User>()
+            .Property(u => u.AuthVersion)
+            .HasDefaultValue(1)
+            .IsRequired();
+            
         // =========================
         // Relationships
         // =========================

@@ -1,0 +1,112 @@
+/* =========================
+   Staff identity
+   ========================= */
+
+.staff-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.staff-username {
+  white-space: nowrap;
+}
+
+.staff-current-user {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--icon-bg);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Inactive accounts */
+
+.staff-name-cell.inactive .table-identity-icon {
+  background: var(--neutral-bg);
+  color: var(--text-secondary);
+}
+
+.staff-name-cell.inactive .staff-name {
+  color: var(--text-secondary);
+}
+
+/* =========================
+   Staff role
+   ========================= */
+
+.staff-role {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.staff-role.admin {
+  background: var(--icon-bg);
+  color: var(--accent);
+}
+
+.staff-role.staff {
+  background: var(--neutral-bg);
+  color: var(--text-secondary);
+}
+
+/* =========================
+   Last login
+   ========================= */
+
+.staff-last-login {
+  white-space: nowrap;
+}
+
+.staff-missing-value {
+  color: var(--text-secondary);
+}
+
+/* =========================
+   Staff action account
+   ========================= */
+
+.staff-action-account {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  padding: 14px 16px;
+
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.staff-action-account strong {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.staff-action-account span {
+  color: var(--text-secondary);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+/* =========================
+   Staff table overflow
+   ========================= */
+
+.staff-table-wrapper {
+  overflow: visible;
+}
+
+.staff-table-wrapper .data-table {
+  min-width: 0;
+}

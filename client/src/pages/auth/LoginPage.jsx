@@ -1,24 +1,82 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+
 import {
   Mountain,
-  Mail,
+  User,
   Lock,
   Eye,
-  EyeOff
+  EyeOff,
+  CheckCircle,
+  AlertTriangle,
+  AlertCircle,
 } from "lucide-react";
+
+import useAuth from "../../hooks/useAuth";
 import "./LoginPage.css";
 
 function LoginPage() {
-  const [email, setEmail] = useState("");
+  const {
+    login,
+    loading,
+    sessionMessage,
+    sessionMessageType,
+    clearSessionMessage,
+  } = useAuth();
+
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(event) {
+  const submittingRef = useRef(false);
+
+  const disabled = loading || submitting;
+
+  const notificationMessage = message || sessionMessage;
+
+  const notificationType = message
+    ? "error"
+    : sessionMessageType;
+
+  const NotificationIcon =
+    notificationType === "success"
+      ? CheckCircle
+      : notificationType === "warning"
+        ? AlertTriangle
+        : AlertCircle;
+
+  async function handleSubmit(event) {
     event.preventDefault();
 
-    // Connect to the authentication API later.
-    setMessage("Authentication is not implemented yet.");
+    if (loading || submittingRef.current) {
+      return;
+    }
+
+    setMessage("");
+    clearSessionMessage();
+
+    if (!username.trim() || !password) {
+      setMessage("Please enter your username and password.");
+      return;
+    }
+
+    submittingRef.current = true;
+    setSubmitting(true);
+
+    try {
+      await login(username.trim(), password);
+
+      setPassword("");
+
+    } catch (error) {
+      setMessage(
+        error.message || "Unable to sign in. Please try again."
+      );
+    } finally {
+      submittingRef.current = false;
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -38,24 +96,31 @@ function LoginPage() {
         <form
           className="login-form"
           onSubmit={handleSubmit}
+          aria-busy={submitting}
         >
           <div className="login-field">
-            <label htmlFor="email">
-              Email address
+            <label htmlFor="username">
+              Username
             </label>
 
             <div className="login-input">
-              <Mail size={18} />
+              <User size={18} />
 
               <input
-                id="email"
-                type="email"
-                placeholder="Enter your email"
+                id="username"
+                name="username"
+                type="text"
+                placeholder="Enter your username"
                 autoComplete="username"
-                value={email}
-                onChange={(event) =>
-                  setEmail(event.target.value)
-                }
+                autoCapitalize="none"
+                spellCheck={false}
+                maxLength={50}
+                value={username}
+                onChange={(event) => {
+                  setUsername(event.target.value);
+                  setMessage("");
+                }}
+                disabled={disabled}
                 required
               />
             </div>
@@ -71,24 +136,29 @@ function LoginPage() {
 
               <input
                 id="password"
+                name="password"
                 type={showPassword ? "text" : "password"}
                 placeholder="Enter your password"
                 autoComplete="current-password"
+                maxLength={128}
                 value={password}
-                onChange={(event) =>
-                  setPassword(event.target.value)
-                }
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  setMessage("");
+                }}
+                disabled={disabled}
                 required
               />
 
               <button
                 type="button"
-                className="password-toggle"
+                className="login-password-toggle"
                 aria-label={
                   showPassword
                     ? "Hide password"
                     : "Show password"
                 }
+                disabled={disabled}
                 onClick={() =>
                   setShowPassword((current) => !current)
                 }
@@ -102,17 +172,34 @@ function LoginPage() {
             </div>
           </div>
 
-          {message && (
-            <p className="login-message" role="status">
-              {message}
-            </p>
+          {notificationMessage && (
+            <div
+              className={`login-message login-message-${notificationType}`}
+              role={
+                notificationType === "success"
+                  ? "status"
+                  : "alert"
+              }
+            >
+              <NotificationIcon
+                size={18}
+                aria-hidden="true"
+              />
+
+              <span>{notificationMessage}</span>
+            </div>
           )}
 
           <button
             type="submit"
             className="login-submit"
+            disabled={disabled}
           >
-            Sign in
+            {submitting
+              ? "Signing in..."
+              : loading
+                ? "Checking session..."
+                : "Sign in"}
           </button>
         </form>
 

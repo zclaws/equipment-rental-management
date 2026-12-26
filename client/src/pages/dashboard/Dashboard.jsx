@@ -12,7 +12,19 @@ import "./Dashboard.css";
 import { formatDate } from "../../utils/formatDate";
 import { getBusinessToday } from "../../utils/rentalUtils";
 
-const API_URL = "http://localhost:5065/api";
+import {
+  getEquipment,
+  getCategories
+} from "../../services/equipmentApi";
+
+import {
+  getCustomers
+} from "../../services/customerApi";
+
+import {
+  getRentals,
+  getRentalItems
+} from "../../services/rentalApi";
 
 function Dashboard() {
   const [equipment, setEquipment] = useState([]);
@@ -24,47 +36,56 @@ function Dashboard() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    let cancelled = false;
+
     async function fetchDashboardData() {
       try {
-        const responses = await Promise.all([
-          fetch(`${API_URL}/Equipment`),
-          fetch(`${API_URL}/Customers`),
-          fetch(`${API_URL}/Rentals`),
-          fetch(`${API_URL}/RentalItems`),
-          fetch(`${API_URL}/Categories`)
-        ]);
-
-        if (responses.some((response) => !response.ok)) {
-          throw new Error("Failed to load dashboard data.");
-        }
-
         const [
           equipmentData,
           customersData,
           rentalsData,
           rentalItemsData,
           categoriesData
-        ] = await Promise.all(
-          responses.map((response) => response.json())
-        );
+        ] = await Promise.all([
+          getEquipment(),
+          getCustomers(),
+          getRentals(),
+          getRentalItems(),
+          getCategories()
+        ]);
+
+        if (cancelled) {
+          return;
+        }
 
         setEquipment(equipmentData);
         setCustomers(customersData);
+
         setRentals(
           Array.isArray(rentalsData)
             ? rentalsData
             : rentalsData.items ?? []
         );
+
         setRentalItems(rentalItemsData);
         setCategories(categoriesData);
+
       } catch (error) {
-        setError(error.message);
+        if (!cancelled) {
+          setError(error.message);
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     }
 
     fetchDashboardData();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Current local date

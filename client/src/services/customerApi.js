@@ -1,45 +1,7 @@
-const API_URL = "http://localhost:5065/api/Customers";
+import { apiRequest } from "./apiClient";
 
-async function request(endpoint = "", options = {}) {
-  const response = await fetch(`${API_URL}${endpoint}`, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...options.headers,
-    },
-  });
-
-  if (!response.ok) {
-    const contentType = response.headers.get("content-type");
-    let message = `Request failed (${response.status}).`;
-
-    if (contentType?.includes("json")) {
-      const data = await response.json();
-
-      if (data.errors) {
-        message = [
-          ...new Set(Object.values(data.errors).flat()),
-        ].join(" ");
-      } else {
-        message =
-          data.detail || data.message || data.title || message;
-      }
-    } else {
-      const text = await response.text();
-
-      if (text) {
-        message = text;
-      }
-    }
-
-    throw new Error(message);
-  }
-
-  if (response.status === 204) {
-    return null;
-  }
-
-  return response.json();
+function request(endpoint = "", options = {}) {
+  return apiRequest(`/Customers${endpoint}`, options);
 }
 
 export function getCustomers() {

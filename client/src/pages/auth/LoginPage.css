@@ -103,7 +103,7 @@
   outline: 1px solid var(--accent);
 }
 
-.login-input > svg {
+.login-input>svg {
   flex-shrink: 0;
 }
 
@@ -124,9 +124,18 @@
   color: var(--text-secondary);
 }
 
+.login-input:has(input:disabled) {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.login-input input:disabled {
+  cursor: not-allowed;
+}
+
 /* Password visibility button */
 
-.password-toggle {
+.login-password-toggle {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -136,10 +145,24 @@
 
   background: transparent;
   color: var(--text-secondary);
+
+  cursor: pointer;
+  transition: color 0.2s;
 }
 
-.password-toggle:hover {
+.login-password-toggle:hover:not(:disabled) {
   color: var(--accent);
+}
+
+.login-password-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.login-password-toggle:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* Sign in button */
@@ -157,23 +180,69 @@
   font-size: 14px;
   font-weight: 600;
 
+  cursor: pointer;
   transition: opacity 0.2s;
 }
 
-.login-submit:hover {
+.login-submit:hover:not(:disabled) {
   opacity: 0.9;
 }
 
-/* Temporary authentication message */
+.login-submit:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.login-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Authentication messages */
 
 .login-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+
+  margin: 0;
   padding: 10px 12px;
 
-  background: var(--warning-bg);
-  color: var(--warning);
   border-radius: 8px;
 
   font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.login-message>svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.login-message>span {
+  min-width: 0;
+}
+
+/* Error notification */
+
+.login-message-error {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+/* Success notification */
+
+.login-message-success {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+/* Warning notification */
+
+.login-message-warning {
+  background: var(--warning-bg);
+  color: var(--warning);
 }
 
 /* Card footer */

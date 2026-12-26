@@ -1,47 +1,4 @@
-
-const API_URL = "http://localhost:5065/api";
-
-async function request(endpoint, options = {}) {
-  const response = await fetch(`${API_URL}${endpoint}`, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...options.headers
-    }
-  });
-
-  const content = await response.text();
-
-  let data = null;
-
-  if (content) {
-    try {
-      data = JSON.parse(content);
-    } catch {
-      data = content;
-    }
-  }
-
-  if (!response.ok) {
-    let message = "Something went wrong.";
-
-    if (typeof data === "string") {
-      message = data;
-    } else if (data?.errors) {
-      message = Object.values(data.errors)
-        .flat()
-        .join(" ");
-    } else if (data?.message) {
-      message = data.message;
-    } else if (data?.title) {
-      message = data.title;
-    }
-
-    throw new Error(message);
-  }
-
-  return data;
-}
+import { apiRequest as request } from "./apiClient";
 
 // =========================
 // Equipment

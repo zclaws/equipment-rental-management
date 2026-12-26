@@ -47,3 +47,18 @@
     transition: none;
   }
 }
+
+/* Authentication loading state */
+
+.auth-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 1;
+  min-height: 240px;
+  padding: 48px var(--page-padding);
+
+  color: var(--text-secondary);
+  font-size: 14px;
+}

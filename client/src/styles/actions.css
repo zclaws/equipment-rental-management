@@ -108,3 +108,25 @@
     transition: none;
   }
 }
+
+/* =========================
+   Portal action menu
+   ========================= */
+
+.action-menu-dropdown.action-menu-portal {
+  position: fixed;
+  right: auto;
+  bottom: auto;
+  z-index: 1000;
+
+  box-sizing: border-box;
+
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 24px);
+
+  overflow-y: auto;
+}
+
+.action-menu-portal .action-menu-item {
+  white-space: normal;
+}
