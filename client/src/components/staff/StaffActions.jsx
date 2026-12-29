@@ -196,7 +196,7 @@ function StaffActions({
       <button
         ref={buttonRef}
         type="button"
-        className="secondary-button"
+        className="action-menu-trigger"
         aria-label={`Actions for ${account.fullName}`}
         aria-expanded={isOpen}
         title="Staff actions"

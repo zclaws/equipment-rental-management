@@ -1,4 +1,3 @@
-
 /* =========================
    Equipment parent link
    ========================= */
@@ -28,54 +27,6 @@
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
-}
-
-/* =========================
-   Rental history
-   ========================= */
-
-.equipment-rental-history {
-  margin-top: 24px;
-}
-
-.data-table.equipment-history-table {
-  min-width: 1000px;
-}
-
-.equipment-history-dates {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-.equipment-history-secondary {
-  color: var(--text-secondary);
-  font-size: 12px;
-}
-
-.equipment-history-condition {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-}
-
-.equipment-history-condition > svg {
-  flex-shrink: 0;
-  color: var(--text-secondary);
-}
-
-.equipment-history-notes {
-  display: block;
-  min-width: 140px;
-  max-width: 280px;
-  color: var(--text-secondary);
-  font-size: 13px;
-  line-height: 1.6;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 
 /* =========================
@@ -167,12 +118,12 @@
   color: var(--warning);
 }
 
-.equipment-reservations-notice > svg {
+.equipment-reservations-notice>svg {
   flex-shrink: 0;
   margin-top: 1px;
 }
 
-.equipment-reservations-notice > div {
+.equipment-reservations-notice>div {
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -199,12 +150,63 @@
    Equipment unit rental history
    ========================= */
 
-.equipment-history-table {
-  min-width: 1350px;
+.equipment-rental-history {
+  margin-top: 24px;
+}
+
+.data-table.equipment-history-table {
+  min-width: 960px;
+  font-size: 13px;
+}
+
+.equipment-history-table th,
+.equipment-history-table td {
+  padding: 12px 10px;
+}
+
+.equipment-history-table th:first-child,
+.equipment-history-table td:first-child {
+  padding-left: 16px;
+}
+
+.equipment-history-table th:last-child,
+.equipment-history-table td:last-child {
+  padding-right: 16px;
 }
 
 .equipment-history-table td {
   vertical-align: top;
+}
+
+.equipment-history-table .equipment-reservation-link {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.equipment-history-table .equipment-reservation-link:hover {
+  color: var(--text);
+  text-decoration: none;
+}
+
+/* Customer link */
+
+.equipment-history-customer-link {
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.equipment-history-customer-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.equipment-history-table a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 3px;
 }
 
 /* Rental status */
@@ -213,7 +215,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: 5px;
 }
 
 /* Rental dates */
@@ -221,14 +223,15 @@
 .equipment-history-dates {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  white-space: nowrap;
+  gap: 3px;
+  font-size: 13px;
 }
 
 .equipment-history-secondary {
   color: var(--text-secondary);
   font-size: 12px;
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 /* Equipment condition */
@@ -236,13 +239,18 @@
 .equipment-history-condition {
   display: flex;
   align-items: center;
-  gap: 6px;
-  white-space: nowrap;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 
-.equipment-history-condition > svg {
+.equipment-history-condition>svg {
   color: var(--text-secondary);
   flex-shrink: 0;
+}
+
+.equipment-history-condition .status-badge {
+  padding: 4px 7px;
+  font-size: 11px;
 }
 
 /* =========================
@@ -254,7 +262,6 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
-  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
@@ -277,9 +284,9 @@
 .equipment-history-inspection {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  min-width: 220px;
-  max-width: 320px;
+  gap: 8px;
+  min-width: 140px;
+  max-width: 240px;
   white-space: normal;
 }
 
@@ -295,7 +302,7 @@
   font-weight: 600;
 }
 
-.equipment-history-note > span {
+.equipment-history-note>span {
   color: var(--text-secondary);
   font-size: 12px;
   line-height: 1.5;
@@ -305,8 +312,8 @@
 .equipment-history-maintenance {
   display: flex;
   align-items: flex-start;
-  gap: 6px;
-  padding: 7px 9px;
+  gap: 5px;
+  padding: 6px 8px;
   border-radius: 6px;
   background: var(--warning-bg);
   color: var(--warning);

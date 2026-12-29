@@ -19,8 +19,20 @@ var seedDemo = args.Contains(
     "--seed-demo",
     StringComparer.Ordinal);
 
+var refreshDemo = args.Contains(
+    "--refresh-demo",
+    StringComparer.Ordinal);
+
+if (seedDemo && refreshDemo)
+{
+    throw new InvalidOperationException(
+        "Specify either --seed-demo or --refresh-demo, not both.");
+}
+
 var applicationArgs = args
-    .Where(arg => arg != "--seed-demo")
+    .Where(arg =>
+        arg != "--seed-demo" &&
+        arg != "--refresh-demo")
     .ToArray();
 
 var builder = WebApplication.CreateBuilder(applicationArgs);
@@ -295,12 +307,12 @@ builder.Services.AddSingleton<BusinessDateProvider>();
 
 var app = builder.Build();
 
-if (seedDemo)
+if (seedDemo || refreshDemo)
 {
     if (!app.Environment.IsDevelopment())
     {
         throw new InvalidOperationException(
-            "Demo seeding is only permitted in Development.");
+            "Demo data operations are only permitted in Development.");
     }
 
     await using var scope =
@@ -318,18 +330,25 @@ if (seedDemo)
             StringComparison.Ordinal))
     {
         throw new InvalidOperationException(
-            "Demo seeding requires the equipment_rental_demo database.");
+            "Demo data operations require the equipment_rental_demo database.");
     }
-
-    var adminSeedService = scope.ServiceProvider
-        .GetRequiredService<AdminSeedService>();
-
-    await adminSeedService.SeedAsync();
 
     var demoSeedService = scope.ServiceProvider
         .GetRequiredService<DemoSeedService>();
 
-    await demoSeedService.SeedAsync();
+    if (seedDemo)
+    {
+        var adminSeedService = scope.ServiceProvider
+            .GetRequiredService<AdminSeedService>();
+
+        await adminSeedService.SeedAsync();
+
+        await demoSeedService.SeedAsync();
+    }
+    else
+    {
+        await demoSeedService.RefreshAsync();
+    }
 
     return;
 }

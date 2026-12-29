@@ -11,7 +11,7 @@ export function getRentals({
   status = "all",
   rentalActivity = "all",
   paymentStatus = "all",
-  sortBy = "createdAt",
+  sortBy = "rentalActivity",
   sortDescending = true,
 } = {}) {
   const params = new URLSearchParams({

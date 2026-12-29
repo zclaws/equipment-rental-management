@@ -12,7 +12,7 @@
   white-space: nowrap;
   cursor: pointer;
 
-  transition: color 0.15s ease;
+  transition: color var(--theme-transition-duration) var(--theme-transition-timing);
 }
 
 .sortable-table-header:hover {
@@ -23,7 +23,7 @@
   flex-shrink: 0;
   opacity: 0.45;
 
-  transition: opacity 0.15s ease;
+  transition: opacity var(--theme-transition-duration) var(--theme-transition-timing);
 }
 
 .sortable-table-header:hover .sortable-table-icon {
@@ -42,4 +42,14 @@
   outline: 2px solid var(--accent);
   outline-offset: 4px;
   border-radius: 3px;
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .sortable-table-header,
+  .sortable-table-icon {
+    transition: none;
+  }
 }

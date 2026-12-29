@@ -154,6 +154,10 @@ function Dashboard() {
               returns={dashboard.upcomingReturns}
             />
 
+            <DashboardReservations
+              reservations={dashboard.upcomingReservations}
+            />
+
             <DashboardInventory
               inventory={dashboard.inventoryByCategory}
               totalEquipmentUnits={
@@ -162,10 +166,6 @@ function Dashboard() {
               availableEquipmentUnits={
                 dashboard.statistics.availableEquipmentUnits
               }
-            />
-
-            <DashboardReservations
-              reservations={dashboard.upcomingReservations}
             />
 
             <DashboardFinancials

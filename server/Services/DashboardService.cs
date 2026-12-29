@@ -134,12 +134,20 @@ public class DashboardService
     private async Task<List<DashboardReturnResponse>>
         GetUpcomingReturnsAsync(DateOnly today)
     {
-        var returns = await _context.RentalItems
+        var query = _context.RentalItems
             .AsNoTracking()
-            .Where(i => i.Status == RentalItemStatus.Active)
+            .Where(i => i.Status == RentalItemStatus.Active);
+
+        // Include all overdue returns and returns due today
+        var urgentCount = await query
+            .CountAsync(i => i.DueDate <= today);
+
+        var limit = Math.Max(PreviewLimit, urgentCount);
+
+        var returns = await query
             .OrderBy(i => i.DueDate)
             .ThenBy(i => i.Id)
-            .Take(PreviewLimit)
+            .Take(limit)
             .Select(i => new DashboardReturnResponse
             {
                 RentalItemId = i.Id,
@@ -205,16 +213,24 @@ public class DashboardService
     private async Task<List<DashboardReservationResponse>>
         GetUpcomingReservationsAsync(DateOnly today)
     {
-        var reservations = await _context.RentalItems
+        var query = _context.RentalItems
             .AsNoTracking()
             .Where(i =>
                 i.Status == RentalItemStatus.Reserved &&
                 i.Rental!.Status == RentalStatus.Active &&
-                i.DueDate >= today)
+                i.DueDate >= today);
+
+        // Include all awaiting pickups and today's reservations
+        var urgentCount = await query
+            .CountAsync(i => i.StartDate <= today);
+
+        var limit = Math.Max(PreviewLimit, urgentCount);
+
+        var reservations = await query
             .OrderBy(i => i.StartDate)
             .ThenBy(i => i.DueDate)
             .ThenBy(i => i.Id)
-            .Take(PreviewLimit)
+            .Take(limit)
             .Select(i => new DashboardReservationResponse
             {
                 RentalItemId = i.Id,
@@ -241,9 +257,9 @@ public class DashboardService
 
             item.DisplayStatus =
                 item.StartDate < today
-                    ? "Awaiting pickup"
+                    ? "Missed pickup"
                     : item.StartDate == today
-                        ? "Today"
+                        ? "Pickup today"
                         : "Upcoming";
         }
 

@@ -6,6 +6,7 @@ import {
   UserRound,
   LogOut,
   KeyRound,
+  Moon,
 } from "lucide-react";
 
 import useAuth from "../../hooks/useAuth";
@@ -13,7 +14,7 @@ import ChangePasswordDialog from "../auth/ChangePasswordDialog";
 
 import "./Navbar.css";
 
-function Navbar() {
+function Navbar({ darkMode, onToggleTheme }) {
   const navigate = useNavigate();
   const { user, logout, isAdmin } = useAuth();
 
@@ -109,12 +110,12 @@ function Navbar() {
 
   return (
     <>
-      <nav className="navbar">
+      <nav className="navbar" aria-label="Main navigation">
         <div className="navbar-container">
 
           <Link to="/" className="navbar-brand">
             <div className="navbar-logo">
-              <Mountain size={24} />
+              <Mountain size={24} aria-hidden="true" />
             </div>
 
             <span>Outdoor Equipment Rental</span>
@@ -134,7 +135,7 @@ function Navbar() {
             </NavLink>
 
             {isAdmin && (
-              <NavLink to="/staff">
+              <NavLink to="/staff" className="navbar-staff-link">
                 Staff
               </NavLink>
             )}
@@ -160,7 +161,7 @@ function Navbar() {
                   setProfileOpen((current) => !current)
                 }
               >
-                <UserRound size={20} />
+                <UserRound size={20} aria-hidden="true" />
               </button>
 
               {profileOpen && (
@@ -184,10 +185,30 @@ function Navbar() {
 
                   <button
                     type="button"
+                    className="navbar-account-action navbar-theme-action"
+                    role="switch"
+                    aria-checked={darkMode}
+                    onClick={onToggleTheme}
+                  >
+                    <Moon size={17} aria-hidden="true" />
+
+                    <span>Dark mode</span>
+
+                    <span
+                      className={`navbar-theme-switch ${darkMode ? "is-on" : ""
+                        }`}
+                      aria-hidden="true"
+                    >
+                      <span className="navbar-theme-thumb" />
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
                     className="navbar-account-action"
                     onClick={handleOpenChangePassword}
                   >
-                    <KeyRound size={17} />
+                    <KeyRound size={17} aria-hidden="true" />
                     Change password
                   </button>
 
@@ -196,7 +217,7 @@ function Navbar() {
                     className="navbar-account-action navbar-logout"
                     onClick={handleLogout}
                   >
-                    <LogOut size={17} />
+                    <LogOut size={17} aria-hidden="true" />
                     Log out
                   </button>
                 </div>

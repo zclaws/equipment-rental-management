@@ -85,40 +85,48 @@ export default function EditRentalNotesDialog({
   return (
     <dialog
       ref={dialogRef}
-      className="rental-dialog"
+      className="dialog"
       aria-labelledby="edit-rental-notes-title"
       onCancel={(event) => {
         event.preventDefault();
         handleClose();
       }}
     >
-      <form onSubmit={handleSubmit}>
+      <form
+        className="dialog-layout"
+        onSubmit={handleSubmit}
+        aria-busy={submitting}
+      >
         {/* Header */}
 
-        <div className="rental-dialog-header">
+        <div className="dialog-header">
           <div>
+            <span className="dialog-eyebrow">
+              RENTALS
+            </span>
+
             <h2 id="edit-rental-notes-title">
               Edit rental notes
             </h2>
 
-            <p>{rental.rentalReference}</p>
+            <p>Update the notes associated with this rental.</p>
           </div>
 
           <button
             type="button"
-            className="rental-dialog-close"
+            className="dialog-close"
             aria-label="Close dialog"
             disabled={submitting}
             onClick={handleClose}
           >
-            <X size={20} />
+            <X size={22} aria-hidden="true" />
           </button>
         </div>
 
         {/* Content */}
 
-        <div className="rental-dialog-body">
-          <div className="rental-dialog-field">
+        <div className="dialog-body">
+          <div className="form-field">
             <label htmlFor="rental-notes">
               Notes
             </label>
@@ -130,19 +138,20 @@ export default function EditRentalNotesDialog({
               rows={6}
               disabled={submitting}
               placeholder="Enter additional rental information..."
-              onChange={(event) =>
-                setNotes(event.target.value)
-              }
+              onChange={(event) => {
+                setNotes(event.target.value);
+                setError("");
+              }}
             />
 
-            <span className="rental-dialog-counter">
+            <span className="form-character-count">
               {notes.length} / 2000
             </span>
           </div>
 
           {error && (
             <div
-              className="rental-dialog-error"
+              className="form-error"
               role="alert"
             >
               {error}
@@ -152,7 +161,7 @@ export default function EditRentalNotesDialog({
 
         {/* Footer */}
 
-        <div className="rental-dialog-footer">
+        <div className="dialog-footer">
           <button
             type="button"
             className="secondary-button"
@@ -171,12 +180,13 @@ export default function EditRentalNotesDialog({
               <LoaderCircle
                 size={17}
                 className="is-spinning"
+                aria-hidden="true"
               />
             ) : (
-              <Save size={17} />
+              <Save size={17} aria-hidden="true" />
             )}
 
-            {submitting ? "Saving..." : "Save Changes"}
+            {submitting ? "Saving..." : "Save changes"}
           </button>
         </div>
       </form>

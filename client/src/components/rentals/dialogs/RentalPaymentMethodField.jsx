@@ -12,17 +12,17 @@ import {
 function PaymentMethodIcon({ method }) {
   switch (method) {
     case "Cash":
-      return <Banknote size={20} />;
+      return <Banknote size={20} aria-hidden="true" />;
 
     case "DebitCard":
     case "CreditCard":
-      return <CreditCard size={20} />;
+      return <CreditCard size={20} aria-hidden="true" />;
 
     case "ETransfer":
-      return <ArrowLeftRight size={20} />;
+      return <ArrowLeftRight size={20} aria-hidden="true" />;
 
     default:
-      return <Wallet size={20} />;
+      return <Wallet size={20} aria-hidden="true" />;
   }
 }
 
@@ -43,11 +43,10 @@ export default function RentalPaymentMethodField({
         {RENTAL_PAYMENT_METHODS.map((option) => (
           <label
             key={option.value}
-            className={`rental-payment-method-option ${
-              method === option.value
+            className={`rental-payment-method-option ${method === option.value
                 ? "selected"
                 : ""
-            }`}
+              }`}
           >
             <input
               type="radio"

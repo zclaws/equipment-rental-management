@@ -33,20 +33,22 @@ function DashboardReturns({ returns }) {
               {returns.map((item) => (
                 <tr key={item.rentalItemId}>
                   <td>
-                    <div className="return-equipment">
-                      {item.equipmentName}
+                    <div className="dashboard-equipment-heading">
+                      <span className="return-equipment">
+                        {item.equipmentName}
+                      </span>
+
+                      <Link
+                        to={`/rentals/${item.rentalId}`}
+                        className="dashboard-rental-link"
+                      >
+                        {item.rentalReference}
+                      </Link>
                     </div>
 
                     <div className="return-customer">
                       {item.customerName} · {item.assetTag}
                     </div>
-
-                    <Link
-                      to={`/rentals/${item.rentalId}`}
-                      className="dashboard-rental-link"
-                    >
-                      {item.rentalReference}
-                    </Link>
                   </td>
 
                   <td className="dashboard-table-date">

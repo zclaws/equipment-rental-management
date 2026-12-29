@@ -93,10 +93,10 @@ function CustomerActionDialog({
       aria-labelledby="customer-action-title"
       aria-describedby="customer-action-description"
     >
-      <div className="form-layout">
+      <div className="dialog-layout">
         {/* Dialog header */}
 
-        <div className="form-header">
+        <div className="dialog-header">
           <div
             className={`customer-action-icon ${action}`}
           >
@@ -105,7 +105,7 @@ function CustomerActionDialog({
 
           <button
             type="button"
-            className="form-close"
+            className="dialog-close"
             onClick={handleClose}
             disabled={submitting}
             aria-label="Close confirmation dialog"
@@ -116,7 +116,7 @@ function CustomerActionDialog({
 
         {/* Dialog content */}
 
-        <div className="form-body">
+        <div className="dialog-body">
           <div className="customer-action-description">
             <h2 id="customer-action-title">
               {config.title}
@@ -160,7 +160,7 @@ function CustomerActionDialog({
 
         {/* Dialog actions */}
 
-        <div className="form-footer">
+        <div className="dialog-footer">
           <button
             type="button"
             className="secondary-button"

@@ -99,10 +99,10 @@ export default function ExtendRentalItemDialog({
 
   const estimate = validDueDate
     ? calculateExtensionEstimate(
-        item,
-        newDueDate,
-        today
-      )
+      item,
+      newDueDate,
+      today
+    )
     : null;
 
   // =========================
@@ -179,7 +179,7 @@ export default function ExtendRentalItemDialog({
     } catch (err) {
       setError(
         err.message ||
-          "Failed to extend rental item."
+        "Failed to extend rental item."
       );
 
       submittingRef.current = false;
@@ -196,45 +196,49 @@ export default function ExtendRentalItemDialog({
   return (
     <dialog
       ref={dialogRef}
-      className="rental-dialog"
+      className="dialog dialog-wide"
       aria-labelledby="extend-rental-item-title"
       onCancel={(event) => {
         event.preventDefault();
         handleClose();
       }}
     >
-      <form onSubmit={handleSubmit}>
+      <form
+        className="dialog-layout"
+        onSubmit={handleSubmit}
+        aria-busy={submitting}
+      >
         {/* Header */}
 
-        <div className="rental-dialog-header">
+        <div className="dialog-header">
           <div>
+            <span className="dialog-eyebrow">
+              RENTALS
+            </span>
+
             <h2 id="extend-rental-item-title">
               Extend rental item
             </h2>
 
-            <p>{rental.rentalReference}</p>
+            <p>
+              Select a new due date to extend the rental period.
+            </p>
           </div>
 
           <button
             type="button"
-            className="rental-dialog-close"
+            className="dialog-close"
             aria-label="Close extension dialog"
             disabled={submitting}
             onClick={handleClose}
           >
-            <X size={20} />
+            <X size={22} aria-hidden="true" />
           </button>
         </div>
 
         {/* Content */}
 
-        <div className="rental-dialog-body">
-          <p className="rental-dialog-description">
-            Extend the rental period without changing
-            the assigned equipment unit or original
-            daily rental rate.
-          </p>
-
+        <div className="dialog-body">
           {/* Equipment identity */}
 
           <div className="rental-dialog-equipment">
@@ -251,9 +255,8 @@ export default function ExtendRentalItemDialog({
             </div>
 
             <span
-              className={`status-badge ${
-                isOverdue ? "overdue" : "borrowed"
-              }`}
+              className={`status-badge with-dot ${isOverdue ? "overdue" : "borrowed"
+                }`}
             >
               {isOverdue ? "Overdue" : "Borrowed"}
             </span>
@@ -327,7 +330,7 @@ export default function ExtendRentalItemDialog({
 
           {/* New due date */}
 
-          <div className="rental-dialog-field">
+          <div className="form-field">
             <label htmlFor="extension-due-date">
               New due date *
             </label>
@@ -375,7 +378,7 @@ export default function ExtendRentalItemDialog({
 
           {/* Extension reason */}
 
-          <div className="rental-dialog-field">
+          <div className="form-field">
             <label htmlFor="extension-reason">
               Extension reason{" "}
               {isOverdue ? "*" : "(optional)"}
@@ -400,8 +403,8 @@ export default function ExtendRentalItemDialog({
               }
             />
 
-            <span className="rental-dialog-counter">
-              {reason.length}/{MAX_REASON_LENGTH}
+            <span className="form-character-count">
+              {reason.length} / {MAX_REASON_LENGTH}
             </span>
           </div>
 
@@ -548,7 +551,7 @@ export default function ExtendRentalItemDialog({
 
           {error && (
             <div
-              className="rental-dialog-error"
+              className="form-error"
               role="alert"
             >
               {error}
@@ -558,7 +561,7 @@ export default function ExtendRentalItemDialog({
 
         {/* Footer */}
 
-        <div className="rental-dialog-footer">
+        <div className="dialog-footer">
           <button
             type="button"
             className="secondary-button"
@@ -577,14 +580,18 @@ export default function ExtendRentalItemDialog({
               <LoaderCircle
                 size={17}
                 className="is-spinning"
+                aria-hidden="true"
               />
             ) : (
-              <CalendarPlus size={17} />
+              <CalendarPlus
+                size={17}
+                aria-hidden="true"
+              />
             )}
 
             {submitting
               ? "Extending..."
-              : "Extend Rental"}
+              : "Extend rental"}
           </button>
         </div>
       </form>

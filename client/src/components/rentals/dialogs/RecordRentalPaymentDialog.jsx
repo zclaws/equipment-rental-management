@@ -94,9 +94,9 @@ export default function RecordRentalPaymentDialog({
   const estimate =
     financialSummary && validAmount
       ? calculatePaymentEstimate(
-          rental,
-          Number(amount)
-        )
+        rental,
+        Number(amount)
+      )
       : null;
 
   // =========================
@@ -174,7 +174,7 @@ export default function RecordRentalPaymentDialog({
     } catch (err) {
       setError(
         err.message ||
-          "Failed to record payment."
+        "Failed to record payment."
       );
 
       submittingRef.current = false;
@@ -191,50 +191,54 @@ export default function RecordRentalPaymentDialog({
   return (
     <dialog
       ref={dialogRef}
-      className="rental-dialog"
+      className="dialog"
       aria-labelledby="record-payment-title"
       onCancel={(event) => {
         event.preventDefault();
         handleClose();
       }}
     >
-      <form onSubmit={handleSubmit}>
+      <form
+        className="dialog-layout"
+        onSubmit={handleSubmit}
+        aria-busy={submitting}
+      >
         {/* Header */}
 
-        <div className="rental-dialog-header">
+        <div className="dialog-header">
           <div>
+            <span className="dialog-eyebrow">
+              RENTALS
+            </span>
             <h2 id="record-payment-title">
               Record payment
             </h2>
 
-            <p>
-              {rental.rentalReference}
-              {" · "}
-              {rental.customerName}
-            </p>
+            <p>Record a payment received for this rental.</p>
           </div>
 
           <button
             type="button"
-            className="rental-dialog-close"
+            className="dialog-close"
             aria-label="Close payment dialog"
             disabled={submitting}
             onClick={handleClose}
           >
-            <X size={20} />
+            <X size={22} aria-hidden="true" />
           </button>
         </div>
 
         {/* Content */}
 
-        <div className="rental-dialog-body">
+        <div className="dialog-body">
           {!isEligible && (
             <div className="rental-dialog-warning">
-              <AlertTriangle size={18} />
+              <AlertTriangle size={18} aria-hidden="true" />
 
               <span>
-                This rental does not currently
-                have an outstanding balance.
+                {outstandingBalance <= 0
+                  ? "This rental does not currently have an outstanding balance."
+                  : "This rental is not currently eligible for payment recording."}
               </span>
             </div>
           )}
@@ -275,7 +279,7 @@ export default function RecordRentalPaymentDialog({
                 </strong>
               </div>
 
-              <Wallet size={26} />
+              <Wallet size={26} aria-hidden="true" />
             </div>
           </div>
 
@@ -298,7 +302,7 @@ export default function RecordRentalPaymentDialog({
 
           {/* Payment notes */}
 
-          <div className="rental-dialog-field">
+          <div className="form-field">
             <label htmlFor="payment-notes">
               Payment notes (optional)
             </label>
@@ -317,8 +321,8 @@ export default function RecordRentalPaymentDialog({
               }
             />
 
-            <span className="rental-dialog-counter">
-              {notes.length}/{MAX_NOTES_LENGTH}
+            <span className="form-character-count">
+              {notes.length} / {MAX_NOTES_LENGTH}
             </span>
           </div>
 
@@ -373,7 +377,7 @@ export default function RecordRentalPaymentDialog({
           {/* Manual payment notice */}
 
           <div className="rental-payment-notice">
-            <Info size={18} />
+            <Info size={18} aria-hidden="true" />
 
             <div>
               <strong>Manual payment record</strong>
@@ -390,7 +394,7 @@ export default function RecordRentalPaymentDialog({
 
           {error && (
             <div
-              className="rental-dialog-error"
+              className="form-error"
               role="alert"
             >
               {error}
@@ -400,7 +404,7 @@ export default function RecordRentalPaymentDialog({
 
         {/* Footer */}
 
-        <div className="rental-dialog-footer">
+        <div className="dialog-footer">
           <button
             type="button"
             className="secondary-button"
@@ -419,14 +423,15 @@ export default function RecordRentalPaymentDialog({
               <LoaderCircle
                 size={17}
                 className="is-spinning"
+                aria-hidden="true"
               />
             ) : (
-              <Wallet size={17} />
+              <Wallet size={17} aria-hidden="true" />
             )}
 
             {submitting
               ? "Recording..."
-              : "Record Payment"}
+              : "Record payment"}
           </button>
         </div>
       </form>

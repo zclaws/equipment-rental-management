@@ -34,8 +34,17 @@ export default function StaffTable({
   onSort,
   onReset,
   onSelectAction,
+  search,
+  roleFilter,
+  statusFilter,
+  onViewAll,
 }) {
   const { user } = useAuth();
+
+  const hasFilters =
+    search.trim() !== "" ||
+    roleFilter !== "all" ||
+    statusFilter !== "active";
 
   if (totalStaff === 0) {
     return (
@@ -43,6 +52,25 @@ export default function StaffTable({
         icon={Users}
         title="No staff accounts yet"
         description="Add your first staff account to get started."
+      />
+    );
+  }
+
+  if (staff.length === 0 && !hasFilters) {
+    return (
+      <EmptyState
+        icon={Users}
+        title="No active staff accounts"
+        description="There are currently no active staff accounts."
+        action={
+          <button
+            type="button"
+            className="clear-filters"
+            onClick={onViewAll}
+          >
+            View all accounts
+          </button>
+        }
       />
     );
   }
@@ -151,8 +179,8 @@ export default function StaffTable({
                 <td>
                   <span
                     className={`status-badge with-dot ${account.isActive
-                        ? "active"
-                        : "inactive"
+                      ? "active"
+                      : "inactive"
                       }`}
                   >
                     {account.isActive
@@ -164,8 +192,8 @@ export default function StaffTable({
                 <td>
                   <span
                     className={`staff-last-login ${!account.lastLoginAt
-                        ? "staff-missing-value"
-                        : ""
+                      ? "staff-missing-value"
+                      : ""
                       }`}
                   >
                     {formatLastLogin(account.lastLoginAt)}

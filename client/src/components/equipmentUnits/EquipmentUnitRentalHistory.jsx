@@ -1,9 +1,7 @@
-import { Link } from "react-router-dom";
-
+import { Link, useNavigate } from "react-router-dom";
 import {
   History,
   ArrowRight,
-  ArrowUpRight,
   AlertTriangle,
 } from "lucide-react";
 
@@ -41,14 +39,10 @@ function HistoryRentalReference({ record }) {
     <Link
       to={`/rentals/${record.rentalId}`}
       className="equipment-reservation-link"
+      onClick={(event) => event.stopPropagation()}
     >
       {record.rentalReference ??
         `#${record.rentalId}`}
-
-      <ArrowUpRight
-        size={14}
-        aria-hidden="true"
-      />
     </Link>
   );
 }
@@ -223,8 +217,8 @@ function HistoryInspection({ record }) {
           <span>
             {record.cancellationReason
               ? getCancellationReasonLabel(
-                  record.cancellationReason
-                )
+                record.cancellationReason
+              )
               : "—"}
           </span>
         </div>
@@ -323,6 +317,8 @@ function EquipmentUnitRentalHistory({
   error,
   onRetry,
 }) {
+  const navigate = useNavigate();
+
   return (
     <section
       className="table-panel equipment-rental-history"
@@ -371,11 +367,10 @@ function EquipmentUnitRentalHistory({
       {hasLoaded && (
         <>
           <div
-            className={`table-content ${
-              loading || error
-                ? "is-loading"
-                : ""
-            }`}
+            className={`table-content ${loading || error
+              ? "is-loading"
+              : ""
+              }`}
             inert={loading || Boolean(error)}
           >
             {history.length === 0 ? (
@@ -386,7 +381,7 @@ function EquipmentUnitRentalHistory({
               />
             ) : (
               <div className="table-wrapper">
-                <table className="data-table equipment-history-table">
+                <table className="data-table compact-table equipment-history-table">
                   <thead>
                     <tr>
                       {columns.map((column) => (
@@ -414,7 +409,13 @@ function EquipmentUnitRentalHistory({
 
                   <tbody>
                     {history.map((record) => (
-                      <tr key={record.id}>
+                      <tr
+                        key={record.id}
+                        className="clickable-row"
+                        onClick={() =>
+                          navigate(`/rentals/${record.rentalId}`)
+                        }
+                      >
                         {/* Rental reference */}
 
                         <td>
@@ -425,8 +426,16 @@ function EquipmentUnitRentalHistory({
 
                         {/* Customer */}
 
+                        {/* Customer */}
+
                         <td>
-                          {record.customerName}
+                          <Link
+                            to={`/customers/${record.customerId}`}
+                            className="equipment-history-customer-link"
+                            onClick={(event) => event.stopPropagation()}
+                          >
+                            {record.customerName}
+                          </Link>
                         </td>
 
                         {/* Scheduled dates */}

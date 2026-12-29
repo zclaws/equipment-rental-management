@@ -1,4 +1,10 @@
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+
 import {
   BrowserRouter,
   Routes,
@@ -37,10 +43,11 @@ function App() {
     return savedTheme === "dark";
   });
 
-  useEffect(() => {
-    document.body.className = darkMode
-      ? "dark-mode"
-      : "light-mode";
+  const themeTransitionTimer = useRef(null);
+
+  useLayoutEffect(() => {
+    document.body.classList.toggle("dark-mode", darkMode);
+    document.body.classList.toggle("light-mode", !darkMode);
 
     localStorage.setItem(
       "theme",
@@ -48,10 +55,53 @@ function App() {
     );
   }, [darkMode]);
 
+  useEffect(() => {
+    return () => {
+      clearTimeout(themeTransitionTimer.current);
+
+      document.documentElement.classList.remove(
+        "theme-transitioning"
+      );
+    };
+  }, []);
+
+  function handleToggleTheme() {
+    clearTimeout(themeTransitionTimer.current);
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (!reducedMotion) {
+      document.documentElement.classList.add(
+        "theme-transitioning"
+      );
+
+      void document.documentElement.offsetWidth;
+
+      themeTransitionTimer.current = setTimeout(() => {
+        document.documentElement.classList.remove(
+          "theme-transitioning"
+        );
+      }, 250);
+    } else {
+      document.documentElement.classList.remove(
+        "theme-transitioning"
+      );
+    }
+
+    setDarkMode((current) => !current);
+  }
+
   return (
     <BrowserRouter>
       <div className="app">
-        {!loading && isAuthenticated && <Navbar />}
+        {!loading && isAuthenticated && (
+          <Navbar
+            darkMode={darkMode}
+            onToggleTheme={handleToggleTheme}
+          />
+        )}
 
         <Routes>
           {/* Public routes */}
@@ -130,24 +180,29 @@ function App() {
           />
         </Routes>
 
-        <footer className="app-footer">
-          <button
-            className="theme-toggle"
-            onClick={() => setDarkMode((current) => !current)}
-          >
-            {darkMode ? (
-              <>
-                <Moon size={17} />
-                Dark mode
-              </>
-            ) : (
-              <>
-                <Sun size={17} />
-                Light mode
-              </>
-            )}
-          </button>
-        </footer>
+        {!loading && !isAuthenticated && (
+          <footer className="app-footer">
+            <button
+              type="button"
+              className="theme-toggle"
+              onClick={handleToggleTheme}
+              aria-label="Dark mode"
+              aria-pressed={darkMode}
+            >
+              {darkMode ? (
+                <>
+                  <Moon size={17} aria-hidden="true" />
+                  Dark mode
+                </>
+              ) : (
+                <>
+                  <Sun size={17} aria-hidden="true" />
+                  Light mode
+                </>
+              )}
+            </button>
+          </footer>
+        )}
       </div>
     </BrowserRouter>
   );

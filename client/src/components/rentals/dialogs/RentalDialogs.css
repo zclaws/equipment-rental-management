@@ -1,143 +1,49 @@
 /* =========================
-   Base rental dialog
+   Dialog descriptions
    ========================= */
 
-.rental-dialog {
-  width: min(520px, calc(100% - 32px));
-  max-height: 90dvh;
-  margin: auto;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface);
-  color: var(--text);
-  overflow: auto;
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18);
-}
-
-.rental-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.5);
-}
-
-.rental-dialog-wide {
-  width: min(720px, calc(100% - 32px));
+.rental-dialog-description {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 /* =========================
-   Dialog header
+   Dialog warnings
    ========================= */
 
-.rental-dialog-header {
+.rental-dialog-warning {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 20px 24px;
-  border-bottom: 1px solid var(--border);
+  gap: 10px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--warning-bg);
+  color: var(--warning);
+  font-size: 13px;
+  line-height: 1.6;
 }
 
-.rental-dialog-header h2 {
-  margin: 0;
-  font-size: 20px;
+.rental-dialog-warning svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.rental-dialog-warning>div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rental-dialog-warning>div>strong {
+  font-size: 14px;
   font-weight: 600;
 }
 
-.rental-dialog-header p {
-  margin: 6px 0 0;
+.rental-dialog-warning>div>p {
+  margin: 0;
   font-size: 13px;
-  color: var(--text-secondary);
-}
-
-.rental-dialog-close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text-secondary);
-  cursor: pointer;
-}
-
-.rental-dialog-close:hover:not(:disabled) {
-  background: var(--neutral-bg);
-}
-
-.rental-dialog-close:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* =========================
-   Dialog body and footer
-   ========================= */
-
-.rental-dialog-body {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  padding: 24px;
-}
-
-.rental-dialog-footer {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 16px 24px;
-  border-top: 1px solid var(--border);
-}
-
-/* =========================
-   Dialog form fields
-   ========================= */
-
-.rental-dialog-field {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.rental-dialog-field label {
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.rental-dialog-field textarea {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--input-bg);
-  color: inherit;
-  font: inherit;
-  font-size: 14px;
-  line-height: 1.6;
-  resize: vertical;
-}
-
-.rental-dialog-field textarea:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
-.rental-dialog-counter {
-  align-self: flex-end;
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-
-.rental-dialog-error {
-  padding: 12px;
-  border-radius: 8px;
-  background: var(--danger-bg);
-  color: var(--danger);
-  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -260,45 +166,6 @@
   font-size: 14px;
 }
 
-/* =========================
-   Loading animation
-   ========================= */
-
-.rental-dialog .is-spinning {
-  animation: rental-dialog-spin 0.8s linear infinite;
-}
-
-@keyframes rental-dialog-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* =========================
-   Responsive layout
-   ========================= */
-
-@media (max-width: 480px) {
-
-  .rental-dialog-header,
-  .rental-dialog-body,
-  .rental-dialog-footer {
-    padding: 16px;
-  }
-
-  .rental-dialog-detail-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .rental-dialog-equipment {
-    flex-wrap: wrap;
-  }
-}
-
-/* =========================
-   Extension record details
-   ========================= */
-
 .rental-extension-header {
   display: flex;
   align-items: center;
@@ -349,380 +216,40 @@
   color: var(--text-secondary);
 }
 
-@media (max-width: 480px) {
-  .rental-extension-header {
-    flex-wrap: wrap;
-  }
-
-  .rental-extension-dates {
-    gap: 8px;
-    padding: 10px;
-  }
-}
-
 /* =========================
-   Dialog descriptions
+   Overdue extension
    ========================= */
 
-.rental-dialog-description {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-/* =========================
-   Dialog select fields
-   ========================= */
-
-.rental-dialog-field select {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 40px;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--input-bg);
-  color: inherit;
-  font: inherit;
-  font-size: 14px;
-}
-
-.rental-dialog-field select:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
-/* =========================
-   Dialog warnings
-   ========================= */
-
-.rental-dialog-warning {
+.rental-extension-confirmation {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  padding: 12px;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--warning-bg);
   color: var(--warning);
   font-size: 13px;
   line-height: 1.6;
-}
-
-.rental-dialog-warning svg {
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-
-/* =========================
-   Inspection cards
-   ========================= */
-
-.rental-inspection-list {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.rental-inspection-card {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  padding: 18px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-}
-
-.rental-inspection-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.rental-inspection-header strong {
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.rental-inspection-ready {
-  flex-shrink: 0;
-  color: var(--success);
-}
-
-/* =========================
-   Inspection information
-   ========================= */
-
-.rental-inspection-information {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  padding: 14px;
-  border-radius: 8px;
-  background: var(--neutral-bg);
-}
-
-.rental-inspection-information > div {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.rental-inspection-information span {
-  color: var(--text-secondary);
-  font-size: 12px;
-}
-
-.rental-inspection-information strong {
-  font-size: 13px;
-  font-weight: 500;
-}
-
-/* =========================
-   Inspection confirmation
-   ========================= */
-
-.rental-inspection-confirmation {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 12px;
-  border-radius: 8px;
-  background: var(--neutral-bg);
-  font-size: 13px;
-  line-height: 1.6;
   cursor: pointer;
 }
 
-.rental-inspection-confirmation input {
+.rental-extension-confirmation input {
   flex-shrink: 0;
   width: 16px;
   height: 16px;
-  margin: 2px 0 0;
+  margin: 3px 0 0;
   accent-color: var(--accent);
 }
 
-.rental-inspection-progress {
-  margin-right: auto;
-  color: var(--text-secondary);
-  font-size: 13px;
+.rental-extension-confirmation:has(input:disabled) {
+  cursor: not-allowed;
+  opacity: 0.65;
 }
 
 /* =========================
-   Responsive inspections
+   Rental duration
    ========================= */
-
-@media (max-width: 480px) {
-  .rental-inspection-card {
-    padding: 14px;
-  }
-
-  .rental-inspection-information {
-    grid-template-columns: 1fr;
-  }
-
-  .rental-inspection-progress {
-    width: 100%;
-    margin-bottom: 4px;
-  }
-}
-
-/* =========================
-   Dialog number inputs
-   ========================= */
-
-.rental-dialog-field input[type="number"] {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 40px;
-  padding: 10px 12px;
-  border: 1px solid var(--input-border);
-  border-radius: 8px;
-  background: var(--input-bg);
-  color: var(--text);
-  font: inherit;
-  font-size: 14px;
-}
-
-.rental-dialog-field input[type="number"]:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
-.rental-dialog-field-error {
-  color: var(--danger);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-/* =========================
-   Return damage fees
-   ========================= */
-
-.rental-return-fees {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding-top: 18px;
-  border-top: 1px solid var(--border);
-}
-
-.rental-return-fees h3 {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-}
-
-/* =========================
-   Individual return cost
-   ========================= */
-
-.rental-return-item-total {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px;
-  border-radius: 8px;
-  background: var(--neutral-bg);
-  font-size: 13px;
-}
-
-.rental-return-item-total strong {
-  font-size: 16px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-/* =========================
-   Batch return cost summary
-   ========================= */
-
-.rental-return-summary {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 18px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface);
-}
-
-.rental-return-summary h3 {
-  margin: 0 0 4px;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.rental-return-summary-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  font-size: 14px;
-}
-
-.rental-return-summary-row span {
-  color: var(--text-secondary);
-}
-
-.rental-return-summary-row strong {
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-
-.rental-return-summary-total {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border);
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.rental-return-summary-total strong {
-  font-size: 22px;
-  font-variant-numeric: tabular-nums;
-}
-
-.rental-return-summary p {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-/* =========================
-   Extra-wide rental dialog
-   ========================= */
-
-.rental-dialog-extra-wide {
-  width: min(1000px, calc(100% - 32px));
-}
-
-/* =========================
-   Add rental items
-   ========================= */
-
-.rental-add-items-dialog .rental-create-panel {
-  padding: 20px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-}
-
-.rental-add-items-dialog .rental-dialog-body {
-  gap: 20px;
-}
-
-.rental-add-items-cost {
-  color: var(--success);
-}
-
-/* =========================
-   Responsive add items
-   ========================= */
-
-@media (max-width: 480px) {
-  .rental-add-items-dialog .rental-create-panel {
-    padding: 14px;
-  }
-}
-
-/* =========================
-   Dialog date inputs
-   ========================= */
-
-.rental-dialog-field input[type="date"] {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  min-height: 40px;
-  padding: 10px 12px;
-  border: 1px solid var(--input-border);
-  border-radius: 8px;
-  background: var(--input-bg);
-  color: var(--text);
-  font: inherit;
-  font-size: 14px;
-}
-
-.rental-dialog-field input[type="date"]:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
-/* =========================
-   Reservation date grid
-   ========================= */
-
-.rental-dialog-date-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
 
 .rental-dialog-duration {
   display: flex;
@@ -745,13 +272,22 @@
 }
 
 /* =========================
-   Responsive date fields
+   Add rental items
    ========================= */
 
-@media (max-width: 480px) {
-  .rental-dialog-date-grid {
-    grid-template-columns: 1fr;
-  }
+.rental-add-items-dialog .rental-create-panel {
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.rental-add-items-dialog .dialog-body {
+  gap: 20px;
+}
+
+.rental-add-items-cost {
+  color: var(--success);
 }
 
 /* =========================
@@ -837,7 +373,7 @@
   font-weight: 600;
 }
 
-.rental-replacement-unit > span {
+.rental-replacement-unit>span {
   color: var(--text-secondary);
   font-size: 12px;
 }
@@ -876,7 +412,7 @@
   gap: 16px;
 }
 
-.rental-replacement-comparison > div {
+.rental-replacement-comparison>div {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -894,79 +430,201 @@
   overflow-wrap: anywhere;
 }
 
-.rental-replacement-comparison > svg {
+.rental-replacement-comparison>svg {
   color: var(--text-secondary);
 }
 
 /* =========================
-   Responsive replacement
+   Inspection cards
    ========================= */
 
-@media (max-width: 480px) {
-  .rental-replacement-option {
-    flex-wrap: wrap;
-  }
+.rental-inspection-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
 
-  .rental-replacement-badges {
-    width: 100%;
-    padding-left: 28px;
-  }
+.rental-inspection-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
 
-  .rental-replacement-heading {
-    flex-wrap: wrap;
-  }
+.rental-inspection-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
 
-  .rental-replacement-comparison {
-    gap: 10px;
-  }
+.rental-inspection-header strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.rental-inspection-ready {
+  flex-shrink: 0;
+  color: var(--success);
 }
 
 /* =========================
-   Overdue extension
+   Inspection information
    ========================= */
 
-.rental-extension-confirmation {
+.rental-inspection-information {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 14px;
+  border-radius: 8px;
+  background: var(--neutral-bg);
+}
+
+.rental-inspection-information>div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rental-inspection-information span {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.rental-inspection-information strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* =========================
+   Inspection confirmation
+   ========================= */
+
+.rental-inspection-confirmation {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid var(--border);
+  gap: 10px;
+  padding: 12px;
   border-radius: 8px;
-  background: var(--warning-bg);
-  color: var(--warning);
+  background: var(--neutral-bg);
   font-size: 13px;
   line-height: 1.6;
   cursor: pointer;
 }
 
-.rental-extension-confirmation input {
+.rental-inspection-confirmation input {
   flex-shrink: 0;
   width: 16px;
   height: 16px;
-  margin: 3px 0 0;
+  margin: 2px 0 0;
   accent-color: var(--accent);
 }
 
-.rental-extension-confirmation:has(input:disabled) {
-  cursor: not-allowed;
-  opacity: 0.65;
+.rental-inspection-progress {
+  margin-right: auto;
+  color: var(--text-secondary);
+  font-size: 13px;
 }
 
-.rental-dialog-warning > div {
+/* =========================
+   Return damage fees
+   ========================= */
+
+.rental-return-fees {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 16px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
 }
 
-.rental-dialog-warning > div > strong {
-  font-size: 14px;
+.rental-return-fees h3 {
+  margin: 0;
+  font-size: 15px;
   font-weight: 600;
 }
 
-.rental-dialog-warning > div > p {
-  margin: 0;
+/* =========================
+   Individual return cost
+   ========================= */
+
+.rental-return-item-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 8px;
+  background: var(--neutral-bg);
   font-size: 13px;
-  line-height: 1.5;
+}
+
+.rental-return-item-total strong {
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================
+   Rental cost summaries
+   ========================= */
+
+.rental-return-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.rental-return-summary h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.rental-return-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 14px;
+}
+
+.rental-return-summary-row>span:not(.status-badge) {
+  color: var(--text-secondary);
+}
+
+.rental-return-summary-row strong {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.rental-return-summary-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.rental-return-summary-total strong {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rental-return-summary p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
 }
 
 /* =========================
@@ -984,11 +642,11 @@
   color: var(--danger);
 }
 
-.rental-cancellation-warning > svg {
+.rental-cancellation-warning>svg {
   flex-shrink: 0;
 }
 
-.rental-cancellation-warning > div {
+.rental-cancellation-warning>div {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -1062,7 +720,7 @@
   font-weight: 600;
 }
 
-.rental-cancellation-item-info > span {
+.rental-cancellation-item-info>span {
   color: var(--text-secondary);
   font-size: 12px;
 }
@@ -1094,7 +752,7 @@
   background: var(--neutral-bg);
 }
 
-.rental-cancellation-status > div {
+.rental-cancellation-status>div {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -1105,7 +763,7 @@
   font-weight: 600;
 }
 
-.rental-cancellation-status > div > span {
+.rental-cancellation-status>div>span {
   color: var(--text-secondary);
   font-size: 12px;
 }
@@ -1167,7 +825,7 @@
   justify-content: center;
   gap: 8px;
   min-height: 40px;
-  padding: 10px 16px;
+  padding: 11px 18px;
   border: 1px solid transparent;
   border-radius: 8px;
   background: var(--danger);
@@ -1183,28 +841,9 @@
   opacity: 0.85;
 }
 
-.rental-cancellation-button:disabled {
+.dialog-layout .rental-cancellation-button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
-}
-
-/* =========================
-   Responsive cancellation
-   ========================= */
-
-@media (max-width: 480px) {
-  .rental-cancellation-item {
-    flex-wrap: wrap;
-  }
-
-  .rental-cancellation-item-meta {
-    width: 100%;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    padding-left: 52px;
-    box-sizing: border-box;
-  }
 }
 
 /* =========================
@@ -1227,8 +866,8 @@
   gap: 16px;
 }
 
-.rental-payment-overview-grid > div,
-.rental-payment-overview-balance > div {
+.rental-payment-overview-grid>div,
+.rental-payment-overview-balance>div {
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -1261,7 +900,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.rental-payment-overview-balance > svg {
+.rental-payment-overview-balance>svg {
   color: var(--accent);
   flex-shrink: 0;
 }
@@ -1293,7 +932,7 @@
   border-color: var(--accent);
 }
 
-.rental-money-shortcut:disabled {
+.dialog-layout .rental-money-shortcut:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -1317,18 +956,23 @@
   border-color: var(--danger);
 }
 
-.rental-money-input > span {
+.rental-money-input.invalid:focus-within {
+  border-color: var(--danger);
+  outline: 1px solid var(--danger);
+}
+
+.rental-money-input>span {
   flex-shrink: 0;
   color: var(--text-secondary);
   font-size: 14px;
   font-weight: 500;
 }
 
-.rental-money-input > span:last-child {
+.rental-money-input>span:last-child {
   font-size: 11px;
 }
 
-.rental-money-input > input {
+.form-field .rental-money-input>input {
   flex: 1;
   width: 100%;
   min-width: 0;
@@ -1343,18 +987,14 @@
   font-variant-numeric: tabular-nums;
 }
 
-.rental-money-input > input:focus {
+.form-field .rental-money-input>input:focus {
+  border: none;
   outline: none;
   box-shadow: none;
 }
 
 .rental-money-input:has(input:disabled) {
   opacity: 0.65;
-}
-
-.rental-money-field-hint {
-  color: var(--text-secondary);
-  font-size: 12px;
 }
 
 /* =========================
@@ -1373,7 +1013,7 @@
   padding: 0;
   color: var(--text);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .rental-payment-method-options {
@@ -1399,7 +1039,7 @@
     border-color 0.15s;
 }
 
-.rental-payment-method-option:hover {
+.rental-payment-method-field:not(:disabled) .rental-payment-method-option:hover {
   border-color: var(--accent);
 }
 
@@ -1416,17 +1056,16 @@
   accent-color: var(--accent);
 }
 
-.rental-payment-method-option > svg {
+.rental-payment-method-option>svg {
   flex-shrink: 0;
   color: var(--accent);
 }
 
-.rental-payment-method-option > span {
+.rental-payment-method-option>span {
   font-weight: 500;
 }
 
-.rental-payment-method-field:disabled
-.rental-payment-method-option {
+.rental-payment-method-field:disabled .rental-payment-method-option {
   opacity: 0.65;
   cursor: not-allowed;
 }
@@ -1445,12 +1084,12 @@
   background: var(--neutral-bg);
 }
 
-.rental-payment-notice > svg {
+.rental-payment-notice>svg {
   flex-shrink: 0;
   color: var(--text-secondary);
 }
 
-.rental-payment-notice > div {
+.rental-payment-notice>div {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -1466,24 +1105,6 @@
   color: var(--text-secondary);
   font-size: 12px;
   line-height: 1.6;
-}
-
-/* =========================
-   Responsive payment dialog
-   ========================= */
-
-@media (max-width: 480px) {
-  .rental-payment-method-options {
-    grid-template-columns: 1fr;
-  }
-
-  .rental-money-field-heading {
-    flex-wrap: wrap;
-  }
-
-  .rental-payment-overview-balance strong {
-    font-size: 23px;
-  }
 }
 
 /* =========================
@@ -1563,15 +1184,108 @@
   color: var(--warning);
 }
 
-.rental-refund-maximum > svg {
+.rental-refund-maximum>svg {
   color: var(--warning);
 }
 
 /* =========================
-   Responsive refund dialog
+   Responsive layout
    ========================= */
 
 @media (max-width: 480px) {
+
+  /* Item details */
+
+  .rental-dialog-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rental-dialog-equipment {
+    flex-wrap: wrap;
+  }
+
+  /* Extension history */
+
+  .rental-extension-header {
+    flex-wrap: wrap;
+  }
+
+  .rental-extension-dates {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  /* Add rental items */
+
+  .rental-add-items-dialog .rental-create-panel {
+    padding: 14px;
+  }
+
+  /* Replacement equipment */
+
+  .rental-replacement-option {
+    flex-wrap: wrap;
+  }
+
+  .rental-replacement-badges {
+    width: 100%;
+    padding-left: 28px;
+  }
+
+  .rental-replacement-heading {
+    flex-wrap: wrap;
+  }
+
+  .rental-replacement-comparison {
+    gap: 10px;
+  }
+
+  /* Equipment inspections */
+
+  .rental-inspection-card {
+    padding: 14px;
+  }
+
+  .rental-inspection-information {
+    grid-template-columns: 1fr;
+  }
+
+  .rental-inspection-progress {
+    width: 100%;
+    margin-bottom: 4px;
+  }
+
+  /* Cancellation */
+
+  .rental-cancellation-item {
+    flex-wrap: wrap;
+  }
+
+  .rental-cancellation-item-meta {
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding-left: 52px;
+    box-sizing: border-box;
+  }
+
+  /* Payment */
+
+  .rental-payment-method-options {
+    grid-template-columns: 1fr;
+  }
+
+  .rental-money-field-heading {
+    flex-wrap: wrap;
+  }
+
+  .rental-payment-overview-balance strong {
+    font-size: 23px;
+  }
+
+  /* Refund */
+
   .rental-refund-payment-heading {
     flex-wrap: wrap;
   }

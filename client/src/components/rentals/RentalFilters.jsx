@@ -14,7 +14,7 @@ export default function RentalFilters({
 }) {
   const hasFilters =
     search !== "" ||
-    statusFilter !== "all" ||
+    statusFilter !== "Active" ||
     rentalActivityFilter !== "all" ||
     paymentStatusFilter !== "all";
 

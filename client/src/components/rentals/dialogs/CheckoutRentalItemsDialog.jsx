@@ -13,6 +13,8 @@ import {
   checkoutRentalItems,
 } from "../../../services/rentalApi";
 
+import Select from "../../common/Select";
+
 import {
   canCheckoutRentalItem,
   formatRentalDate,
@@ -108,46 +110,42 @@ function CheckoutInspectionCard({
 
       {/* Checkout condition */}
 
-      <div className="rental-dialog-field">
-        <label htmlFor={`checkout-condition-${item.id}`}>
-          Checkout condition *
-        </label>
+      <div className="form-field">
+        <label>Checkout condition *</label>
 
-        <select
-          id={`checkout-condition-${item.id}`}
+        <Select
+          aria-label="Checkout condition"
           value={inspection.checkoutCondition}
+          options={CONDITIONS.map((condition) => ({
+            value: condition,
+            label: condition,
+          }))}
+          placeholder="Select condition"
           disabled={disabled}
-          required
-          onChange={(event) =>
-            onChange("checkoutCondition", event.target.value)
+          onValueChange={(value) =>
+            onChange("checkoutCondition", value)
           }
-        >
-          <option value="">Select condition</option>
-
-          {CONDITIONS.map((condition) => (
-            <option key={condition} value={condition}>
-              {condition}
-            </option>
-          ))}
-        </select>
+        />
       </div>
 
-      {!isRentable && inspection.checkoutCondition && (
-        <div className="rental-dialog-warning">
-          <AlertTriangle size={18} />
+      {
+        !isRentable && inspection.checkoutCondition && (
+          <div className="rental-dialog-warning">
+            <AlertTriangle size={18} />
 
-          <span>
-            Equipment in Poor or Damaged condition
-            cannot be checked out. Update its condition
-            and maintenance status through equipment
-            management if necessary.
-          </span>
-        </div>
-      )}
+            <span>
+              Equipment in Poor or Damaged condition
+              cannot be checked out. Update its condition
+              and maintenance status through equipment
+              management if necessary.
+            </span>
+          </div>
+        )
+      }
 
       {/* Inspection notes */}
 
-      <div className="rental-dialog-field">
+      <div className="form-field">
         <label htmlFor={`checkout-notes-${item.id}`}>
           Inspection notes
         </label>
@@ -164,7 +162,7 @@ function CheckoutInspectionCard({
           }
         />
 
-        <span className="rental-dialog-counter">
+        <span className="form-character-count">
           {inspection.checkoutNotes.length} / 1000
         </span>
       </div>
@@ -185,7 +183,7 @@ function CheckoutInspectionCard({
           I confirm that this equipment has been inspected.
         </span>
       </label>
-    </div>
+    </div >
   );
 }
 
@@ -342,49 +340,49 @@ export default function CheckoutRentalItemsDialog({
   return (
     <dialog
       ref={dialogRef}
-      className="rental-dialog rental-dialog-wide"
+      className="dialog dialog-wide"
       aria-labelledby="checkout-rental-items-title"
       onCancel={(event) => {
         event.preventDefault();
         handleClose();
       }}
     >
-      <form onSubmit={handleSubmit}>
+      <form
+        className="dialog-layout"
+        onSubmit={handleSubmit}
+        aria-busy={submitting}
+      >
         {/* Header */}
 
-        <div className="rental-dialog-header">
+        <div className="dialog-header">
           <div>
+            <span className="dialog-eyebrow">
+              RENTALS
+            </span>
+
             <h2 id="checkout-rental-items-title">
               Checkout equipment
             </h2>
 
             <p>
-              {rental.rentalReference}
-              {" · "}
-              {items.length} selected{" "}
-              {items.length === 1 ? "item" : "items"}
+              Inspect and check out the selected equipment.
             </p>
           </div>
 
           <button
             type="button"
-            className="rental-dialog-close"
+            className="dialog-close"
             aria-label="Close checkout dialog"
             disabled={submitting}
             onClick={handleClose}
           >
-            <X size={20} />
+            <X size={22} aria-hidden="true" />
           </button>
         </div>
 
         {/* Content */}
 
-        <div className="rental-dialog-body">
-          <p className="rental-dialog-description">
-            Inspect each equipment unit before handing
-            it over to the customer. All selected items
-            must pass inspection before checkout.
-          </p>
+        <div className="dialog-body">
 
           {!allItemsEligible && (
             <div className="rental-dialog-warning">
@@ -404,7 +402,7 @@ export default function CheckoutRentalItemsDialog({
                 key={item.id}
                 item={item}
                 inspection={inspections[item.id]}
-                disabled={submitting}
+                disabled={submitting || !allItemsEligible}
                 onChange={(field, value) =>
                   handleInspectionChange(
                     item.id,
@@ -418,7 +416,7 @@ export default function CheckoutRentalItemsDialog({
 
           {error && (
             <div
-              className="rental-dialog-error"
+              className="form-error"
               role="alert"
             >
               {error}
@@ -428,7 +426,7 @@ export default function CheckoutRentalItemsDialog({
 
         {/* Footer */}
 
-        <div className="rental-dialog-footer">
+        <div className="dialog-footer">
           <span className="rental-inspection-progress">
             {readyCount} of {items.length} items ready
           </span>
@@ -451,16 +449,19 @@ export default function CheckoutRentalItemsDialog({
               <LoaderCircle
                 size={17}
                 className="is-spinning"
+                aria-hidden="true"
               />
             ) : (
-              <LogOut size={17} />
+              <LogOut
+                size={17}
+                aria-hidden="true"
+              />
             )}
 
             {submitting
               ? "Checking out..."
-              : `Checkout ${items.length} ${
-                  items.length === 1 ? "Item" : "Items"
-                }`}
+              : `Check out ${items.length} ${items.length === 1 ? "item" : "items"
+              }`}
           </button>
         </div>
       </form>

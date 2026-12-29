@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { X, Info, Eye, EyeOff } from "lucide-react";
+import {
+  X,
+  Info,
+  Eye,
+  EyeOff,
+  LoaderCircle,
+} from "lucide-react";
 
 import { validatePassword } from "../../utils/validatePassword";
 
@@ -195,21 +201,21 @@ function StaffForm({
   return (
     <dialog
       ref={dialogRef}
-      className="form-dialog"
+      className="dialog"
       onCancel={handleCancel}
       aria-labelledby="staff-form-title"
     >
       <form
-        className="form-layout"
+        className="dialog-layout"
         onSubmit={handleSubmit}
         autoComplete="off"
         aria-busy={submitting}
       >
         {/* Header */}
 
-        <div className="form-header">
+        <div className="dialog-header">
           <div>
-            <span className="form-eyebrow">
+            <span className="dialog-eyebrow">
               STAFF
             </span>
 
@@ -228,7 +234,7 @@ function StaffForm({
 
           <button
             type="button"
-            className="form-close"
+            className="dialog-close"
             onClick={handleClose}
             disabled={submitting}
             aria-label="Close form"
@@ -239,7 +245,7 @@ function StaffForm({
 
         {/* Scrollable form body */}
 
-        <div className="form-body">
+        <div className="dialog-body">
 
           {/* Staff name */}
 
@@ -492,7 +498,7 @@ function StaffForm({
 
         {/* Fixed footer */}
 
-        <div className="form-footer">
+        <div className="dialog-footer">
           <button
             type="button"
             className="secondary-button"
@@ -507,6 +513,14 @@ function StaffForm({
             className="primary-button"
             disabled={submitting}
           >
+            {submitting && (
+              <LoaderCircle
+                size={18}
+                className="is-spinning"
+                aria-hidden="true"
+              />
+            )}
+
             {submitting
               ? "Saving..."
               : isEditing

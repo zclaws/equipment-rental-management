@@ -13,6 +13,8 @@
   -moz-osx-font-smoothing: grayscale;
 
   --page-padding: 48px;
+  --theme-transition-duration: 200ms;
+  --theme-transition-timing: ease;
 }
 
 @media (max-width: 768px) {
@@ -41,10 +43,6 @@ body {
   min-height: 100vh;
   background-color: var(--background);
   color: var(--text);
-
-  transition:
-    background-color 0.2s,
-    color 0.2s;
 }
 
 /* ==============================
@@ -204,12 +202,37 @@ button:disabled {
   cursor: not-allowed;
 }
 
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 /* ==============================
-   Reduced motion
+   Global theme transition
    ============================== */
 
-@media (prefers-reduced-motion: reduce) {
-  body {
-    transition: none;
+@media (prefers-reduced-motion: no-preference) {
+
+  html.theme-transitioning,
+  html.theme-transitioning *,
+  html.theme-transitioning *::before,
+  html.theme-transitioning *::after {
+    transition-property:
+      background-color,
+      color,
+      border-color,
+      outline-color,
+      box-shadow,
+      fill,
+      stroke !important;
+
+    transition-duration:
+      var(--theme-transition-duration) !important;
+
+    transition-timing-function:
+      var(--theme-transition-timing) !important;
+
+    transition-delay: 0ms !important;
   }
 }

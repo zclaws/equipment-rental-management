@@ -165,7 +165,7 @@
 
 .dashboard-details {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
 }
 
@@ -200,24 +200,31 @@
 
 .dashboard-table-wrapper {
   width: 100%;
-  overflow-x: auto;
+  max-height: 355px;
+  overflow: auto;
+  scrollbar-width: thin;
 }
 
 .dashboard-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   text-align: left;
 }
 
 .dashboard-table th,
 .dashboard-table td {
-  padding: 12px 20px;
+  padding: 10px 20px;
   border-top: 1px solid var(--border);
   font-size: 13px;
   vertical-align: middle;
 }
 
 .dashboard-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
   color: var(--text-secondary);
   font-weight: 600;
   white-space: nowrap;
@@ -225,6 +232,13 @@
 
 .dashboard-table tbody tr:hover {
   background: var(--background);
+}
+
+.dashboard-equipment-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
 }
 
 .return-equipment {
@@ -241,16 +255,24 @@
 }
 
 .dashboard-rental-link {
-  display: inline-block;
-  margin-top: 4px;
-  color: var(--accent);
-  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--background);
+  color: var(--text-secondary);
+  font-size: 11px;
   font-weight: 600;
+  line-height: 1.4;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .dashboard-rental-link:hover {
-  text-decoration: underline;
+  border-color: var(--text-secondary);
+  background: var(--neutral-bg);
+  color: var(--text);
 }
 
 .dashboard-table-date {
@@ -272,13 +294,13 @@
 }
 
 .return-status.overdue,
-.reservation-status.awaiting-pickup {
+.reservation-status.missed-pickup {
   background: var(--danger-bg);
   color: var(--danger);
 }
 
 .return-status.due-today,
-.reservation-status.today {
+.reservation-status.pickup-today {
   background: var(--warning-bg);
   color: var(--warning);
 }
@@ -572,7 +594,7 @@
 
   .dashboard-table th,
   .dashboard-table td {
-    padding: 12px;
+    padding: 9px 12px;
   }
 
   .inventory-categories,

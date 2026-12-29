@@ -1,4 +1,13 @@
 /* =========================
+   Badge configuration
+   ========================= */
+
+:root {
+  --badge-dot-display: none;
+  /* --badge-dot-display: inline-block; (with dot)*/
+}
+
+/* =========================
    Base status badge
    ========================= */
 
@@ -19,6 +28,7 @@
 
 .status-badge.with-dot::before {
   content: "";
+  display: var(--badge-dot-display);
   width: 6px;
   height: 6px;
   flex-shrink: 0;
@@ -38,7 +48,8 @@
 .status-badge.excellent,
 .status-badge.good,
 .status-badge.completed,
-.status-badge.returned {
+.status-badge.returned,
+.status-badge.paid {
   background: var(--success-bg);
   color: var(--success);
 }
@@ -50,7 +61,9 @@
 .status-badge.warning,
 .status-badge.reserved,
 .status-badge.rented,
-.status-badge.fair {
+.status-badge.fair,
+.status-badge.partially-paid,
+.status-badge.overpaid {
   background: var(--warning-bg);
   color: var(--warning);
 }
@@ -63,7 +76,9 @@
 .status-badge.overdue,
 .status-badge.maintenance,
 .status-badge.poor,
-.status-badge.damaged {
+.status-badge.damaged,
+.status-badge.expired,
+.status-badge.unpaid {
   background: var(--danger-bg);
   color: var(--danger);
 }
@@ -76,7 +91,8 @@
 .status-badge.inactive,
 .status-badge.retired,
 .status-badge.cancelled,
-.status-badge.none {
+.status-badge.none,
+.status-badge.not-required {
   background: var(--neutral-bg);
   color: var(--text-secondary);
 }

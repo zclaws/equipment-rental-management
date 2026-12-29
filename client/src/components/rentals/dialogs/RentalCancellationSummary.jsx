@@ -1,10 +1,5 @@
-import {
-  calculateCancellationEstimate,
-} from "../../../utils/rentalUtils";
-
-import {
-  formatCurrency,
-} from "../../../utils/formatCurrency";
+import { calculateCancellationEstimate } from "../../../utils/rentalUtils";
+import { formatCurrency } from "../../../utils/formatCurrency";
 
 export default function RentalCancellationSummary({
   rental,

@@ -27,7 +27,7 @@
   font-size: 18px;
   font-weight: 700;
 
-  transition: color 0.2s;
+  transition: color var(--theme-transition-duration) var(--theme-transition-timing);
 }
 
 .navbar-brand:hover {
@@ -47,7 +47,8 @@
   color: var(--logo-text);
 
   flex-shrink: 0;
-  transition: opacity 0.2s;
+
+  transition: opacity var(--theme-transition-duration) var(--theme-transition-timing);
 }
 
 .navbar-logo:hover {
@@ -80,8 +81,12 @@
   font-weight: 500;
 
   transition:
-    background-color 0.2s,
-    color 0.2s;
+    background-color var(--theme-transition-duration) var(--theme-transition-timing),
+    color var(--theme-transition-duration) var(--theme-transition-timing);
+}
+
+.navbar-links>a.navbar-staff-link {
+  min-width: 70px;
 }
 
 .navbar-links>a:hover {
@@ -100,6 +105,7 @@
 .navbar-profile {
   position: relative;
   flex-shrink: 0;
+  margin-left: 8px;
 }
 
 .navbar-profile-button {
@@ -118,7 +124,8 @@
   border-radius: 50%;
 
   cursor: pointer;
-  transition: opacity 0.2s;
+
+  transition: opacity var(--theme-transition-duration) var(--theme-transition-timing);
 }
 
 .navbar-profile-button:hover,
@@ -140,6 +147,7 @@
   z-index: 100;
 
   width: 230px;
+  max-width: calc(100vw - 32px);
   padding: 8px;
 
   background: var(--surface);
@@ -206,16 +214,17 @@
   text-align: left;
 
   cursor: pointer;
+
   transition:
-    background-color 0.2s,
-    color 0.2s;
+    background-color var(--theme-transition-duration) var(--theme-transition-timing),
+    color var(--theme-transition-duration) var(--theme-transition-timing);
 }
 
 .navbar-account-action+.navbar-account-action {
   margin-top: 2px;
 }
 
-.navbar-account-action:hover {
+.navbar-account-action:hover:not(:disabled) {
   background: var(--background);
   color: var(--accent);
 }
@@ -225,13 +234,62 @@
   outline-offset: 2px;
 }
 
+.navbar-account-action:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Profile theme switch */
+
+.navbar-theme-action {
+  justify-content: flex-start;
+}
+
+.navbar-theme-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+
+  width: 34px;
+  height: 20px;
+  margin-left: auto;
+  padding: 3px;
+
+  background: var(--border);
+  border-radius: 20px;
+
+  flex-shrink: 0;
+}
+
+.navbar-theme-thumb {
+  display: block;
+
+  width: 14px;
+  height: 14px;
+
+  background: var(--surface);
+  border-radius: 50%;
+
+  flex-shrink: 0;
+
+  transition: transform var(--theme-transition-duration) var(--theme-transition-timing);
+}
+
+.navbar-theme-switch.is-on {
+  background: var(--accent);
+}
+
+.navbar-theme-switch.is-on .navbar-theme-thumb {
+  transform: translateX(14px);
+}
+
 /* Logout action */
 
 .navbar-account-action.navbar-logout {
   color: var(--danger);
 }
 
-.navbar-account-action.navbar-logout:hover {
+.navbar-account-action.navbar-logout:hover:not(:disabled) {
   background: var(--danger-bg);
   color: var(--danger);
 }
@@ -256,6 +314,10 @@
   .navbar-links>a {
     min-width: 80px;
   }
+
+  .navbar-links>a.navbar-staff-link {
+    min-width: 60px;
+  }
 }
 
 @media (max-width: 500px) {
@@ -273,8 +335,26 @@
     font-size: 13px;
   }
 
+  .navbar-links>a.navbar-staff-link {
+    min-width: 0;
+  }
+
   .navbar-profile-button {
     width: 34px;
     height: 34px;
+  }
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .navbar-brand,
+  .navbar-logo,
+  .navbar-links>a,
+  .navbar-profile-button,
+  .navbar-account-action,
+  .navbar-theme-thumb {
+    transition: none;
   }
 }

@@ -103,7 +103,7 @@ function CategoryForm({
   return (
     <dialog
       ref={dialogRef}
-      className="form-dialog"
+      className="dialog"
       aria-labelledby="category-form-title"
       onCancel={(event) => {
         event.preventDefault();
@@ -111,13 +111,13 @@ function CategoryForm({
       }}
     >
       <form
-        className="form-layout"
+        className="dialog-layout"
         onSubmit={handleSubmit}
       >
         {/* Header */}
-        <div className="form-header">
+        <div className="dialog-header">
           <div>
-            <span className="form-eyebrow">
+            <span className="dialog-eyebrow">
               INVENTORY
             </span>
 
@@ -136,7 +136,7 @@ function CategoryForm({
 
           <button
             type="button"
-            className="form-close"
+            className="dialog-close"
             onClick={handleClose}
             disabled={submitting}
             aria-label="Close category form"
@@ -146,7 +146,7 @@ function CategoryForm({
         </div>
 
         {/* Form body */}
-        <div className="form-body">
+        <div className="dialog-body">
           <div className="form-field">
             <label htmlFor="category-name">
               Category name *
@@ -197,7 +197,7 @@ function CategoryForm({
         </div>
 
         {/* Footer */}
-        <div className="form-footer">
+        <div className="dialog-footer">
           <button
             type="button"
             className="secondary-button"

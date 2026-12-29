@@ -4,6 +4,7 @@ import {
   Info,
   Eye,
   EyeOff,
+  LoaderCircle,
 } from "lucide-react";
 
 import Select from "../common/Select";
@@ -136,21 +137,21 @@ function StaffActionDialog({
   return (
     <dialog
       ref={dialogRef}
-      className="form-dialog"
+      className="dialog"
       onCancel={handleCancel}
       aria-labelledby="staff-action-title"
     >
       <form
-        className="form-layout"
+        className="dialog-layout"
         onSubmit={handleSubmit}
         autoComplete="off"
         aria-busy={submitting}
       >
         {/* Header */}
 
-        <div className="form-header">
+        <div className="dialog-header">
           <div>
-            <span className="form-eyebrow">
+            <span className="dialog-eyebrow">
               STAFF
             </span>
 
@@ -163,7 +164,7 @@ function StaffActionDialog({
 
           <button
             type="button"
-            className="form-close"
+            className="dialog-close"
             onClick={handleClose}
             disabled={submitting}
             aria-label="Close form"
@@ -174,7 +175,7 @@ function StaffActionDialog({
 
         {/* Scrollable form body */}
 
-        <div className="form-body">
+        <div className="dialog-body">
 
           {/* Selected staff account */}
 
@@ -379,7 +380,7 @@ function StaffActionDialog({
 
         {/* Fixed footer */}
 
-        <div className="form-footer">
+        <div className="dialog-footer">
           <button
             type="button"
             className="secondary-button"
@@ -397,6 +398,14 @@ function StaffActionDialog({
               (isChangingRole && role === account.role)
             }
           >
+            {submitting && (
+              <LoaderCircle
+                size={18}
+                className="is-spinning"
+                aria-hidden="true"
+              />
+            )}
+
             {submitting
               ? config.submittingLabel
               : config.confirmLabel}

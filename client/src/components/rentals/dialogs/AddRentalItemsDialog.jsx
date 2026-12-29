@@ -238,194 +238,194 @@ export default function AddRentalItemsDialog({
   return (
     <dialog
       ref={dialogRef}
-      className="
-        rental-dialog
-        rental-dialog-extra-wide
-        rental-add-items-dialog
-      "
+      className="dialog dialog-extra-wide rental-add-items-dialog"
       aria-labelledby="add-rental-items-title"
       onCancel={(event) => {
         event.preventDefault();
         handleClose();
       }}
     >
-      {/* Header */}
+      <div
+        className="dialog-layout"
+        aria-busy={submitting}
+      >
+        {/* Header */}
 
-      <div className="rental-dialog-header">
-        <div>
-          <h2 id="add-rental-items-title">
-            Add rental items
-          </h2>
+        <div className="dialog-header">
+          <div>
+            <span className="dialog-eyebrow">
+              RENTALS
+            </span>
 
-          <p>
-            {rental.rentalReference}
-            {" · "}
-            {rental.customerName}
-          </p>
+            <h2 id="add-rental-items-title">
+              Add rental items
+            </h2>
+
+            <p>
+              Select additional equipment to add to this rental.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            className="dialog-close"
+            aria-label="Close add items dialog"
+            disabled={submitting}
+            onClick={handleClose}
+          >
+            <X size={22} aria-hidden="true" />
+          </button>
         </div>
 
-        <button
-          type="button"
-          className="rental-dialog-close"
-          aria-label="Close add items dialog"
-          disabled={submitting}
-          onClick={handleClose}
-        >
-          <X size={20} />
-        </button>
-      </div>
+        {/* Content */}
 
-      {/* Content */}
-
-      <div className="rental-dialog-body">
-        <p className="rental-dialog-description">
-          Select additional equipment and reservation
-          dates to add to this rental. Existing rental
-          items will remain unchanged.
-        </p>
-
-        {!isEligible && (
-          <div className="rental-dialog-warning">
-            <AlertTriangle size={20} />
-
-            <span>
-              This rental is not currently eligible
-              for additional equipment.
-            </span>
-          </div>
-        )}
-
-        {loading ? (
-          <LoadingState message="Loading equipment..." />
-        ) : loadError ? (
-          <ErrorMessage
-            message={loadError}
-            onRetry={() =>
-              setRefreshKey((previous) => previous + 1)
-            }
-          />
-        ) : (
-          <>
-            {/* Reused equipment selector */}
-
-            <RentalEquipmentSelector
-              equipment={equipment}
-              draftItems={draftItems}
-              onAddItems={handleAddItems}
-              disabled={submitting || !isEligible}
-            />
-
-            {/* Reused draft items table */}
-
-            <RentalDraftItems
-              items={draftItems}
-              onRemoveItem={handleRemoveItem}
-              disabled={submitting}
-            />
-          </>
-        )}
-
-        {/* Invalid reservation dates */}
-
-        {draftItems.length > 0 &&
-          !validDraftItems && (
+        <div className="dialog-body">
+          {!isEligible && (
             <div className="rental-dialog-warning">
-              <AlertTriangle size={18} />
+              <AlertTriangle size={20} aria-hidden="true" />
 
               <span>
-                One or more reservation dates are
-                invalid. Remove those items and
-                select valid dates.
+                This rental is not currently eligible
+                for additional equipment.
               </span>
             </div>
           )}
 
-        {/* Updated rental cost estimate */}
-
-        <div className="rental-return-summary">
-          <h3>Updated rental cost estimate</h3>
-
-          <div className="rental-return-summary-row">
-            <span>Current rental cost</span>
-
-            <strong>
-              {formatCurrency(currentTotal)}
-            </strong>
-          </div>
-
-          <div className="rental-return-summary-row">
-            <span>Additional rental cost</span>
-
-            <strong className="rental-add-items-cost">
-              +{formatCurrency(additionalCost)}
-            </strong>
-          </div>
-
-          <div className="rental-return-summary-total">
-            <span>Estimated updated total</span>
-
-            <strong>
-              {formatCurrency(estimatedTotal)}
-            </strong>
-          </div>
-
-          <p>
-            Existing payments will remain unchanged.
-            The server will calculate the updated
-            rental total and outstanding balance.
-          </p>
-        </div>
-
-        {submitError && (
-          <div
-            className="rental-dialog-error"
-            role="alert"
-          >
-            {submitError}
-          </div>
-        )}
-      </div>
-
-      {/* Footer */}
-
-      <div className="rental-dialog-footer">
-        <span className="rental-inspection-progress">
-          {draftItems.length} new{" "}
-          {draftItems.length === 1 ? "item" : "items"}
-        </span>
-
-        <button
-          type="button"
-          className="secondary-button"
-          disabled={submitting}
-          onClick={handleClose}
-        >
-          Cancel
-        </button>
-
-        <button
-          type="button"
-          className="primary-button"
-          disabled={!canSubmit}
-          onClick={handleSubmit}
-        >
-          {submitting ? (
-            <LoaderCircle
-              size={17}
-              className="is-spinning"
+          {loading ? (
+            <LoadingState message="Loading equipment..." />
+          ) : loadError ? (
+            <ErrorMessage
+              message={loadError}
+              onRetry={() =>
+                setRefreshKey((previous) => previous + 1)
+              }
             />
           ) : (
-            <Plus size={17} />
+            <>
+              {/* Reused equipment selector */}
+
+              <RentalEquipmentSelector
+                equipment={equipment}
+                draftItems={draftItems}
+                onAddItems={handleAddItems}
+                disabled={submitting || !isEligible}
+              />
+
+              {/* Reused draft items table */}
+
+              <RentalDraftItems
+                items={draftItems}
+                onRemoveItem={handleRemoveItem}
+                disabled={submitting}
+              />
+            </>
           )}
 
-          {submitting
-            ? "Adding items..."
-            : `Add ${draftItems.length} ${
-                draftItems.length === 1
-                  ? "Item"
-                  : "Items"
+          {/* Invalid reservation dates */}
+
+          {draftItems.length > 0 &&
+            !validDraftItems && (
+              <div className="rental-dialog-warning">
+                <AlertTriangle size={18} aria-hidden="true" />
+
+                <span>
+                  One or more reservation dates are
+                  invalid. Remove those items and
+                  select valid dates.
+                </span>
+              </div>
+            )}
+
+          {/* Updated rental cost estimate */}
+
+          <div className="rental-return-summary">
+            <h3>Updated rental cost estimate</h3>
+
+            <div className="rental-return-summary-row">
+              <span>Current rental cost</span>
+
+              <strong>
+                {formatCurrency(currentTotal)}
+              </strong>
+            </div>
+
+            <div className="rental-return-summary-row">
+              <span>Additional rental cost</span>
+
+              <strong className="rental-add-items-cost">
+                +{formatCurrency(additionalCost)}
+              </strong>
+            </div>
+
+            <div className="rental-return-summary-total">
+              <span>Estimated updated total</span>
+
+              <strong>
+                {formatCurrency(estimatedTotal)}
+              </strong>
+            </div>
+
+            <p>
+              Existing payments will remain unchanged.
+              The server will calculate the updated
+              rental total and outstanding balance.
+            </p>
+          </div>
+
+          {submitError && (
+            <div
+              className="form-error"
+              role="alert"
+            >
+              {submitError}
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+
+        <div className="dialog-footer">
+          <span className="rental-inspection-progress">
+            {draftItems.length} new{" "}
+            {draftItems.length === 1 ? "item" : "items"}
+          </span>
+
+          <button
+            type="button"
+            className="secondary-button"
+            disabled={submitting}
+            onClick={handleClose}
+          >
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            className="primary-button"
+            disabled={!canSubmit}
+            onClick={handleSubmit}
+          >
+            {submitting ? (
+              <LoaderCircle
+                size={17}
+                className="is-spinning"
+                aria-hidden="true"
+              />
+            ) : (
+              <Plus
+                size={17}
+                aria-hidden="true"
+              />
+            )}
+
+            {submitting
+              ? "Adding items..."
+              : `Add ${draftItems.length} ${draftItems.length === 1
+                ? "item"
+                : "items"
               }`}
-        </button>
+          </button>
+        </div>
       </div>
     </dialog>
   );

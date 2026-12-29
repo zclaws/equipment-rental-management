@@ -1,4 +1,3 @@
-
 using Microsoft.EntityFrameworkCore;
 using server.Enums;
 using server.Models;
@@ -156,6 +155,13 @@ public partial class DemoSeedService
             today.AddDays(13),
             new[] { Unit("Hiking GPS") }));
 
+        rentals.Add(CreateReservedRental(
+            customers[16],
+            today.AddDays(5),
+            today.AddDays(8),
+            new[] { Unit("Paddleboard", 2) },
+            paymentFraction: 0.5m));
+
         // =========================
         // Reservations starting today
         // =========================
@@ -268,6 +274,13 @@ public partial class DemoSeedService
 
         rentals.Add(extendedRental);
 
+        rentals.Add(CreateActiveRental(
+            customers[14],
+            today.AddDays(-2),
+            today,
+            new[] { Unit("Life Jacket", 3) },
+            paymentFraction: 1m));
+
         // =========================
         // Rentals due today
         // =========================
@@ -296,20 +309,27 @@ public partial class DemoSeedService
 
         rentals.Add(CreateActiveRental(
             customers[12],
-            today.AddDays(-7),
-            today.AddDays(-2),
+            today.AddDays(-5),
+            today.AddDays(-1),
             new[] { Unit("Mountain Bike", 2) },
             paymentFraction: 1m));
 
         rentals.Add(CreateActiveRental(
             customers[13],
-            today.AddDays(-8),
-            today.AddDays(-3),
-            new[]
-            {
-                Unit("2-Person Tent", 3),
-                Unit("Sleeping Bag", 4)
-            },
+            today.AddDays(-6),
+            today.AddDays(-2),
+            new[] { Unit("2-Person Tent", 3) },
+            paymentFraction: 0.5m));
+
+        // =========================
+        // Missed pickup
+        // =========================
+
+        rentals.Add(CreateReservedRental(
+            customers[17],
+            today.AddDays(-1),
+            today.AddDays(2),
+            new[] { Unit("Life Jacket", 2) },
             paymentFraction: 0.5m));
 
         // =========================

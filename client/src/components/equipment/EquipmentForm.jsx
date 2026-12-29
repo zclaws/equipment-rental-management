@@ -307,19 +307,19 @@ function EquipmentForm({
   return (
     <dialog
       ref={dialogRef}
-      className="form-dialog"
+      className="dialog"
       onCancel={handleCancel}
       aria-labelledby="form-title"
     >
       <form
-        className="form-layout"
+        className="dialog-layout"
         onSubmit={handleSubmit}
       >
         {/* Header */}
 
-        <div className="form-header">
+        <div className="dialog-header">
           <div>
-            <span className="form-eyebrow">
+            <span className="dialog-eyebrow">
               INVENTORY
             </span>
 
@@ -338,7 +338,7 @@ function EquipmentForm({
 
           <button
             type="button"
-            className="form-close"
+            className="dialog-close"
             onClick={handleClose}
             disabled={busy}
             aria-label="Close form"
@@ -349,7 +349,7 @@ function EquipmentForm({
 
         {/* Scrollable form body */}
 
-        <div className="form-body">
+        <div className="dialog-body">
 
           {/* Equipment name */}
 
@@ -404,7 +404,7 @@ function EquipmentForm({
 
                 <button
                   type="button"
-                  className="form-close"
+                  className="dialog-close"
                   onClick={closeCategoryForm}
                   disabled={busy}
                   aria-label="Cancel category creation"
@@ -729,7 +729,7 @@ function EquipmentForm({
 
         {/* Fixed footer */}
 
-        <div className="form-footer">
+        <div className="dialog-footer">
           <button
             type="button"
             className="secondary-button"

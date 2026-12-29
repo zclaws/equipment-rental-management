@@ -98,10 +98,10 @@ export default function RescheduleRentalItemDialog({
 
   const newCost = validDates
     ? calculateEstimatedCost(
-        item.dailyPrice,
-        startDate,
-        dueDate
-      )
+      item.dailyPrice,
+      startDate,
+      dueDate
+    )
     : 0;
 
   const costDifference =
@@ -181,7 +181,7 @@ export default function RescheduleRentalItemDialog({
     } catch (err) {
       setError(
         err.message ||
-          "Failed to reschedule reservation."
+        "Failed to reschedule reservation."
       );
 
       submittingRef.current = false;
@@ -198,39 +198,50 @@ export default function RescheduleRentalItemDialog({
   return (
     <dialog
       ref={dialogRef}
-      className="rental-dialog"
+      className="dialog dialog-wide"
       aria-labelledby="reschedule-rental-item-title"
       onCancel={(event) => {
         event.preventDefault();
         handleClose();
       }}
     >
-      <form onSubmit={handleSubmit}>
+      <form
+        className="dialog-layout"
+        onSubmit={handleSubmit}
+        aria-busy={submitting}
+      >
         {/* Header */}
 
-        <div className="rental-dialog-header">
+        <div className="dialog-header">
           <div>
+            <span className="dialog-eyebrow">
+              RENTALS
+            </span>
+
             <h2 id="reschedule-rental-item-title">
               Reschedule reservation
             </h2>
 
-            <p>{rental.rentalReference}</p>
+            <p>
+              Select a new reservation period to reschedule
+              this rental item.
+            </p>
           </div>
 
           <button
             type="button"
-            className="rental-dialog-close"
+            className="dialog-close"
             aria-label="Close reschedule dialog"
             disabled={submitting}
             onClick={handleClose}
           >
-            <X size={20} />
+            <X size={22} aria-hidden="true" />
           </button>
         </div>
 
         {/* Content */}
 
-        <div className="rental-dialog-body">
+        <div className="dialog-body">
           {/* Equipment identity */}
 
           <div className="rental-dialog-equipment">
@@ -247,9 +258,8 @@ export default function RescheduleRentalItemDialog({
             </div>
 
             <span
-              className={`status-badge ${
-                item.displayStatus.toLowerCase()
-              }`}
+              className={`status-badge with-dot ${item.displayStatus.toLowerCase()
+                }`}
             >
               {item.displayStatus}
             </span>
@@ -319,8 +329,8 @@ export default function RescheduleRentalItemDialog({
 
           {/* New reservation dates */}
 
-          <div className="rental-dialog-date-grid">
-            <div className="rental-dialog-field">
+          <div className="form-grid">
+            <div className="form-field">
               <label htmlFor="reschedule-start-date">
                 New start date *
               </label>
@@ -340,7 +350,7 @@ export default function RescheduleRentalItemDialog({
               />
             </div>
 
-            <div className="rental-dialog-field">
+            <div className="form-field">
               <label htmlFor="reschedule-due-date">
                 New due date *
               </label>
@@ -430,9 +440,8 @@ export default function RescheduleRentalItemDialog({
                 }
               >
                 {validDates
-                  ? `${
-                      costDifference > 0 ? "+" : ""
-                    }${formatCurrency(costDifference)}`
+                  ? `${costDifference > 0 ? "+" : ""
+                  }${formatCurrency(costDifference)}`
                   : "—"}
               </strong>
             </div>
@@ -452,7 +461,7 @@ export default function RescheduleRentalItemDialog({
 
           {error && (
             <div
-              className="rental-dialog-error"
+              className="form-error"
               role="alert"
             >
               {error}
@@ -462,7 +471,7 @@ export default function RescheduleRentalItemDialog({
 
         {/* Footer */}
 
-        <div className="rental-dialog-footer">
+        <div className="dialog-footer">
           <button
             type="button"
             className="secondary-button"
@@ -481,9 +490,13 @@ export default function RescheduleRentalItemDialog({
               <LoaderCircle
                 size={17}
                 className="is-spinning"
+                aria-hidden="true"
               />
             ) : (
-              <CalendarDays size={17} />
+              <CalendarDays
+                size={17}
+                aria-hidden="true"
+              />
             )}
 
             {submitting

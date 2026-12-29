@@ -55,6 +55,20 @@
 }
 
 /* =========================
+   Compact table
+   ========================= */
+
+.data-table.compact-table th {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.data-table.compact-table td {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+/* =========================
    Table identity
    ========================= */
 
@@ -68,9 +82,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
+
   width: 42px;
   height: 42px;
   flex-shrink: 0;
+
   background: var(--icon-bg);
   color: var(--success);
   border-radius: 9px;
@@ -108,7 +124,63 @@
 
 .clickable-row {
   cursor: pointer;
-  transition: background 0.15s ease;
+
+  transition: background-color var(--theme-transition-duration) var(--theme-transition-timing);
+}
+
+.clickable-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* =========================
+   Table action buttons
+   ========================= */
+
+.table-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  flex-shrink: 0;
+
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+
+  text-decoration: none;
+  cursor: pointer;
+
+  transition:
+    color var(--theme-transition-duration) var(--theme-transition-timing),
+    transform var(--theme-transition-duration) var(--theme-transition-timing);
+}
+
+.table-action-button:hover:not(:disabled),
+.clickable-row:hover .table-action-button:not(:disabled) {
+  color: var(--accent);
+}
+
+.table-action-button:focus-visible {
+  color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.table-action-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Navigation chevron */
+
+.table-action-button.navigation-action:hover:not(:disabled),
+.clickable-row:hover .table-action-button.navigation-action:not(:disabled) {
+  transform: translateX(3px);
 }
 
 /* =========================
@@ -116,7 +188,7 @@
    ========================= */
 
 .table-content {
-  transition: opacity 0.2s ease;
+  transition: opacity var(--theme-transition-duration) var(--theme-transition-timing);
 }
 
 .table-content.is-loading {
@@ -129,8 +201,15 @@
    ========================= */
 
 @media (prefers-reduced-motion: reduce) {
+
   .clickable-row,
-  .table-content {
+  .table-content,
+  .table-action-button {
     transition: none;
+  }
+
+  .table-action-button.navigation-action:hover:not(:disabled),
+  .clickable-row:hover .table-action-button.navigation-action:not(:disabled) {
+    transform: none;
   }
 }

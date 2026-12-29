@@ -34,7 +34,7 @@ export default function RentalsPage() {
 
   // Search and filters
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("Active");
   const [rentalActivityFilter, setRentalActivityFilter] =
     useState("all");
   const [paymentStatusFilter, setPaymentStatusFilter] =
@@ -43,8 +43,11 @@ export default function RentalsPage() {
   const debouncedSearch = useDebounce(search, 300);
 
   // Sorting
-  const [sortBy, setSortBy] = useState("createdAt");
-  const [sortDescending, setSortDescending] = useState(true);
+  const [sortBy, setSortBy] =
+    useState("rentalActivity");
+
+  const [sortDescending, setSortDescending] =
+    useState(true);
 
   // Pagination
   const [page, setPage] = useState(1);
@@ -244,7 +247,7 @@ export default function RentalsPage() {
 
   const hasFilters =
     search.trim() !== "" ||
-    statusFilter !== "all" ||
+    statusFilter !== "Active" ||
     rentalActivityFilter !== "all" ||
     paymentStatusFilter !== "all";
 
@@ -254,7 +257,7 @@ export default function RentalsPage() {
     prepareTableRequest();
 
     setSearch("");
-    setStatusFilter("all");
+    setStatusFilter("Active");
     setRentalActivityFilter("all");
     setPaymentStatusFilter("all");
 
@@ -269,12 +272,17 @@ export default function RentalsPage() {
     prepareTableRequest();
 
     if (sortBy === field) {
+      // Reverse the current sorting direction
       setSortDescending((previous) => !previous);
     } else {
+      // Select a new sorting field
       setSortBy(field);
-      setSortDescending(field === "createdAt");
+
+      // Customer names default to ascending
+      setSortDescending(field !== "customerName");
     }
 
+    // Return to the first page
     setPage(1);
   }
 
@@ -422,18 +430,22 @@ export default function RentalsPage() {
         {/* Rental table */}
         {hasTableLoaded && (
           <div
-            className={`table-content ${
-              tableLoading || tableError ? "is-loading" : ""
-            }`}
+            className={`table-content ${tableLoading || tableError ? "is-loading" : ""
+              }`}
             inert={Boolean(tableLoading || tableError)}
           >
             <RentalTable
               rentals={rentals}
               hasFilters={hasFilters}
+              statusFilter={statusFilter}
+              search={search}
+              rentalActivityFilter={rentalActivityFilter}
+              paymentStatusFilter={paymentStatusFilter}
               sortBy={sortBy}
               sortDescending={sortDescending}
               onSort={handleSort}
               onReset={handleResetFilters}
+              onViewAll={() => handleStatusChange("all")}
             />
 
             {pagination.totalCount > 0 && (

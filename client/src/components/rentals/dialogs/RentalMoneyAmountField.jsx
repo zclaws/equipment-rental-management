@@ -12,7 +12,7 @@ export default function RentalMoneyAmountField({
   onAmountChange,
   disabled = false,
   label = "Payment amount",
-  shortcutLabel = "Pay Full Balance",
+  shortcutLabel = "Pay full balance",
 }) {
   const isValid =
     isValidPaymentAmount(
@@ -24,10 +24,10 @@ export default function RentalMoneyAmountField({
     amount !== "" && !isValid;
 
   return (
-    <div className="rental-dialog-field">
+    <div className="form-field">
       <div className="rental-money-field-heading">
         <label htmlFor="rental-money-amount">
-          {label} (CAD) *
+          {label} *
         </label>
 
         <button
@@ -47,9 +47,8 @@ export default function RentalMoneyAmountField({
       </div>
 
       <div
-        className={`rental-money-input ${
-          showError ? "invalid" : ""
-        }`}
+        className={`rental-money-input ${showError ? "invalid" : ""
+          }`}
       >
         <span>$</span>
 
@@ -63,6 +62,7 @@ export default function RentalMoneyAmountField({
           required
           disabled={disabled}
           aria-invalid={showError}
+          aria-describedby="rental-money-amount-hint"
           onChange={(event) =>
             onAmountChange(event.target.value)
           }
@@ -72,13 +72,19 @@ export default function RentalMoneyAmountField({
       </div>
 
       {showError ? (
-        <span className="rental-dialog-field-error">
+        <span
+          id="rental-money-amount-hint"
+          className="form-field-error"
+        >
           Enter an amount between $0.01 and{" "}
           {formatCurrency(maximumAmount)} with
           no more than two decimal places.
         </span>
       ) : (
-        <span className="rental-money-field-hint">
+        <span
+          id="rental-money-amount-hint"
+          className="form-hint"
+        >
           Maximum amount:{" "}
           {formatCurrency(maximumAmount)}
         </span>

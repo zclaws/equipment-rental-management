@@ -98,15 +98,3 @@
   font-size: 13px;
   overflow-wrap: anywhere;
 }
-
-/* =========================
-   Staff table overflow
-   ========================= */
-
-.staff-table-wrapper {
-  overflow: visible;
-}
-
-.staff-table-wrapper .data-table {
-  min-width: 0;
-}

@@ -13,14 +13,57 @@ import { formatCurrency } from "../../utils/formatCurrency";
 export default function RentalTable({
   rentals,
   hasFilters,
+  statusFilter,
+  search,
+  rentalActivityFilter,
+  paymentStatusFilter,
   sortBy,
   sortDescending,
   onSort,
   onReset,
+  onViewAll,
 }) {
   const navigate = useNavigate();
 
-  if (rentals.length === 0 && !hasFilters) {
+  const columns = [
+    {
+      label: "Rental",
+      field: "rentalReference",
+    },
+    {
+      label: "Customer",
+      field: "customerName",
+    },
+    {
+      label: "Items",
+      field: "totalItems",
+    },
+    {
+      label: "Status",
+      field: "status",
+    },
+    {
+      label: "Activity",
+      field: "rentalActivity",
+    },
+    {
+      label: "Total Cost",
+      field: "totalCost",
+    },
+    {
+      label: "Payment Status",
+      field: "paymentStatus",
+    },
+  ];
+
+  const isUnfiltered =
+    search.trim() === "" &&
+    statusFilter === "all" &&
+    rentalActivityFilter === "all" &&
+    paymentStatusFilter === "all";
+
+  // No rental records exist.
+  if (rentals.length === 0 && isUnfiltered) {
     return (
       <EmptyState
         icon={ClipboardList}
@@ -39,6 +82,27 @@ export default function RentalTable({
     );
   }
 
+  // No active rentals under the default filters.
+  if (rentals.length === 0 && !hasFilters) {
+    return (
+      <EmptyState
+        icon={ClipboardList}
+        title="No active rentals"
+        description="There are currently no active rental records."
+        action={
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={onViewAll}
+          >
+            View all rentals
+          </button>
+        }
+      />
+    );
+  }
+
+  // No results matching the selected filters.
   if (rentals.length === 0) {
     return (
       <EmptyState
@@ -63,25 +127,16 @@ export default function RentalTable({
       <table className="data-table">
         <thead>
           <tr>
-            <SortableTableHeader
-              label="Rental"
-              field="createdAt"
-              sortBy={sortBy}
-              sortDescending={sortDescending}
-              onSort={onSort}
-            />
-
-            <th scope="col">Customer</th>
-
-            <th scope="col">Items</th>
-
-            <th scope="col">Status</th>
-
-            <th scope="col">Activity</th>
-
-            <th scope="col">Total Cost</th>
-
-            <th scope="col">Payment Status</th>
+            {columns.map((column) => (
+              <SortableTableHeader
+                key={column.field}
+                label={column.label}
+                field={column.field}
+                sortBy={sortBy}
+                sortDescending={sortDescending}
+                onSort={onSort}
+              />
+            ))}
           </tr>
         </thead>
 
@@ -123,11 +178,10 @@ export default function RentalTable({
               {/* Customer */}
               <td>
                 <span
-                  className={`rental-customer-name ${
-                    !rental.isCustomerActive
-                      ? "restricted"
-                      : ""
-                  }`}
+                  className={`rental-customer-name ${!rental.isCustomerActive
+                    ? "restricted"
+                    : ""
+                    }`}
                   title={
                     !rental.isCustomerActive
                       ? "Customer is restricted"

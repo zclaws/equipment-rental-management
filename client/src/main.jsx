@@ -6,8 +6,9 @@ import './index.css'
 import "./styles/statistics.css";
 import "./styles/buttons.css";
 import "./styles/tables.css";
-import "./styles/badges.css"
+import "./styles/badges.css";
 import "./styles/panels.css";
+import "./styles/dialogs.css";
 import "./styles/forms.css";
 import "./styles/feedback.css";
 import "./styles/filters.css";

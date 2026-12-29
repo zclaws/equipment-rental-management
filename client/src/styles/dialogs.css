@@ -1,0 +1,182 @@
+/* =========================
+   Dialog container
+   ========================= */
+
+.dialog {
+  width: min(520px, calc(100% - 32px));
+  max-height: calc(100dvh - 48px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+}
+
+.dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+/* =========================
+   Dialog sizes
+   ========================= */
+
+.dialog-wide {
+  width: min(720px, calc(100% - 32px));
+}
+
+.dialog-extra-wide {
+  width: min(1000px, calc(100% - 32px));
+}
+
+/* =========================
+   Dialog layout
+   ========================= */
+
+.dialog-layout {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 50px);
+  overflow: hidden;
+}
+
+/* =========================
+   Dialog header
+   ========================= */
+
+.dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-shrink: 0;
+  gap: 16px;
+  padding: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dialog-header h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.dialog-header p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.dialog-eyebrow {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+/* =========================
+   Dialog close button
+   ========================= */
+
+.dialog-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 5px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.dialog-close:hover:not(:disabled) {
+  background: var(--neutral-bg);
+}
+
+.dialog-close:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =========================
+   Scrollable dialog body
+   ========================= */
+
+.dialog-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 18px;
+  padding: 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.dialog-body>* {
+  flex-shrink: 0;
+}
+
+/* =========================
+   Dialog footer
+   ========================= */
+
+.dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 18px 24px;
+  border-top: 1px solid var(--border);
+}
+
+.dialog-footer .primary-button,
+.dialog-footer .secondary-button {
+  padding: 11px 18px;
+}
+
+.dialog-footer .secondary-button {
+  color: var(--text);
+}
+
+/* =========================
+   Disabled controls
+   ========================= */
+
+.dialog-layout button:disabled,
+.dialog-layout input:disabled,
+.dialog-layout textarea:disabled,
+.dialog-layout select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =========================
+   Responsive layout
+   ========================= */
+
+@media (max-width: 480px) {
+
+  .dialog-header,
+  .dialog-body {
+    padding: 18px;
+  }
+
+  .dialog-footer {
+    padding: 16px 18px;
+  }
+
+  .dialog-footer button {
+    flex: 1;
+  }
+}

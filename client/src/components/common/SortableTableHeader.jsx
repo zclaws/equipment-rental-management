@@ -14,17 +14,12 @@ function SortableTableHeader({
   onSort
 }) {
   const isSorted = sortBy === field;
-  const isNameColumn = field === "name";
 
   const SortIcon = !isSorted
     ? ArrowUpDown
-    : isNameColumn
-      ? sortDescending
-        ? ArrowUp
-        : ArrowDown
-      : sortDescending
-        ? ArrowDown
-        : ArrowUp;
+    : sortDescending
+      ? ArrowUp
+      : ArrowDown;
 
   return (
     <th

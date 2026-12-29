@@ -31,7 +31,7 @@ export default function StaffPage() {
   // Search and filters.
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("active");
 
   // Sorting.
   const [sortBy, setSortBy] = useState("name");
@@ -100,6 +100,7 @@ export default function StaffPage() {
   function handleRefresh() {
     setLoading(true);
     setError("");
+    setPage(1);
 
     setRefreshKey((previous) => previous + 1);
   }
@@ -150,7 +151,7 @@ export default function StaffPage() {
   function handleResetFilters() {
     setSearch("");
     setRoleFilter("all");
-    setStatusFilter("all");
+    setStatusFilter("active");
     setPage(1);
   }
 
@@ -528,6 +529,10 @@ export default function StaffPage() {
                 onSort={handleSort}
                 onReset={handleResetFilters}
                 onSelectAction={handleSelectAction}
+                search={search}
+                roleFilter={roleFilter}
+                statusFilter={statusFilter}
+                onViewAll={() => handleStatusFilterChange("all")}
               />
               {totalCount > 0 && (
                 <Pagination

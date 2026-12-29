@@ -36,10 +36,13 @@ export default function RentalFinancialSummary({
 
   if (!summary) {
     return (
-      <section className="rental-details-panel">
-        <h2>Financial summary</h2>
-
-        <p>Financial information is unavailable.</p>
+      <section className="rental-details-panel rental-financial-panel">
+        <div className="rental-details-section-heading">
+          <div>
+            <h2>Financial summary</h2>
+            <p>Financial information is unavailable.</p>
+          </div>
+        </div>
       </section>
     );
   }
@@ -64,7 +67,7 @@ export default function RentalFinancialSummary({
             {summary.isFinalized
               ? "Finalized costs"
               : "Estimated costs"}
-            {" · "}
+            {" · As of "}
             {formatRentalDate(summary.calculatedAsOf)}
           </p>
         </div>
@@ -122,9 +125,8 @@ export default function RentalFinancialSummary({
       {/* Outstanding balance */}
 
       <div
-        className={`rental-financial-balance ${
-          hasOutstandingBalance ? "outstanding" : "settled"
-        }`}
+        className={`rental-financial-balance ${hasOutstandingBalance ? "outstanding" : "settled"
+          }`}
       >
         <span>Outstanding balance</span>
 
@@ -180,7 +182,7 @@ export default function RentalFinancialSummary({
         onClick={() => onRecordPayment?.()}
       >
         <Wallet size={18} aria-hidden="true" />
-        Record Payment
+        Record payment
       </button>
     </section>
   );

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 
 import RentalDetailsHeader from "../../components/rentals/RentalDetailsHeader";
@@ -56,7 +56,6 @@ const OPERATION_SUCCESS_MESSAGES = {
 
 export default function RentalDetailsPage() {
   const { id } = useParams();
-  const navigate = useNavigate();
 
   const rentalId = Number(id);
 
@@ -227,14 +226,13 @@ export default function RentalDetailsPage() {
     return (
       <main className="management-page rental-details-page">
         <div className="rental-details-navigation">
-          <button
-            type="button"
-            className="secondary-button"
-            onClick={() => navigate("/rentals")}
+          <Link
+            to="/rentals"
+            className="back-link"
           >
-            <ArrowLeft size={18} aria-hidden="true" />
-            Back to Rentals
-          </button>
+            <ArrowLeft size={17} />
+            Back to rentals
+          </Link>
         </div>
 
         {loading ? (
@@ -296,12 +294,6 @@ export default function RentalDetailsPage() {
           rental={currentRental}
         />
 
-        {/* Customer information */}
-
-        <RentalCustomerInformation
-          rental={currentRental}
-        />
-
         {/* Rental items */}
 
         <RentalItemsTable
@@ -335,6 +327,12 @@ export default function RentalDetailsPage() {
           rental={currentRental}
           disabled={refreshing || Boolean(error)}
           onEdit={() => openDialog("editNotes")}
+        />
+
+        {/* Customer information */}
+
+        <RentalCustomerInformation
+          rental={currentRental}
         />
 
         {/* Financial summary and payment history */}

@@ -1,6 +1,5 @@
-import {
-  RENTAL_CANCELLATION_REASONS,
-} from "../../../utils/rentalUtils";
+import Select from "../../common/Select";
+import { RENTAL_CANCELLATION_REASONS } from "../../../utils/rentalUtils";
 
 const MAX_NOTES_LENGTH = 1000;
 
@@ -15,38 +14,20 @@ export default function RentalCancellationFields({
 
   return (
     <>
-      <div className="rental-dialog-field">
-        <label htmlFor="cancellation-reason">
-          Cancellation reason *
-        </label>
+      <div className="form-field">
+        <label>Cancellation reason *</label>
 
-        <select
-          id="cancellation-reason"
+        <Select
+          aria-label="Cancellation reason"
           value={reason}
-          required
+          options={RENTAL_CANCELLATION_REASONS}
+          placeholder="Select a cancellation reason"
           disabled={disabled}
-          onChange={(event) =>
-            onReasonChange(event.target.value)
-          }
-        >
-          <option value="">
-            Select a cancellation reason
-          </option>
-
-          {RENTAL_CANCELLATION_REASONS.map(
-            (option) => (
-              <option
-                key={option.value}
-                value={option.value}
-              >
-                {option.label}
-              </option>
-            )
-          )}
-        </select>
+          onValueChange={onReasonChange}
+        />
       </div>
 
-      <div className="rental-dialog-field">
+      <div className="form-field">
         <label htmlFor="cancellation-notes">
           Cancellation notes{" "}
           {requiresNotes ? "*" : "(optional)"}
@@ -69,12 +50,12 @@ export default function RentalCancellationFields({
           }
         />
 
-        <span className="rental-dialog-counter">
-          {notes.length}/{MAX_NOTES_LENGTH}
+        <span className="form-character-count">
+          {notes.length} / {MAX_NOTES_LENGTH}
         </span>
 
         {requiresNotes && !notes.trim() && (
-          <span className="rental-dialog-field-error">
+          <span className="form-field-error">
             Cancellation notes are required when
             selecting Other.
           </span>

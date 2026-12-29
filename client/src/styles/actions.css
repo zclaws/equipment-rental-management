@@ -8,6 +8,38 @@
 }
 
 /* =========================
+   Action menu trigger
+   ========================= */
+
+.action-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    background-color var(--theme-transition-duration) var(--theme-transition-timing),
+    color var(--theme-transition-duration) var(--theme-transition-timing);
+}
+
+.action-menu-trigger:hover:not(:disabled),
+.action-menu-trigger[aria-expanded="true"] {
+  background: var(--neutral-bg);
+  color: var(--text);
+}
+
+.action-menu-trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* =========================
    Dropdown
    ========================= */
 
@@ -52,11 +84,18 @@
   text-align: left;
   white-space: nowrap;
 
-  transition: background 0.15s ease;
+  cursor: pointer;
+
+  transition: background-color var(--theme-transition-duration) var(--theme-transition-timing);
 }
 
 .action-menu-item:hover:not(:disabled) {
   background: var(--background);
+}
+
+.action-menu-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 /* =========================
@@ -94,19 +133,10 @@
    ========================= */
 
 .action-menu-item:disabled,
+.action-menu-trigger:disabled,
 .action-menu > button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
-}
-
-/* =========================
-   Reduced motion
-   ========================= */
-
-@media (prefers-reduced-motion: reduce) {
-  .action-menu-item {
-    transition: none;
-  }
 }
 
 /* =========================
@@ -129,4 +159,15 @@
 
 .action-menu-portal .action-menu-item {
   white-space: normal;
+}
+
+/* =========================
+   Reduced motion
+   ========================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .action-menu-trigger,
+  .action-menu-item {
+    transition: none;
+  }
 }

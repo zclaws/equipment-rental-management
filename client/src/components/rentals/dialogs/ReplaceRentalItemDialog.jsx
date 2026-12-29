@@ -125,7 +125,7 @@ export default function ReplaceRentalItemDialog({
 
           setLoadError(
             err.message ||
-              "Failed to load replacement units."
+            "Failed to load replacement units."
           );
         }
       } finally {
@@ -202,7 +202,7 @@ export default function ReplaceRentalItemDialog({
     } catch (err) {
       setSubmitError(
         err.message ||
-          "Failed to replace equipment unit."
+        "Failed to replace equipment unit."
       );
 
       submittingRef.current = false;
@@ -219,46 +219,50 @@ export default function ReplaceRentalItemDialog({
   return (
     <dialog
       ref={dialogRef}
-      className="rental-dialog rental-dialog-wide"
+      className="dialog dialog-wide"
       aria-labelledby="replace-rental-item-title"
       onCancel={(event) => {
         event.preventDefault();
         handleClose();
       }}
     >
-      <form onSubmit={handleSubmit}>
+      <form
+        className="dialog-layout"
+        onSubmit={handleSubmit}
+        aria-busy={submitting}
+      >
         {/* Header */}
 
-        <div className="rental-dialog-header">
+        <div className="dialog-header">
           <div>
+            <span className="dialog-eyebrow">
+              RENTALS
+            </span>
+
             <h2 id="replace-rental-item-title">
               Replace equipment unit
             </h2>
 
-            <p>{rental.rentalReference}</p>
+            <p>
+              Select another available unit of the same
+              equipment type.
+            </p>
           </div>
 
           <button
             type="button"
-            className="rental-dialog-close"
+            className="dialog-close"
             aria-label="Close replacement dialog"
             disabled={submitting}
             onClick={handleClose}
           >
-            <X size={20} />
+            <X size={22} aria-hidden="true" />
           </button>
         </div>
 
         {/* Content */}
 
-        <div className="rental-dialog-body">
-          <p className="rental-dialog-description">
-            Select another available physical unit
-            of the same equipment type. Reservation
-            dates and the original rental price will
-            remain unchanged.
-          </p>
-
+        <div className="dialog-body">
           {/* Current equipment */}
 
           <div className="rental-dialog-equipment">
@@ -275,10 +279,8 @@ export default function ReplaceRentalItemDialog({
             </div>
 
             <span
-              className={`status-badge ${
-                item.equipmentUnitStatus?.toLowerCase()
-                ?? "none"
-              }`}
+              className={`status-badge with-dot ${item.equipmentUnitStatus?.toLowerCase() ?? "none"
+                }`}
             >
               {item.equipmentUnitStatus ?? "Unknown"}
             </span>
@@ -353,15 +355,14 @@ export default function ReplaceRentalItemDialog({
                 className="secondary-button"
                 disabled={loading || submitting}
                 onClick={handleRefresh}
+                aria-label="Refresh available replacement units"
+                title="Refresh available replacement units"
               >
                 <RefreshCw
-                  size={16}
-                  className={
-                    loading ? "is-spinning" : ""
-                  }
+                  size={18}
+                  className={loading ? "is-spinning" : ""}
+                  aria-hidden="true"
                 />
-
-                Refresh
               </button>
             </div>
 
@@ -389,11 +390,10 @@ export default function ReplaceRentalItemDialog({
                 {availableUnits.map((unit) => (
                   <label
                     key={unit.id}
-                    className={`rental-replacement-option ${
-                      selectedUnitId === unit.id
-                        ? "selected"
-                        : ""
-                    }`}
+                    className={`rental-replacement-option ${selectedUnitId === unit.id
+                      ? "selected"
+                      : ""
+                      }`}
                   >
                     <input
                       type="radio"
@@ -420,17 +420,15 @@ export default function ReplaceRentalItemDialog({
 
                     <div className="rental-replacement-badges">
                       <span
-                        className={`status-badge ${
-                          unit.condition.toLowerCase()
-                        }`}
+                        className={`status-badge with-dot ${unit.condition.toLowerCase()
+                          }`}
                       >
                         {unit.condition}
                       </span>
 
                       <span
-                        className={`status-badge ${
-                          unit.status.toLowerCase()
-                        }`}
+                        className={`status-badge with-dot ${unit.status.toLowerCase()
+                          }`}
                       >
                         {unit.status}
                       </span>
@@ -474,7 +472,7 @@ export default function ReplaceRentalItemDialog({
 
           {submitError && (
             <div
-              className="rental-dialog-error"
+              className="form-error"
               role="alert"
             >
               {submitError}
@@ -484,7 +482,7 @@ export default function ReplaceRentalItemDialog({
 
         {/* Footer */}
 
-        <div className="rental-dialog-footer">
+        <div className="dialog-footer">
           <button
             type="button"
             className="secondary-button"
@@ -503,14 +501,17 @@ export default function ReplaceRentalItemDialog({
               <LoaderCircle
                 size={17}
                 className="is-spinning"
+                aria-hidden="true"
               />
             ) : (
-              <ArrowLeftRight size={17} />
+              <ArrowLeftRight
+                size={17}
+                aria-hidden="true"
+              />
             )}
-
             {submitting
               ? "Replacing..."
-              : "Replace Unit"}
+              : "Replace unit"}
           </button>
         </div>
       </form>

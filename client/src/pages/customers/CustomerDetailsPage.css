@@ -28,7 +28,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 22px 0;
+  padding: 18px 0;
 }
 
 .customer-management-row+.customer-management-row {
@@ -169,38 +169,50 @@
 .customer-rental-id-badge {
   display: inline-flex;
   align-items: center;
-  padding: 5px 8px;
+  padding: 3px 7px;
   border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--icon-bg);
-  color: var(--success);
+  border-radius: 5px;
+  background: var(--background);
+  color: var(--text-secondary);
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
 }
 
-/* Rental item counts */
+/* Created timestamp */
 
-.customer-rental-summary-counts {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 0;
-  font-size: 13px;
+.customer-current-rental-created {
+  margin: 0;
   color: var(--text-secondary);
+  font-size: 12px;
 }
 
-.customer-rental-summary-counts strong {
-  font-weight: 600;
-  color: var(--text);
-}
+/* View rental details link */
 
-.customer-rental-summary-counts .meta-dot {
-  width: 3px;
-  height: 3px;
+.customer-view-rental-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   flex-shrink: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.customer-view-rental-link:hover {
+  color: var(--accent);
+}
+
+.customer-view-rental-link svg {
+  flex-shrink: 0;
+}
+
+.customer-view-rental-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 3px;
 }
 
 /* =========================
@@ -339,13 +351,6 @@
     gap: 8px;
   }
 
-  .customer-rental-summary-counts {
-    justify-content: flex-start;
-    margin-top: 0;
-    font-size: 11px;
-    gap: 6px;
-  }
-
   /* Rental history */
 
   .customer-rental-history-header {
@@ -388,110 +393,9 @@
 
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  min-width: 0;
-  padding: 20px 0 24px;
-}
-
-.customer-current-rental-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 0 var(--rental-content-padding);
-}
-
-.customer-current-rental-meta>span {
-  color: var(--text-secondary);
-  font-size: 12px;
-}
-
-.customer-view-rental-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  text-decoration: none;
-}
-
-.customer-rental-id-badge {
-  text-decoration: none;
-}
-
-.customer-rental-id-badge:hover {
-  text-decoration: underline;
-}
-
-/* =========================
-   Current rental statistics
-   ========================= */
-
-.customer-current-rental-statistics {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 12px;
-  padding: 0 var(--rental-content-padding);
-}
-
-.customer-current-rental-stat {
-  display: flex;
-  flex-direction: column;
   gap: 12px;
   min-width: 0;
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: var(--surface);
-}
-
-.customer-current-rental-stat-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-.customer-current-rental-stat-header>span {
-  color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.customer-current-rental-stat>strong {
-  color: var(--text);
-  font-size: 25px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.customer-current-rental-stat-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 29px;
-  height: 29px;
-  border-radius: 7px;
-  background: var(--neutral-bg);
-  color: var(--text-secondary);
-}
-
-.customer-current-rental-stat-icon.reserved {
-  background: var(--warning-bg);
-  color: var(--warning);
-}
-
-.customer-current-rental-stat-icon.expired,
-.customer-current-rental-stat-icon.overdue {
-  background: var(--danger-bg);
-  color: var(--danger);
-}
-
-.customer-current-rental-stat-icon.borrowing,
-.customer-current-rental-stat-icon.returned {
-  background: var(--success-bg);
-  color: var(--success);
+  padding: 12px 0 24px;
 }
 
 /* =========================
@@ -504,6 +408,11 @@
   gap: 14px;
   padding-top: 18px;
   border-top: 1px solid var(--border);
+}
+
+.customer-current-rental-content>.customer-current-rental-section:first-child {
+  padding-top: 0;
+  border-top: none;
 }
 
 .customer-current-rental-section-heading {
@@ -535,7 +444,7 @@
   align-items: flex-start;
   gap: 10px;
   margin: 0 var(--rental-content-padding);
-  padding: 12px 14px;
+  padding: 8px 14px;
   border-radius: 8px;
   background: var(--warning-bg);
   color: var(--warning);
@@ -549,18 +458,19 @@
 .customer-current-rental-warning>div {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .customer-current-rental-warning strong {
   font-size: 13px;
   font-weight: 600;
+  line-height: 1.4;
 }
 
 .customer-current-rental-warning p {
   margin: 0;
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 1.4;
 }
 
 /* =========================
@@ -571,18 +481,15 @@
   display: grid;
   grid-template-columns:
     repeat(auto-fit, minmax(150px, 1fr));
-  gap: 12px;
+  gap: 20px;
   padding: 0 var(--rental-content-padding);
 }
 
 .customer-current-rental-financial-item {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
+  gap: 6px;
+  min-width: 0;
 }
 
 .customer-current-rental-financial-item>span {
@@ -617,20 +524,25 @@
    Responsive layout
    ========================= */
 
-@media (max-width: 1200px) {
-  .customer-current-rental-statistics {
-    grid-template-columns:
-      repeat(3, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 600px) {
   .customer-current-rental .customer-current-rental-content {
     --rental-content-padding: 16px;
 
-    gap: 16px;
-    padding-top: 16px;
+    gap: 10px;
+    padding-top: 10px;
     padding-bottom: 18px;
+  }
+
+  .customer-current-rental-financial-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@media (max-width: 380px) {
+  .customer-current-rental-financial-grid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -752,31 +664,75 @@
 .customer-eligibility-section {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding-bottom: 20px;
+  gap: 12px;
+  padding: 18px 0;
   border-bottom: 1px solid var(--border);
+}
+
+.customer-eligibility-section>[hidden] {
+  display: none;
 }
 
 .customer-eligibility-heading {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
+  gap: 16px;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
-.customer-eligibility-heading h3 {
-  margin: 0 0 5px;
-  color: var(--text);
+.customer-eligibility-heading-text {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+
+.customer-eligibility-title {
   font-size: 14px;
   font-weight: 600;
+  color: var(--text);
 }
 
-.customer-eligibility-heading p {
-  margin: 0;
-  color: var(--text-secondary);
+.customer-eligibility-description {
   font-size: 13px;
   line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.customer-eligibility-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.customer-eligibility-chevron {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  transition: transform 0.2s ease;
+}
+
+.customer-eligibility-chevron.expanded {
+  transform: rotate(180deg);
+}
+
+.customer-eligibility-heading:hover .customer-eligibility-title {
+  color: var(--accent);
+}
+
+.customer-eligibility-heading:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 5px;
+  border-radius: 4px;
 }
 
 .customer-eligibility-content {
@@ -787,6 +743,27 @@
 
 .customer-eligibility-content.is-loading {
   opacity: 0.6;
+}
+
+/* Collapsed restriction summary */
+
+.customer-eligibility-collapsed-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--warning);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.customer-eligibility-collapsed-notice>svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.customer-eligibility-more-reasons {
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 /* =========================
@@ -951,5 +928,27 @@
   .customer-details-statistics {
     grid-template-columns:
       repeat(2, minmax(0, 1fr));
+  }
+
+  .customer-eligibility-section {
+    padding: 16px 0;
+  }
+
+  .customer-eligibility-heading {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .customer-eligibility-heading-text {
+    flex-basis: 100%;
+  }
+
+  .customer-eligibility-heading-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .customer-management-row {
+    padding: 16px 0;
   }
 }

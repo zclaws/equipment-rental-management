@@ -35,27 +35,6 @@
   white-space: nowrap;
 }
 
-/* Equipment details button */
-
-.equipment-details-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: color 0.15s ease, transform 0.15s ease;
-}
-
-.clickable-row:hover .equipment-details-button {
-  color: var(--accent);
-  transform: translateX(3px);
-}
-
 /* =========================
    Availability
    ========================= */
@@ -68,7 +47,7 @@
   max-width: 150px;
 }
 
-.equipment-availability > span {
+.equipment-availability>span {
   color: var(--text-secondary);
   font-size: 13px;
   white-space: nowrap;
@@ -130,12 +109,7 @@
    ========================= */
 
 @media (prefers-reduced-motion: reduce) {
-  .equipment-details-button,
   .equipment-availability-segment {
     transition: none;
-  }
-
-  .clickable-row:hover .equipment-details-button {
-    transform: none;
   }
 }

@@ -151,20 +151,20 @@ function CustomerForm({
   return (
     <dialog
       ref={dialogRef}
-      className="form-dialog"
+      className="dialog"
       onCancel={handleCancel}
       aria-labelledby="customer-form-title"
     >
       <form
-        className="form-layout"
+        className="dialog-layout"
         onSubmit={handleSubmit}
         autoComplete="off"
       >
         {/* Header */}
 
-        <div className="form-header">
+        <div className="dialog-header">
           <div>
-            <span className="form-eyebrow">
+            <span className="dialog-eyebrow">
               CUSTOMERS
             </span>
 
@@ -183,7 +183,7 @@ function CustomerForm({
 
           <button
             type="button"
-            className="form-close"
+            className="dialog-close"
             onClick={handleClose}
             disabled={submitting}
             aria-label="Close form"
@@ -194,7 +194,7 @@ function CustomerForm({
 
         {/* Scrollable form body */}
 
-        <div className="form-body">
+        <div className="dialog-body">
 
           {/* Customer name */}
 
@@ -343,7 +343,7 @@ function CustomerForm({
 
         {/* Fixed footer */}
 
-        <div className="form-footer">
+        <div className="dialog-footer">
           <button
             type="button"
             className="secondary-button"

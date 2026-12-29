@@ -2,11 +2,11 @@ import {
   ArrowLeft,
   RefreshCw,
   Plus,
-  Pencil,
   XCircle,
+  ClipboardList,
 } from "lucide-react";
 
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 import RentalStatusBadge from "./RentalStatusBadge";
 import RentalActivityBadge from "./RentalActivityBadge";
@@ -23,11 +23,8 @@ export default function RentalDetailsHeader({
   disabled = false,
   onRefresh,
   onAddItems,
-  onEditNotes,
   onCancelRental,
 }) {
-  const navigate = useNavigate();
-
   const isActive = rental.status === "Active";
 
   const canAddItems =
@@ -43,102 +40,99 @@ export default function RentalDetailsHeader({
       {/* Navigation */}
 
       <div className="rental-details-navigation">
-        <button
-          type="button"
-          className="secondary-button"
-          onClick={() => navigate("/rentals")}
+        <Link
+          to="/rentals"
+          className="back-link"
         >
-          <ArrowLeft size={18} aria-hidden="true" />
-          Back to Rentals
-        </button>
-
-        <button
-          type="button"
-          className="secondary-button"
-          onClick={onRefresh}
-          disabled={refreshing}
-        >
-          <RefreshCw
-            size={17}
-            className={refreshing ? "is-spinning" : ""}
-            aria-hidden="true"
-          />
-
-          {refreshing ? "Refreshing..." : "Refresh"}
-        </button>
+          <ArrowLeft size={17} aria-hidden="true" />
+          Back to rentals
+        </Link>
       </div>
 
       {/* Rental identity */}
 
-      <div className="page-header rental-details-title">
-        <div>
-          <div className="rental-title-row">
-            <h1>{rental.rentalReference}</h1>
-
-            <RentalStatusBadge status={rental.status} />
-
-            {activity !== "None" && (
-              <RentalActivityBadge rental={rental} />
-            )}
+      <header className="details-header rental-details-title">
+        <div className="details-heading">
+          <div className="details-icon">
+            <ClipboardList size={34} aria-hidden="true" />
           </div>
 
-          <p>
-            Created {formatRentalTimestamp(rental.createdAt)}
-          </p>
+          <div>
+            <h1>{rental.rentalReference}</h1>
+
+            <div className="details-meta">
+              <span>
+                Created {formatRentalTimestamp(rental.createdAt)}
+              </span>
+
+              <span
+                className="meta-dot"
+                aria-hidden="true"
+              />
+
+              <RentalStatusBadge status={rental.status} />
+
+              {activity !== "None" && (
+                <RentalActivityBadge rental={rental} />
+              )}
+            </div>
+          </div>
         </div>
 
         {/* Rental management actions */}
 
-        {isActive && (
-          <div className="page-actions">
-            <button
-              type="button"
-              className="primary-button"
-              onClick={onAddItems}
-              disabled={
-                disabled ||
-                refreshing ||
-                !rental.eligibility?.canAddItems ||
-                !onAddItems
-              }
-            >
-              <Plus size={18} aria-hidden="true" />
-              Add Items
-            </button>
+        <div className="details-actions">
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={onRefresh}
+            disabled={refreshing || !onRefresh}
+            aria-label="Refresh rental details"
+            title="Refresh rental details"
+          >
+            <RefreshCw
+              size={18}
+              className={refreshing ? "is-spinning" : ""}
+              aria-hidden="true"
+            />
+          </button>
 
-            <button
-              type="button"
-              className="secondary-button"
-              onClick={onEditNotes}
-              disabled={
-                disabled ||
-                refreshing ||
-                !canAddItems ||
-                !onAddItems
-              }
-            >
-              <Pencil size={17} aria-hidden="true" />
-              Edit Notes
-            </button>
-
-            {canCancel && (
+          {isActive && (
+            <>
               <button
                 type="button"
-                className="secondary-button rental-cancel-action"
-                onClick={onCancelRental}
+                className="primary-button"
+                onClick={onAddItems}
                 disabled={
                   disabled ||
                   refreshing ||
-                  !onCancelRental
+                  !canAddItems ||
+                  !onAddItems
                 }
               >
-                <XCircle size={17} aria-hidden="true" />
-                Cancel Rental
+                <Plus size={18} aria-hidden="true" />
+                Add Items
               </button>
-            )}
-          </div>
-        )}
-      </div>
+
+              {canCancel && (
+                <button
+                  type="button"
+                  className="secondary-button rental-cancel-action"
+                  onClick={onCancelRental}
+                  disabled={
+                    disabled ||
+                    refreshing ||
+                    !onCancelRental
+                  }
+                >
+                  <XCircle size={17} aria-hidden="true" />
+                  Cancel Rental
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      </header>
 
       {/* Terminal rental information */}
 

@@ -6,21 +6,15 @@ import {
   LogIn,
   LoaderCircle,
   AlertTriangle,
-  CheckCircle,
+  CheckCircle
 } from "lucide-react";
 
-import {
-  returnRentalItems,
-} from "../../../services/rentalApi";
+import Select from "../../common/Select";
 
-import {
-  canReturnRentalItem,
-  formatRentalDate,
-} from "../../../utils/rentalUtils";
+import { returnRentalItems } from "../../../services/rentalApi";
 
-import {
-  formatCurrency,
-} from "../../../utils/formatCurrency";
+import { canReturnRentalItem, formatRentalDate } from "../../../utils/rentalUtils";
+import { formatCurrency } from "../../../utils/formatCurrency";
 
 import "./RentalDialogs.css";
 
@@ -150,7 +144,7 @@ function ReturnInspectionCard({
 
       <div className="rental-inspection-header">
         <div className="rental-dialog-equipment-icon">
-          <Package size={24} />
+          <Package size={24} aria-hidden="true" />
         </div>
 
         <div className="rental-dialog-equipment-info">
@@ -215,31 +209,22 @@ function ReturnInspectionCard({
 
       {/* Return condition */}
 
-      <div className="rental-dialog-field">
-        <label htmlFor={`return-condition-${item.id}`}>
-          Return condition *
-        </label>
+      <div className="form-field">
+        <label>Return condition *</label>
 
-        <select
-          id={`return-condition-${item.id}`}
+        <Select
+          aria-label="Return condition"
           value={inspection.returnCondition}
+          options={CONDITIONS.map((condition) => ({
+            value: condition,
+            label: condition,
+          }))}
+          placeholder="Select condition"
           disabled={disabled}
-          required
-          onChange={(event) =>
-            onChange(
-              "returnCondition",
-              event.target.value
-            )
+          onValueChange={(value) =>
+            onChange("returnCondition", value)
           }
-        >
-          <option value="">Select condition</option>
-
-          {CONDITIONS.map((condition) => (
-            <option key={condition} value={condition}>
-              {condition}
-            </option>
-          ))}
-        </select>
+        />
       </div>
 
       {deteriorated && (
@@ -285,7 +270,7 @@ function ReturnInspectionCard({
 
       {/* Return notes */}
 
-      <div className="rental-dialog-field">
+      <div className="form-field">
         <label htmlFor={`return-notes-${item.id}`}>
           Return notes {notesRequired ? "*" : ""}
         </label>
@@ -303,7 +288,7 @@ function ReturnInspectionCard({
           }
         />
 
-        <span className="rental-dialog-counter">
+        <span className="form-character-count">
           {inspection.returnNotes.length} / 1000
         </span>
       </div>
@@ -311,9 +296,8 @@ function ReturnInspectionCard({
       {/* Damage fee */}
 
       <div className="rental-return-fees">
-        <h3>Damage fee</h3>
 
-        <div className="rental-dialog-field">
+        <div className="form-field">
           <label htmlFor={`damage-fee-${item.id}`}>
             Damage fee (CAD)
           </label>
@@ -333,7 +317,7 @@ function ReturnInspectionCard({
           />
 
           {!isValidDamageFee(inspection.damageFee) && (
-            <span className="rental-dialog-field-error">
+            <span className="form-field-error">
               Enter a valid non-negative amount with
               no more than two decimal places.
             </span>
@@ -341,7 +325,7 @@ function ReturnInspectionCard({
         </div>
 
         {damageFee > 0 && (
-          <div className="rental-dialog-field">
+          <div className="form-field">
             <label htmlFor={`damage-reason-${item.id}`}>
               Damage fee reason *
             </label>
@@ -362,7 +346,7 @@ function ReturnInspectionCard({
               }
             />
 
-            <span className="rental-dialog-counter">
+            <span className="form-character-count">
               {inspection.damageFeeReason.length} / 1000
             </span>
           </div>
@@ -571,50 +555,52 @@ export default function ReturnRentalItemsDialog({
   return (
     <dialog
       ref={dialogRef}
-      className="rental-dialog rental-dialog-wide"
+      className="dialog dialog-wide"
       aria-labelledby="return-rental-items-title"
       onCancel={(event) => {
         event.preventDefault();
         handleClose();
       }}
     >
-      <form onSubmit={handleSubmit}>
+      <form
+        className="dialog-layout"
+        onSubmit={handleSubmit}
+        aria-busy={submitting}
+      >
         {/* Header */}
 
-        <div className="rental-dialog-header">
+        <div className="dialog-header">
           <div>
+            <span className="dialog-eyebrow">
+              RENTALS
+            </span>
+
             <h2 id="return-rental-items-title">
               Return equipment
             </h2>
 
             <p>
-              {rental.rentalReference}
-              {" · "}
-              {items.length} selected{" "}
-              {items.length === 1 ? "item" : "items"}
+              Inspect each returned equipment unit,
+              record its condition, determine maintenance
+              requirements and apply any necessary damage
+              fees.
             </p>
           </div>
 
           <button
             type="button"
-            className="rental-dialog-close"
+            className="dialog-close"
             aria-label="Close return dialog"
             disabled={submitting}
             onClick={handleClose}
           >
-            <X size={20} />
+            <X size={22} aria-hidden="true" />
           </button>
         </div>
 
         {/* Content */}
 
-        <div className="rental-dialog-body">
-          <p className="rental-dialog-description">
-            Inspect each returned equipment unit,
-            record its condition, determine maintenance
-            requirements and apply any necessary damage
-            fees.
-          </p>
+        <div className="dialog-body">
 
           {!allItemsEligible && (
             <div className="rental-dialog-warning">
@@ -634,7 +620,7 @@ export default function ReturnRentalItemsDialog({
                 key={item.id}
                 item={item}
                 inspection={inspections[item.id]}
-                disabled={submitting}
+                disabled={submitting || !allItemsEligible}
                 onChange={(field, value) =>
                   handleInspectionChange(
                     item.id,
@@ -689,7 +675,7 @@ export default function ReturnRentalItemsDialog({
 
           {error && (
             <div
-              className="rental-dialog-error"
+              className="form-error"
               role="alert"
             >
               {error}
@@ -699,7 +685,7 @@ export default function ReturnRentalItemsDialog({
 
         {/* Footer */}
 
-        <div className="rental-dialog-footer">
+        <div className="dialog-footer">
           <span className="rental-inspection-progress">
             {readyCount} of {items.length} items ready
           </span>
@@ -722,16 +708,19 @@ export default function ReturnRentalItemsDialog({
               <LoaderCircle
                 size={17}
                 className="is-spinning"
+                aria-hidden="true"
               />
             ) : (
-              <LogIn size={17} />
+              <LogIn
+                size={17}
+                aria-hidden="true"
+              />
             )}
 
             {submitting
               ? "Returning..."
-              : `Return ${items.length} ${
-                  items.length === 1 ? "Item" : "Items"
-                }`}
+              : `Return ${items.length} ${items.length === 1 ? "item" : "items"
+              }`}
           </button>
         </div>
       </form>

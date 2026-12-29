@@ -41,11 +41,6 @@ export default function RentalDraftSummary({
           <span>Unique equipment units</span>
           <strong>{uniqueUnits}</strong>
         </div>
-
-        <div className="rental-summary-row">
-          <span>Estimated base cost</span>
-          <strong>{formatCurrency(totalCost)}</strong>
-        </div>
       </div>
 
       <div className="rental-summary-total">
@@ -94,8 +89,8 @@ export default function RentalDraftSummary({
           )}
 
           {submitting
-            ? "Creating Rental..."
-            : "Create Rental"}
+            ? "Creating rental..."
+            : "Create rental"}
         </button>
       </div>
     </section>

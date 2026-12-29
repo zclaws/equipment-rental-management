@@ -18,7 +18,7 @@ public class RentalQuery
 
     public string PaymentStatus { get; set; } = "All";
 
-    public string SortBy { get; set; } = "createdAt";
+    public string SortBy { get; set; } = "rentalActivity";
 
     public bool SortDescending { get; set; } = true;
 }

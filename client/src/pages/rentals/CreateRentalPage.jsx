@@ -257,7 +257,7 @@ export default function CreateRentalPage() {
     eligibility?.canCreateRental === true &&
     !eligibilityLoading &&
     !eligibilityError;
-    
+
   // =========================
   // Manage draft items
   // =========================
@@ -455,12 +455,12 @@ export default function CreateRentalPage() {
       <div className="rental-create-back">
         <button
           type="button"
-          className="secondary-button"
+          className="back-link"
           onClick={handleCancel}
           disabled={submitting}
         >
-          <ArrowLeft size={18} aria-hidden="true" />
-          Back to Rentals
+          <ArrowLeft size={17} aria-hidden="true" />
+          Back to rentals
         </button>
       </div>
 
@@ -508,6 +508,11 @@ export default function CreateRentalPage() {
             draftItems={draftItems}
             onAddItems={handleAddItems}
             disabled={!customerEligible || submitting}
+            disabledReason={
+              !customerEligible
+                ? "Select an eligible customer before adding equipment."
+                : ""
+            }
           />
 
           {/* Draft items */}
@@ -530,7 +535,7 @@ export default function CreateRentalPage() {
               </p>
             </div>
 
-            <div className="rental-field">
+            <div className="form-field">
               <label htmlFor="rental-notes">
                 Notes (optional)
               </label>
@@ -545,7 +550,7 @@ export default function CreateRentalPage() {
                 disabled={submitting}
               />
 
-              <span className="rental-notes-counter">
+              <span className="form-character-count">
                 {notes.length} / {MAX_NOTES_LENGTH}
               </span>
             </div>

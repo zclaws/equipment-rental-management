@@ -90,7 +90,7 @@ function PaymentRecord({
         <div className="rental-payment-icon">
           <PaymentIcon method={payment.method} />
         </div>
-        
+
         <div className="rental-payment-identity">
           <strong>
             {getPaymentMethodLabel(payment.method)}

@@ -12,12 +12,12 @@ function CustomerFilters({
 }) {
   const hasFilters =
     search !== "" ||
-    statusFilter !== "all" ||
+    statusFilter !== "active" ||
     rentalActivityFilter !== "all";
 
   const statusOptions = [
     { value: "all", label: "All eligibility" },
-    { value: "active", label: "Eligible" },
+    { value: "active", label: "Active" },
     { value: "inactive", label: "Restricted" },
   ];
 

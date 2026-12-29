@@ -1178,6 +1178,7 @@ public class RentalService
             "rentalreference" or
             "customername" or
             "status" or
+            "rentalactivity" or
             "totalitems" or
             "totalcost" or
             "netpayments" or
@@ -1356,6 +1357,38 @@ public class RentalService
         };
     }
 
+    // Determine rental activity sorting priority
+    private static int GetRentalActivityPriority(
+        RentalListResponse rental)
+    {
+        if (rental.Status != RentalStatus.Active)
+        {
+            return 0;
+        }
+
+        if (rental.OverdueItems > 0)
+        {
+            return 4;
+        }
+
+        if (rental.ExpiredItems > 0)
+        {
+            return 3;
+        }
+
+        if (rental.BorrowedItems > 0)
+        {
+            return 2;
+        }
+
+        if (rental.ReservedItems > 0)
+        {
+            return 1;
+        }
+
+        return 0;
+    }
+
     // Sort mapped rental list responses
     private static IOrderedEnumerable<RentalListResponse>
         ApplyRentalSorting(
@@ -1385,6 +1418,14 @@ public class RentalService
                 "status" => descending
                 ? rentals.OrderByDescending(r => r.Status)
                 : rentals.OrderBy(r => r.Status),
+
+                "rentalactivity" => descending
+                ? rentals.OrderByDescending(
+                    r => GetRentalActivityPriority(r)
+                )
+                : rentals.OrderBy(
+                    r => GetRentalActivityPriority(r)
+                ),
 
                 "totalitems" => descending
                 ? rentals.OrderByDescending(r => r.TotalItems)
@@ -1426,6 +1467,8 @@ public class RentalService
                 ? rentals.OrderByDescending(r => r.CreatedAt)
                 : rentals.OrderBy(r => r.CreatedAt)
             };
+
+
 
         // Ensure deterministic ordering for equal values
         return ordered.ThenByDescending(r => r.Id);

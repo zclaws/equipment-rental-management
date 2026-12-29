@@ -110,11 +110,11 @@ export default function RentalCustomerSelector({
                     </div>
 
                     {!customer.isActive ? (
-                      <span className="status-badge danger">
+                      <span className="status-badge with-dot inactive">
                         Restricted
                       </span>
                     ) : customer.hasActiveRental ? (
-                      <span className="status-badge warning">
+                      <span className="status-badge with-dot reserved">
                         Active rental
                       </span>
                     ) : null}
@@ -149,7 +149,7 @@ export default function RentalCustomerSelector({
 
             <button
               type="button"
-              className="secondary-button"
+              className="panel-details-link"
               onClick={handleClear}
               disabled={disabled}
             >
@@ -174,11 +174,10 @@ export default function RentalCustomerSelector({
             !eligibilityLoading &&
             !eligibilityError && (
               <div
-                className={`rental-eligibility ${
-                  eligibility.canCreateRental
-                    ? "eligible"
-                    : "ineligible"
-                }`}
+                className={`rental-eligibility ${eligibility.canCreateRental
+                  ? "eligible"
+                  : "ineligible"
+                  }`}
               >
                 {eligibility.canCreateRental ? (
                   <>

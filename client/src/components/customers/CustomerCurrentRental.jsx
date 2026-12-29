@@ -3,11 +3,8 @@ import { Link } from "react-router-dom";
 import {
   ClipboardList,
   Package,
-  CalendarClock,
   CalendarX,
   AlertTriangle,
-  PackageCheck,
-  XCircle,
   ArrowUpRight,
   Plus,
 } from "lucide-react";
@@ -16,7 +13,6 @@ import ErrorMessage from "../common/ErrorMessage";
 import LoadingState from "../common/LoadingState";
 import EmptyState from "../common/EmptyState";
 
-import RentalStatusBadge from "../rentals/RentalStatusBadge";
 import PaymentStatusBadge from "../rentals/PaymentStatusBadge";
 
 import {
@@ -27,80 +23,10 @@ import {
 import { formatCurrency } from "../../utils/formatCurrency";
 
 // =========================
-// Rental status statistics
-// =========================
-
-function CurrentRentalStatistics({ rental }) {
-  const statistics = [
-    {
-      label: "Reserved",
-      value: rental.validReservedItems ?? 0,
-      icon: CalendarClock,
-      variant: "reserved",
-    },
-    {
-      label: "Expired",
-      value: rental.expiredItems ?? 0,
-      icon: CalendarX,
-      variant: "expired",
-    },
-    {
-      label: "Borrowed",
-      value: rental.borrowedItems ?? 0,
-      icon: Package,
-      variant: "borrowing",
-    },
-    {
-      label: "Overdue",
-      value: rental.overdueItems ?? 0,
-      icon: AlertTriangle,
-      variant: "overdue",
-    },
-    {
-      label: "Returned",
-      value: rental.returnedItems ?? 0,
-      icon: PackageCheck,
-      variant: "returned",
-    },
-    {
-      label: "Cancelled",
-      value: rental.cancelledItems ?? 0,
-      icon: XCircle,
-      variant: "cancelled",
-    },
-  ];
-
-  return (
-    <div className="customer-current-rental-statistics">
-      {statistics.map(
-        ({ label, value, icon: Icon, variant }) => (
-          <div
-            key={label}
-            className="customer-current-rental-stat"
-          >
-            <div className="customer-current-rental-stat-header">
-              <span>{label}</span>
-
-              <div
-                className={`customer-current-rental-stat-icon ${variant}`}
-              >
-                <Icon size={17} />
-              </div>
-            </div>
-
-            <strong>{value}</strong>
-          </div>
-        )
-      )}
-    </div>
-  );
-}
-
-// =========================
 // Outstanding rental items
 // =========================
 
-function OutstandingRentalItems({ items }) {
+function OutstandingRentalItems({ items, rental }) {
   const outstandingItems = items.filter(
     (item) =>
       item.status === "Reserved" ||
@@ -119,6 +45,43 @@ function OutstandingRentalItems({ items }) {
             : "items"}
         </span>
       </div>
+
+      {/* Overdue warning */}
+
+      {rental.overdueItems > 0 && (
+        <div className="customer-current-rental-warning">
+          <AlertTriangle size={18} />
+
+          <div>
+            <strong>Overdue equipment</strong>
+
+            <p>
+              This customer has{" "}
+              {rental.overdueItems} overdue{" "}
+              {rental.overdueItems === 1 ? "item" : "items"}.
+              Additional borrowing is restricted until the
+              overdue equipment is resolved.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Expired reservation warning */}
+
+      {rental.expiredItems > 0 && (
+        <div className="customer-current-rental-warning">
+          <CalendarX size={18} />
+
+          <div>
+            <strong>Expired reservations</strong>
+
+            <p>
+              Expired reservations must be rescheduled
+              or cancelled before checkout.
+            </p>
+          </div>
+        </div>
+      )}
 
       {outstandingItems.length === 0 ? (
         <EmptyState
@@ -305,37 +268,37 @@ function CustomerCurrentRental({
             <h2>Current rental</h2>
 
             {rental && (
-              <>
-                <Link
-                  to={`/rentals/${rental.id}`}
-                  className="customer-rental-id-badge"
-                >
-                  {rental.rentalReference ||
-                    rental.rentalCode}
-                </Link>
-
-                <RentalStatusBadge
-                  status={rental.status}
-                />
-              </>
+              <span className="customer-rental-id-badge">
+                {rental.rentalReference ||
+                  rental.rentalCode}
+              </span>
             )}
           </div>
 
-          <p>
-            Equipment associated with the
-            customer's open rental.
-          </p>
+          {rental ? (
+            <p className="customer-current-rental-created">
+              Created{" "}
+              {formatRentalTimestamp(rental.createdAt)}
+            </p>
+          ) : (
+            <p>
+              Equipment associated with the
+              customer's open rental.
+            </p>
+          )}
         </div>
 
         {rental && (
-          <div className="customer-rental-summary-counts">
-            <strong>
-              {rental.totalItems}{" "}
-              {rental.totalItems === 1
-                ? "item"
-                : "items"}
-            </strong>
-          </div>
+          <Link
+            to={`/rentals/${rental.id}`}
+            className="customer-view-rental-link"
+          >
+            View rental details
+            <ArrowUpRight
+              size={17}
+              aria-hidden="true"
+            />
+          </Link>
         )}
       </div>
 
@@ -386,85 +349,15 @@ function CustomerCurrentRental({
 
       {rental && (
         <div
-          className={`table-content customer-current-rental-content ${
-            loading || error ? "is-loading" : ""
-          }`}
+          className={`table-content customer-current-rental-content ${loading || error ? "is-loading" : ""
+            }`}
           inert={loading || Boolean(error)}
         >
-          {/* Rental information */}
-
-          <div className="customer-current-rental-meta">
-            <span>
-              Created{" "}
-              {formatRentalTimestamp(
-                rental.createdAt
-              )}
-            </span>
-
-            <Link
-              to={`/rentals/${rental.id}`}
-              className="secondary-button customer-view-rental-button"
-            >
-              View Rental Details
-              <ArrowUpRight size={17} />
-            </Link>
-          </div>
-
-          {/* Rental statistics */}
-
-          <CurrentRentalStatistics
-            rental={rental}
-          />
-
-          {/* Overdue warning */}
-
-          {rental.overdueItems > 0 && (
-            <div className="customer-current-rental-warning">
-              <AlertTriangle size={18} />
-
-              <div>
-                <strong>
-                  Overdue equipment
-                </strong>
-
-                <p>
-                  This customer has{" "}
-                  {rental.overdueItems} overdue{" "}
-                  {rental.overdueItems === 1
-                    ? "item"
-                    : "items"}
-                  . Additional borrowing is
-                  restricted until the overdue
-                  equipment is resolved.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Expired reservation warning */}
-
-          {rental.expiredItems > 0 && (
-            <div className="customer-current-rental-warning">
-              <CalendarX size={18} />
-
-              <div>
-                <strong>
-                  Expired reservations
-                </strong>
-
-                <p>
-                  Expired reservations must be
-                  rescheduled or cancelled before
-                  checkout.
-                </p>
-              </div>
-            </div>
-          )}
-
           {/* Outstanding equipment */}
 
           <OutstandingRentalItems
             items={rental.items ?? []}
+            rental={rental}
           />
 
           {/* Financial information */}

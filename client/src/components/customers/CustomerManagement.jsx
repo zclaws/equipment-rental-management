@@ -1,3 +1,5 @@
+import { useState, useId } from "react";
+
 import {
   Ban,
   UserCheck,
@@ -6,6 +8,7 @@ import {
   CheckCircle,
   XCircle,
   AlertTriangle,
+  ChevronDown,
 } from "lucide-react";
 
 import ErrorMessage from "../common/ErrorMessage";
@@ -51,6 +54,9 @@ function CustomerEligibility({
   error,
   onRetry,
 }) {
+  const [expanded, setExpanded] = useState(false);
+  const contentId = useId();
+
   const rules = [
     {
       label: "Create new rental",
@@ -90,33 +96,72 @@ function CustomerEligibility({
       className="customer-eligibility-section"
       aria-busy={loading}
     >
-      <div className="customer-eligibility-heading">
-        <div>
-          <h3>Rental eligibility</h3>
+      {/* Collapsible heading */}
 
-          <p>
+      <button
+        type="button"
+        className="customer-eligibility-heading"
+        aria-expanded={expanded}
+        aria-controls={contentId}
+        onClick={() => setExpanded((previous) => !previous)}
+      >
+        <div className="customer-eligibility-heading-text">
+          <span className="customer-eligibility-title">
+            Rental eligibility
+          </span>
+
+          <span className="customer-eligibility-description">
             Current account-level permissions
             for rental operations.
-          </p>
+          </span>
         </div>
 
-        <span
-          className={`status-badge with-dot ${customer.isActive
-              ? "active"
-              : "inactive"
-            }`}
-        >
-          {customer.isActive
-            ? "Eligible account"
-            : "Restricted account"}
-        </span>
-      </div>
+        <div className="customer-eligibility-heading-actions">
+          <span
+            className={`status-badge with-dot ${customer.isActive ? "active" : "inactive"
+              }`}
+          >
+            {customer.isActive
+              ? "Eligible account"
+              : "Restricted account"}
+          </span>
+
+          <ChevronDown
+            size={18}
+            className={`customer-eligibility-chevron ${expanded ? "expanded" : ""
+              }`}
+            aria-hidden="true"
+          />
+        </div>
+      </button>
+
+      {/* Collapsed restriction summary */}
+
+      {!expanded && restrictionReasons.length > 0 && (
+        <div className="customer-eligibility-collapsed-notice">
+          <AlertTriangle size={15} aria-hidden="true" />
+
+          <span>
+            {restrictionReasons[0]}
+
+            {restrictionReasons.length > 1 && (
+              <span className="customer-eligibility-more-reasons">
+                {" "}+{restrictionReasons.length - 1} more
+              </span>
+            )}
+          </span>
+        </div>
+      )}
+
+      {/* Loading state */}
 
       {loading && !eligibility && !error && (
         <LoadingState
           message="Checking rental eligibility..."
         />
       )}
+
+      {/* Error state */}
 
       {error && (
         <ErrorMessage
@@ -126,6 +171,8 @@ function CustomerEligibility({
         />
       )}
 
+      {/* Unavailable state */}
+
       {!eligibility && !loading && !error && (
         <p className="customer-eligibility-note">
           Rental eligibility information is
@@ -133,52 +180,50 @@ function CustomerEligibility({
         </p>
       )}
 
-      {eligibility && (
-        <div
-          className={`customer-eligibility-content ${loading || error ? "is-loading" : ""
-            }`}
-          inert={loading || Boolean(error)}
-        >
-          {/* Eligibility permissions */}
+      {/* Expandable eligibility details */}
 
-          <div className="customer-eligibility-rules">
-            {rules.map((rule) => (
-              <EligibilityRule
-                key={rule.label}
-                label={rule.label}
-                allowed={rule.allowed === true}
-              />
-            ))}
-          </div>
+      <div id={contentId} hidden={!expanded}>
+        {expanded && eligibility && (
+          <div
+            className={`customer-eligibility-content ${loading || error ? "is-loading" : ""
+              }`}
+            inert={loading || Boolean(error)}
+          >
+            {/* Eligibility permissions */}
 
-          {/* Current restriction reasons */}
-
-          {restrictionReasons.length > 0 && (
-            <div className="customer-eligibility-warning">
-              <AlertTriangle size={18} />
-
-              <div>
-                <strong>
-                  Current restrictions
-                </strong>
-
-                <ul>
-                  {restrictionReasons.map(
-                    (reason, index) => (
-                      <li key={index}>
-                        {reason}
-                      </li>
-                    )
-                  )}
-                </ul>
-              </div>
+            <div className="customer-eligibility-rules">
+              {rules.map((rule) => (
+                <EligibilityRule
+                  key={rule.label}
+                  label={rule.label}
+                  allowed={rule.allowed === true}
+                />
+              ))}
             </div>
-          )}
 
-          {/* Outstanding completed rental balance */}
+            {/* Current restriction reasons */}
 
-          {eligibility
-            .hasOutstandingCompletedRentalBalance && (
+            {restrictionReasons.length > 0 && (
+              <div className="customer-eligibility-warning">
+                <AlertTriangle size={18} />
+
+                <div>
+                  <strong>Current restrictions</strong>
+
+                  <ul>
+                    {restrictionReasons.map(
+                      (reason, index) => (
+                        <li key={index}>{reason}</li>
+                      )
+                    )}
+                  </ul>
+                </div>
+              </div>
+            )}
+
+            {/* Outstanding completed rental balance */}
+
+            {eligibility.hasOutstandingCompletedRentalBalance && (
               <div className="customer-eligibility-debt">
                 <div>
                   <strong>
@@ -193,23 +238,23 @@ function CustomerEligibility({
 
                 <strong className="customer-eligibility-debt-amount">
                   {formatCurrency(
-                    eligibility
-                      .outstandingCompletedRentalBalance
+                    eligibility.outstandingCompletedRentalBalance
                   )}
                 </strong>
               </div>
             )}
 
-          {/* Additional explanation */}
+            {/* Additional explanation */}
 
-          <p className="customer-eligibility-note">
-            These permissions reflect customer-level
-            eligibility. Individual rental items
-            must also satisfy their own status,
-            availability and operation requirements.
-          </p>
-        </div>
-      )}
+            <p className="customer-eligibility-note">
+              These permissions reflect customer-level
+              eligibility. Individual rental items
+              must also satisfy their own status,
+              availability and operation requirements.
+            </p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

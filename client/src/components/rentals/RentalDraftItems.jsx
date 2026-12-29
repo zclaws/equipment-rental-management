@@ -7,6 +7,7 @@ import { formatCurrency } from "../../utils/formatCurrency";
 import {
   calculateRentalDays,
   calculateEstimatedCost,
+  formatRentalDate,
 } from "../../utils/rentalUtils";
 
 export default function RentalDraftItems({
@@ -90,11 +91,11 @@ export default function RentalDraftItems({
 
                     {/* Reservation dates */}
                     <td className="rental-draft-date">
-                      {item.startDate}
+                      {formatRentalDate(item.startDate)}
                     </td>
 
                     <td className="rental-draft-date">
-                      {item.dueDate}
+                      {formatRentalDate(item.dueDate)}
                     </td>
 
                     {/* Duration */}

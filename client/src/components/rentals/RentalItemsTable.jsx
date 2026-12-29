@@ -144,7 +144,7 @@ export default function RentalItemsTable({
 
       {/* Batch actions */}
 
-      {rental.status === "Active" && (
+      {rental.status === "Active" && selectedCount > 0 && (
         <div className="rental-batch-toolbar">
           <div className="rental-batch-selection">
             <span>{selectedCount} selected</span>
@@ -339,7 +339,8 @@ export default function RentalItemsTable({
                         </span>
 
                         <small>
-                          {item.cost?.scheduledDays ?? 0} days
+                          {item.cost?.scheduledDays ?? 0}{" "}
+                          {item.cost?.scheduledDays === 1 ? "day" : "days"}
                         </small>
                       </div>
                     </td>

@@ -46,6 +46,7 @@
 
 .filter-search:focus-within {
   border-color: var(--accent);
+  outline: 1px solid var(--accent);
 }
 
 /* =========================
@@ -65,8 +66,13 @@
   cursor: pointer;
 }
 
-.clear-filters:hover {
+.clear-filters:hover:not(:disabled) {
   color: var(--text);
+}
+
+.clear-filters:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* =========================

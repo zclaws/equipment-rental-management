@@ -187,7 +187,7 @@ function EquipmentTable({
                 <td>
                   <Link
                     to={`/equipment/${item.id}`}
-                    className="equipment-details-button"
+                    className="table-action-button navigation-action"
                     aria-label={`View ${item.name}`}
                     title="View equipment details"
                     onClick={(event) =>

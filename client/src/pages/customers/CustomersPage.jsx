@@ -30,7 +30,7 @@ export default function CustomersPage() {
 
   // Search and filters.
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("active");
   const [rentalActivityFilter, setRentalActivityFilter] =
     useState("all");
 
@@ -227,7 +227,7 @@ export default function CustomersPage() {
   function handleResetFilters() {
     const hasFilters =
       search !== "" ||
-      statusFilter !== "all" ||
+      statusFilter !== "active" ||
       rentalActivityFilter !== "all";
 
     if (!hasFilters && page === 1) return;
@@ -235,7 +235,7 @@ export default function CustomersPage() {
     prepareTableRequest();
 
     setSearch("");
-    setStatusFilter("all");
+    setStatusFilter("active");
     setRentalActivityFilter("all");
     setPage(1);
   }

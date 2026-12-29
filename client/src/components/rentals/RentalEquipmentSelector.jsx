@@ -4,6 +4,7 @@ import {
   Search,
   Plus,
   AlertCircle,
+  RefreshCw,
 } from "lucide-react";
 
 import Select from "../common/Select";
@@ -28,9 +29,11 @@ export default function RentalEquipmentSelector({
   draftItems,
   onAddItems,
   disabled = false,
+  disabledReason = "",
 }) {
   const today = getBusinessToday();
 
+  const [category, setCategory] = useState("all");
   const [equipmentId, setEquipmentId] = useState("");
   const [startDate, setStartDate] = useState(today);
   const [dueDate, setDueDate] = useState(today);
@@ -39,6 +42,7 @@ export default function RentalEquipmentSelector({
   const [selectedUnitIds, setSelectedUnitIds] = useState([]);
 
   const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
 
   const requestId = useRef(0);
@@ -47,11 +51,36 @@ export default function RentalEquipmentSelector({
     (item) => item.isActive
   );
 
-  const selectedEquipment = activeEquipment.find(
+  const categories = [
+    ...new Set(
+      activeEquipment
+        .map((item) => item.categoryName)
+        .filter(Boolean)
+    ),
+  ].sort((a, b) => a.localeCompare(b));
+
+  const categoryOptions = [
+    {
+      value: "all",
+      label: "All categories",
+    },
+    ...categories.map((name) => ({
+      value: name,
+      label: name,
+    })),
+  ];
+
+  const filteredEquipment = activeEquipment.filter(
+    (item) =>
+      category === "all" ||
+      item.categoryName === category
+  );
+
+  const selectedEquipment = filteredEquipment.find(
     (item) => String(item.id) === equipmentId
   );
 
-  const equipmentOptions = activeEquipment.map((item) => ({
+  const equipmentOptions = filteredEquipment.map((item) => ({
     value: String(item.id),
     label: `${item.name} (${item.equipmentCode})`,
   }));
@@ -76,7 +105,14 @@ export default function RentalEquipmentSelector({
     setAvailability(null);
     setSelectedUnitIds([]);
     setLoading(false);
+    setRefreshing(false);
     setError("");
+  }
+
+  function handleCategoryChange(value) {
+    resetAvailability();
+    setCategory(value);
+    setEquipmentId("");
   }
 
   function handleEquipmentChange(value) {
@@ -106,6 +142,7 @@ export default function RentalEquipmentSelector({
     if (
       disabled ||
       loading ||
+      refreshing ||
       !selectedEquipment ||
       !validDates
     ) {
@@ -143,6 +180,60 @@ export default function RentalEquipmentSelector({
   }
 
   // =========================
+  // Refresh availability
+  // =========================
+
+  async function handleRefreshAvailability() {
+    if (
+      disabled ||
+      loading ||
+      refreshing ||
+      !selectedEquipment ||
+      !validDates
+    ) {
+      return;
+    }
+
+    const currentRequest = ++requestId.current;
+
+    setRefreshing(true);
+    setError("");
+
+    try {
+      const data = await checkEquipmentAvailability(
+        selectedEquipment.id,
+        startDate,
+        dueDate
+      );
+
+      if (currentRequest !== requestId.current) return;
+
+      setAvailability(data);
+
+      setSelectedUnitIds((previous) =>
+        previous.filter((id) =>
+          (data.availableUnits ?? []).some(
+            (unit) => unit.id === id
+          )
+        )
+      );
+    } catch (err) {
+      if (currentRequest !== requestId.current) return;
+
+      setAvailability(null);
+      setSelectedUnitIds([]);
+
+      setError(
+        err.message || "Failed to refresh equipment availability."
+      );
+    } finally {
+      if (currentRequest === requestId.current) {
+        setRefreshing(false);
+      }
+    }
+  }
+
+  // =========================
   // Unit selection
   // =========================
 
@@ -168,7 +259,7 @@ export default function RentalEquipmentSelector({
     selectedUnits.length === selectableUnits.length;
 
   function handleToggleUnit(unitId) {
-    if (disabled) return;
+    if (disabled || loading || refreshing) return;
 
     setSelectedUnitIds((previous) =>
       previous.includes(unitId)
@@ -178,7 +269,7 @@ export default function RentalEquipmentSelector({
   }
 
   function handleSelectAll() {
-    if (disabled) return;
+    if (disabled || loading || refreshing) return;
 
     setSelectedUnitIds(
       allSelected
@@ -194,6 +285,8 @@ export default function RentalEquipmentSelector({
   function handleAddItems() {
     if (
       disabled ||
+      loading ||
+      refreshing ||
       !selectedEquipment ||
       !validDates ||
       !availability ||
@@ -220,14 +313,13 @@ export default function RentalEquipmentSelector({
     setSelectedUnitIds([]);
   }
 
-  const estimatedCost =
-    selectedEquipment
-      ? calculateEstimatedCost(
-          selectedEquipment.dailyPrice,
-          startDate,
-          dueDate
-        ) * selectedUnits.length
-      : 0;
+  const estimatedCost = selectedEquipment
+    ? calculateEstimatedCost(
+      selectedEquipment.dailyPrice,
+      startDate,
+      dueDate
+    ) * selectedUnits.length
+    : 0;
 
   // =========================
   // Component
@@ -237,20 +329,35 @@ export default function RentalEquipmentSelector({
     <section className="rental-create-panel">
       <div className="rental-section-heading">
         <h2>Add equipment</h2>
+
         <p>
           Select equipment and reservation dates to check
           available units.
         </p>
       </div>
 
-      {disabled && (
+      {disabled && disabledReason && (
         <div className="rental-selector-notice">
           <AlertCircle size={18} aria-hidden="true" />
-          <span>
-            Select an eligible customer before adding equipment.
-          </span>
+
+          <span>{disabledReason}</span>
         </div>
       )}
+
+      {/* Category selection */}
+
+      <div className="rental-field">
+        <label>Category</label>
+
+        <Select
+          value={category}
+          onValueChange={handleCategoryChange}
+          options={categoryOptions}
+          placeholder="Select category"
+          aria-label="Select category"
+          disabled={disabled}
+        />
+      </div>
 
       {/* Equipment selection */}
 
@@ -335,6 +442,8 @@ export default function RentalEquipmentSelector({
         </span>
       )}
 
+      {/* Check availability */}
+
       <div className="rental-availability-actions">
         <button
           type="button"
@@ -343,6 +452,7 @@ export default function RentalEquipmentSelector({
           disabled={
             disabled ||
             loading ||
+            refreshing ||
             !selectedEquipment ||
             !validDates
           }
@@ -350,8 +460,8 @@ export default function RentalEquipmentSelector({
           <Search size={18} aria-hidden="true" />
 
           {loading
-            ? "Checking Availability..."
-            : "Check Availability"}
+            ? "Checking availability..."
+            : "Check availability"}
         </button>
       </div>
 
@@ -363,7 +473,7 @@ export default function RentalEquipmentSelector({
         <ErrorMessage
           message={error}
           onRetry={handleCheckAvailability}
-          loading={loading}
+          loading={loading || refreshing}
         />
       )}
 
@@ -382,7 +492,7 @@ export default function RentalEquipmentSelector({
               </p>
             </div>
 
-            <span className="status-badge success">
+            <span className="status-badge active">
               {selectedUnits.length} selected
             </span>
           </div>
@@ -406,9 +516,18 @@ export default function RentalEquipmentSelector({
                         type="checkbox"
                         aria-label="Select all available units"
                         checked={allSelected}
+                        ref={(element) => {
+                          if (element) {
+                            element.indeterminate =
+                              selectedUnits.length > 0 &&
+                              !allSelected;
+                          }
+                        }}
                         onChange={handleSelectAll}
                         disabled={
                           disabled ||
+                          loading ||
+                          refreshing ||
                           selectableUnits.length === 0
                         }
                       />
@@ -450,7 +569,12 @@ export default function RentalEquipmentSelector({
                             onChange={() =>
                               handleToggleUnit(unit.id)
                             }
-                            disabled={disabled || hasConflict}
+                            disabled={
+                              disabled ||
+                              loading ||
+                              refreshing ||
+                              hasConflict
+                            }
                           />
                         </td>
 
@@ -458,7 +582,7 @@ export default function RentalEquipmentSelector({
 
                         <td>
                           <span
-                            className={`status-badge ${unit.condition.toLowerCase()}`}
+                            className={`status-badge with-dot ${unit.condition.toLowerCase()}`}
                           >
                             {unit.condition}
                           </span>
@@ -474,11 +598,11 @@ export default function RentalEquipmentSelector({
 
                         <td>
                           {hasConflict ? (
-                            <span className="status-badge neutral">
+                            <span className="status-badge with-dot none">
                               Already in draft
                             </span>
                           ) : (
-                            <span className="status-badge success">
+                            <span className="status-badge with-dot available">
                               Available
                             </span>
                           )}
@@ -507,17 +631,43 @@ export default function RentalEquipmentSelector({
               </span>
             </div>
 
-            <button
-              type="button"
-              className="primary-button"
-              onClick={handleAddItems}
-              disabled={
-                disabled || selectedUnits.length === 0
-              }
-            >
-              <Plus size={18} aria-hidden="true" />
-              Add Selected Units
-            </button>
+            <div className="rental-selection-actions">
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={handleRefreshAvailability}
+                disabled={
+                  disabled ||
+                  loading ||
+                  refreshing ||
+                  !selectedEquipment ||
+                  !validDates
+                }
+                aria-label="Refresh equipment availability"
+                title="Refresh equipment availability"
+              >
+                <RefreshCw
+                  size={18}
+                  className={refreshing ? "is-spinning" : ""}
+                  aria-hidden="true"
+                />
+              </button>
+
+              <button
+                type="button"
+                className="primary-button"
+                onClick={handleAddItems}
+                disabled={
+                  disabled ||
+                  loading ||
+                  refreshing ||
+                  selectedUnits.length === 0
+                }
+              >
+                <Plus size={18} aria-hidden="true" />
+                Add selected units
+              </button>
+            </div>
           </div>
         </div>
       )}

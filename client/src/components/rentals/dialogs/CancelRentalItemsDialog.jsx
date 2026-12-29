@@ -184,7 +184,7 @@ export default function CancelRentalItemsDialog({
     } catch (err) {
       setError(
         err.message ||
-          "Failed to cancel rental items."
+        "Failed to cancel rental items."
       );
 
       submittingRef.current = false;
@@ -201,46 +201,49 @@ export default function CancelRentalItemsDialog({
   return (
     <dialog
       ref={dialogRef}
-      className="rental-dialog rental-dialog-wide"
+      className="dialog dialog-wide"
       aria-labelledby="cancel-rental-items-title"
       onCancel={(event) => {
         event.preventDefault();
         handleClose();
       }}
     >
-      <form onSubmit={handleSubmit}>
+      <form
+        className="dialog-layout"
+        onSubmit={handleSubmit}
+        aria-busy={submitting}
+      >
         {/* Header */}
 
-        <div className="rental-dialog-header">
+        <div className="dialog-header">
           <div>
+            <span className="dialog-eyebrow">
+              RENTALS
+            </span>
+
             <h2 id="cancel-rental-items-title">
               Cancel rental items
             </h2>
 
             <p>
-              {rental.rentalReference}
-              {" · "}
-              {items.length} selected{" "}
-              {items.length === 1
-                ? "item"
-                : "items"}
+              Cancel the selected equipment reservations.
             </p>
           </div>
 
           <button
             type="button"
-            className="rental-dialog-close"
+            className="dialog-close"
             aria-label="Close cancellation dialog"
             disabled={submitting}
             onClick={handleClose}
           >
-            <X size={20} />
+            <X size={22} aria-hidden="true" />
           </button>
         </div>
 
         {/* Content */}
 
-        <div className="rental-dialog-body">
+        <div className="dialog-body">
           <div className="rental-cancellation-warning">
             <AlertTriangle size={20} />
 
@@ -280,7 +283,7 @@ export default function CancelRentalItemsDialog({
                   className="rental-cancellation-item"
                 >
                   <div className="rental-cancellation-item-icon">
-                    <Package size={20} />
+                    <Package size={20} aria-hidden="true" />
                   </div>
 
                   <div className="rental-cancellation-item-info">
@@ -303,9 +306,8 @@ export default function CancelRentalItemsDialog({
 
                   <div className="rental-cancellation-item-meta">
                     <span
-                      className={`status-badge ${
-                        item.displayStatus.toLowerCase()
-                      }`}
+                      className={`status-badge with-dot ${item.displayStatus.toLowerCase()
+                        }`}
                     >
                       {item.displayStatus}
                     </span>
@@ -350,9 +352,8 @@ export default function CancelRentalItemsDialog({
               </div>
 
               <span
-                className={`status-badge ${
-                  resultingStatus.toLowerCase()
-                }`}
+                className={`status-badge with-dot ${resultingStatus.toLowerCase()
+                  }`}
               >
                 {resultingStatus}
               </span>
@@ -395,7 +396,7 @@ export default function CancelRentalItemsDialog({
 
           {error && (
             <div
-              className="rental-dialog-error"
+              className="form-error"
               role="alert"
             >
               {error}
@@ -405,14 +406,14 @@ export default function CancelRentalItemsDialog({
 
         {/* Footer */}
 
-        <div className="rental-dialog-footer">
+        <div className="dialog-footer">
           <button
             type="button"
             className="secondary-button"
             disabled={submitting}
             onClick={handleClose}
           >
-            Go Back
+            Go back
           </button>
 
           <button
@@ -424,18 +425,19 @@ export default function CancelRentalItemsDialog({
               <LoaderCircle
                 size={17}
                 className="is-spinning"
+                aria-hidden="true"
               />
             ) : (
-              <XCircle size={17} />
+              <XCircle
+                size={17}
+                aria-hidden="true"
+              />
             )}
 
             {submitting
               ? "Cancelling..."
-              : `Cancel ${items.length} ${
-                  items.length === 1
-                    ? "Item"
-                    : "Items"
-                }`}
+              : `Cancel ${items.length} ${items.length === 1 ? "item" : "items"
+              }`}
           </button>
         </div>
       </form>

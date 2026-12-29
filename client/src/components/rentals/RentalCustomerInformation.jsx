@@ -6,7 +6,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 import { formatPhone } from "../../utils/formatPhone";
 import { formatCurrency } from "../../utils/formatCurrency";
@@ -14,8 +14,6 @@ import { formatCurrency } from "../../utils/formatCurrency";
 export default function RentalCustomerInformation({
   rental,
 }) {
-  const navigate = useNavigate();
-
   const eligibility = rental.eligibility;
 
   const customerCode = `CUS-${String(
@@ -51,20 +49,13 @@ export default function RentalCustomerInformation({
       <div className="rental-details-section-heading">
         <h2>Customer information</h2>
 
-        <button
-          type="button"
-          className="secondary-button"
-          onClick={() =>
-            navigate(`/customers/${rental.customerId}`)
-          }
+        <Link
+          to={`/customers/${rental.customerId}`}
+          className="panel-details-link"
         >
-          View Customer
-
-          <ArrowUpRight
-            size={16}
-            aria-hidden="true"
-          />
-        </button>
+          View customer details
+          <ArrowUpRight size={15} aria-hidden="true" />
+        </Link>
       </div>
 
       {/* Customer identity */}
@@ -81,11 +72,10 @@ export default function RentalCustomerInformation({
         </div>
 
         <span
-          className={`status-badge with-dot ${
-            isCustomerActive ? "active" : "inactive"
-          }`}
+          className={`status-badge with-dot ${isCustomerActive ? "active" : "inactive"
+            }`}
         >
-          {isCustomerActive ? "Eligible" : "Restricted"}
+          {isCustomerActive ? "Active" : "Restricted"}
         </span>
       </div>
 

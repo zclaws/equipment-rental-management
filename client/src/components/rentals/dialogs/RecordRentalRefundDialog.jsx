@@ -107,10 +107,10 @@ export default function RecordRentalRefundDialog({
   const estimate =
     financialSummary && validAmount
       ? calculateRefundEstimate(
-          rental,
-          payment,
-          Number(amount)
-        )
+        rental,
+        payment,
+        Number(amount)
+      )
       : null;
 
   // =========================
@@ -188,7 +188,7 @@ export default function RecordRentalRefundDialog({
     } catch (err) {
       setError(
         err.message ||
-          "Failed to record refund."
+        "Failed to record refund."
       );
 
       submittingRef.current = false;
@@ -205,46 +205,49 @@ export default function RecordRentalRefundDialog({
   return (
     <dialog
       ref={dialogRef}
-      className="rental-dialog"
+      className="dialog"
       aria-labelledby="record-refund-title"
       onCancel={(event) => {
         event.preventDefault();
         handleClose();
       }}
     >
-      <form onSubmit={handleSubmit}>
+      <form
+        className="dialog-layout"
+        onSubmit={handleSubmit}
+        aria-busy={submitting}
+      >
         {/* Header */}
 
-        <div className="rental-dialog-header">
+        <div className="dialog-header">
           <div>
+            <span className="dialog-eyebrow">
+              RENTALS
+            </span>
             <h2 id="record-refund-title">
               Record refund
             </h2>
 
-            <p>
-              {rental.rentalReference}
-              {" · "}
-              {rental.customerName}
-            </p>
+            <p>Record a refund issued to the customer.</p>
           </div>
 
           <button
             type="button"
-            className="rental-dialog-close"
+            className="dialog-close"
             aria-label="Close refund dialog"
             disabled={submitting}
             onClick={handleClose}
           >
-            <X size={20} />
+            <X size={22} aria-hidden="true" />
           </button>
         </div>
 
         {/* Content */}
 
-        <div className="rental-dialog-body">
+        <div className="dialog-body">
           {!isEligible && (
             <div className="rental-dialog-warning">
-              <AlertTriangle size={18} />
+              <AlertTriangle size={18} aria-hidden="true" />
 
               <span>
                 This payment is not currently
@@ -258,7 +261,7 @@ export default function RecordRentalRefundDialog({
           <div className="rental-refund-original-payment">
             <div className="rental-refund-payment-heading">
               <div className="rental-refund-payment-icon">
-                <Receipt size={22} />
+                <Receipt size={22} aria-hidden="true" />
               </div>
 
               <div className="rental-refund-payment-identity">
@@ -353,7 +356,7 @@ export default function RecordRentalRefundDialog({
                 </strong>
               </div>
 
-              <RotateCcw size={26} />
+              <RotateCcw size={26} aria-hidden="true" />
             </div>
           </div>
 
@@ -365,7 +368,7 @@ export default function RecordRentalRefundDialog({
             onAmountChange={handleAmountChange}
             disabled={submitting || !isEligible}
             label="Refund amount"
-            shortcutLabel="Maximum Refund"
+            shortcutLabel="Maximum refund"
           />
 
           {/* Refund method */}
@@ -379,7 +382,7 @@ export default function RecordRentalRefundDialog({
 
           {/* Refund reason */}
 
-          <div className="rental-dialog-field">
+          <div className="form-field">
             <label htmlFor="refund-reason">
               Refund reason *
             </label>
@@ -399,8 +402,8 @@ export default function RecordRentalRefundDialog({
               }
             />
 
-            <span className="rental-dialog-counter">
-              {reason.length}/{MAX_REASON_LENGTH}
+            <span className="form-character-count">
+              {reason.length} / {MAX_REASON_LENGTH}
             </span>
           </div>
 
@@ -475,7 +478,7 @@ export default function RecordRentalRefundDialog({
           {/* Manual refund notice */}
 
           <div className="rental-payment-notice">
-            <Info size={18} />
+            <Info size={18} aria-hidden="true" />
 
             <div>
               <strong>Manual refund record</strong>
@@ -492,7 +495,7 @@ export default function RecordRentalRefundDialog({
 
           {error && (
             <div
-              className="rental-dialog-error"
+              className="form-error"
               role="alert"
             >
               {error}
@@ -502,7 +505,7 @@ export default function RecordRentalRefundDialog({
 
         {/* Footer */}
 
-        <div className="rental-dialog-footer">
+        <div className="dialog-footer">
           <button
             type="button"
             className="secondary-button"
@@ -521,14 +524,15 @@ export default function RecordRentalRefundDialog({
               <LoaderCircle
                 size={17}
                 className="is-spinning"
+                aria-hidden="true"
               />
             ) : (
-              <RotateCcw size={17} />
+              <RotateCcw size={17} aria-hidden="true" />
             )}
 
             {submitting
               ? "Recording..."
-              : "Record Refund"}
+              : "Record refund"}
           </button>
         </div>
       </form>

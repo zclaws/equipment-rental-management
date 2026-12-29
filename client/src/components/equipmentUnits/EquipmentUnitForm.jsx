@@ -145,20 +145,20 @@ function EquipmentUnitForm({
   return (
     <dialog
       ref={dialogRef}
-      className="form-dialog"
+      className="dialog"
       onCancel={(event) => {
         event.preventDefault();
         handleClose();
       }}
     >
       <form
-        className="form-layout"
+        className="dialog-layout"
         onSubmit={handleSubmit}
       >
         {/* Form header */}
-        <div className="form-header">
+        <div className="dialog-header">
           <div>
-            <span className="form-eyebrow">
+            <span className="dialog-eyebrow">
               INVENTORY
             </span>
 
@@ -177,7 +177,7 @@ function EquipmentUnitForm({
 
           <button
             type="button"
-            className="form-close"
+            className="dialog-close"
             onClick={handleClose}
             disabled={submitting}
             aria-label="Close form"
@@ -187,7 +187,7 @@ function EquipmentUnitForm({
         </div>
 
         {/* Form body */}
-        <div className="form-body">
+        <div className="dialog-body">
 
           {/* Asset tag - edit mode only */}
           {isEditing && (
@@ -388,7 +388,7 @@ function EquipmentUnitForm({
         </div>
 
         {/* Form footer */}
-        <div className="form-footer">
+        <div className="dialog-footer">
           <button
             type="button"
             className="secondary-button"

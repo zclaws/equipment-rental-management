@@ -13,7 +13,7 @@ function StaffFilters({
   const hasFilters =
     search !== "" ||
     roleFilter !== "all" ||
-    statusFilter !== "all";
+    statusFilter !== "active";
 
   const roleOptions = [
     { value: "all", label: "All roles" },

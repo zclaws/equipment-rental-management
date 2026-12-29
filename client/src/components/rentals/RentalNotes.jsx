@@ -26,7 +26,7 @@ export default function RentalNotes({
             onClick={onEdit}
           >
             <Pencil size={16} aria-hidden="true" />
-            Edit Notes
+            Edit notes
           </button>
         )}
       </div>

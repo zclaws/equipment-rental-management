@@ -82,7 +82,7 @@ function ExtensionRecord({ extension }) {
         </div>
 
         <span
-          className={`status-badge ${wasOverdue ? "overdue" : "completed"
+          className={`status-badge with-dot ${wasOverdue ? "overdue" : "completed"
             }`}
         >
           {wasOverdue ? "Overdue extension" : "Standard extension"}
@@ -231,309 +231,319 @@ export default function RentalItemDetailsDialog({
   return (
     <dialog
       ref={dialogRef}
-      className="rental-dialog rental-dialog-wide"
+      className="dialog dialog-wide"
       aria-labelledby="rental-item-details-title"
       onCancel={(event) => {
         event.preventDefault();
         onClose();
       }}
     >
-      {/* Header */}
+      <div className="dialog-layout">
+        {/* Header */}
 
-      <div className="rental-dialog-header">
-        <div>
-          <h2 id="rental-item-details-title">
-            Rental item details
-          </h2>
+        <div className="dialog-header">
+          <div>
+            <span className="dialog-eyebrow">
+              RENTALS
+            </span>
 
-          <p>Rental item #{item.id}</p>
-        </div>
+            <h2 id="rental-item-details-title">
+              Rental item details
+            </h2>
 
-        <button
-          type="button"
-          className="rental-dialog-close"
-          aria-label="Close dialog"
-          onClick={onClose}
-        >
-          <X size={20} />
-        </button>
-      </div>
-
-      <div className="rental-dialog-body">
-        {/* Equipment identity */}
-
-        <div className="rental-dialog-equipment">
-          <div className="rental-dialog-equipment-icon">
-            <Package size={26} />
+            <p>
+              View rental information, inspection records,
+              costs and extension history.
+            </p>
           </div>
 
-          <div className="rental-dialog-equipment-info">
-            <Link
-              to={`/equipment/${item.equipmentId}`}
-              className="rental-equipment-link"
-            >
-              {item.equipmentName}
-            </Link>
-
-            <Link
-              to={`/equipment/${item.equipmentId}/units/${item.equipmentUnitId}`}
-              className="rental-asset-link"
-            >
-              {item.assetTag}
-            </Link>
-          </div>
-
-          <span
-            className={`status-badge with-dot ${item.displayStatus.toLowerCase()}`}
+          <button
+            type="button"
+            className="dialog-close"
+            aria-label="Close dialog"
+            onClick={onClose}
           >
-            {item.displayStatus}
-          </span>
+            <X size={22} aria-hidden="true" />
+          </button>
         </div>
 
-        {/* Rental dates */}
+        <div className="dialog-body">
+          {/* Equipment identity */}
 
-        <DetailSection title="Rental period">
-          <DetailField
-            label="Start date"
-            value={formatRentalDate(item.startDate)}
-          />
+          <div className="rental-dialog-equipment">
+            <div className="rental-dialog-equipment-icon">
+              <Package size={26} />
+            </div>
 
-          <DetailField
-            label="Due date"
-            value={formatRentalDate(item.dueDate)}
-          />
+            <div className="rental-dialog-equipment-info">
+              <Link
+                to={`/equipment/${item.equipmentId}`}
+                className="rental-equipment-link"
+              >
+                {item.equipmentName}
+              </Link>
 
-          <DetailField
-            label="Scheduled duration"
-            value={`${cost?.scheduledDays ?? 0} days`}
-          />
+              <Link
+                to={`/equipment/${item.equipmentId}/units/${item.equipmentUnitId}`}
+                className="rental-asset-link"
+              >
+                {item.assetTag}
+              </Link>
+            </div>
 
-          <DetailField
-            label="Extensions"
-            value={item.extensionCount ?? 0}
-          />
+            <span
+              className={`status-badge with-dot ${item.displayStatus.toLowerCase()}`}
+            >
+              {item.displayStatus}
+            </span>
+          </div>
 
-          <DetailField
-            label="Checkout date"
-            value={formatRentalDate(item.checkoutDate)}
-          />
+          {/* Rental dates */}
 
-          <DetailField
-            label="Return date"
-            value={formatRentalDate(item.returnDate)}
-          />
-        </DetailSection>
-
-        {/* Current equipment information */}
-
-        <DetailSection title="Current equipment information">
-          <DetailField
-            label="Physical status"
-            value={item.equipmentUnitStatus}
-          />
-
-          <DetailField
-            label="Current condition"
-            value={item.equipmentUnitCondition}
-          />
-
-          <DetailField
-            label="Equipment availability"
-            value={
-              item.isEquipmentActive
-                ? "Active"
-                : "Inactive"
-            }
-          />
-        </DetailSection>
-
-        {/* Checkout inspection */}
-
-        {item.checkoutDate && (
-          <DetailSection title="Checkout inspection">
+          <DetailSection title="Rental period">
             <DetailField
-              label="Checkout condition"
-              value={item.checkoutCondition}
+              label="Start date"
+              value={formatRentalDate(item.startDate)}
             />
 
-            <DetailNotes
-              label="Checkout notes"
-              value={item.checkoutNotes}
+            <DetailField
+              label="Due date"
+              value={formatRentalDate(item.dueDate)}
+            />
+
+            <DetailField
+              label="Scheduled duration"
+              value={`${cost?.scheduledDays ?? 0} ${cost?.scheduledDays === 1 ? "day" : "days"
+                }`}
+            />
+
+            <DetailField
+              label="Extensions"
+              value={item.extensionCount ?? 0}
+            />
+
+            <DetailField
+              label="Checkout date"
+              value={formatRentalDate(item.checkoutDate)}
+            />
+
+            <DetailField
+              label="Return date"
+              value={formatRentalDate(item.returnDate)}
             />
           </DetailSection>
-        )}
 
-        {/* Return inspection */}
+          {/* Current equipment information */}
 
-        {item.returnDate && (
-          <DetailSection title="Return inspection">
+          <DetailSection title="Current equipment information">
             <DetailField
-              label="Return condition"
-              value={item.returnCondition}
+              label="Physical status"
+              value={item.equipmentUnitStatus}
             />
 
             <DetailField
-              label="Maintenance required on return"
+              label="Current condition"
+              value={item.equipmentUnitCondition}
+            />
+
+            <DetailField
+              label="Equipment availability"
               value={
-                item.maintenanceRequiredOnReturn
-                  ? "Yes"
-                  : "No"
+                item.isEquipmentActive
+                  ? "Active"
+                  : "Inactive"
               }
             />
-
-            <DetailNotes
-              label="Return notes"
-              value={item.returnNotes}
-            />
           </DetailSection>
-        )}
 
-        {/* Cancellation */}
+          {/* Checkout inspection */}
 
-        {item.status === "Cancelled" && (
-          <DetailSection title="Cancellation information">
+          {item.checkoutDate && (
+            <DetailSection title="Checkout inspection">
+              <DetailField
+                label="Checkout condition"
+                value={item.checkoutCondition}
+              />
+
+              <DetailNotes
+                label="Checkout notes"
+                value={item.checkoutNotes}
+              />
+            </DetailSection>
+          )}
+
+          {/* Return inspection */}
+
+          {item.returnDate && (
+            <DetailSection title="Return inspection">
+              <DetailField
+                label="Return condition"
+                value={item.returnCondition}
+              />
+
+              <DetailField
+                label="Maintenance required on return"
+                value={
+                  item.maintenanceRequiredOnReturn
+                    ? "Yes"
+                    : "No"
+                }
+              />
+
+              <DetailNotes
+                label="Return notes"
+                value={item.returnNotes}
+              />
+            </DetailSection>
+          )}
+
+          {/* Cancellation */}
+
+          {item.status === "Cancelled" && (
+            <DetailSection title="Cancellation information">
+              <DetailField
+                label="Cancelled at"
+                value={formatRentalTimestamp(
+                  item.cancelledAt
+                )}
+              />
+
+              <DetailField
+                label="Cancellation reason"
+                value={item.cancellationReason
+                  ?.replace(/([a-z])([A-Z])/g, "$1 $2")}
+              />
+
+              <DetailNotes
+                label="Cancellation notes"
+                value={item.cancellationNotes}
+              />
+            </DetailSection>
+          )}
+
+          {/* Item costs */}
+
+          <DetailSection
+            title={
+              cost?.isFinalized
+                ? "Finalized cost breakdown"
+                : "Estimated cost breakdown"
+            }
+          >
             <DetailField
-              label="Cancelled at"
-              value={formatRentalTimestamp(
-                item.cancelledAt
+              label="Daily rate"
+              value={formatCurrency(item.dailyPrice)}
+            />
+
+            <DetailField
+              label="Late fee multiplier"
+              value={`${item.lateFeeMultiplier}×`}
+            />
+
+            <DetailField
+              label="Base cost"
+              value={formatCurrency(cost?.baseCost)}
+            />
+
+            <DetailField
+              label="Current overdue days"
+              value={cost?.currentOverdueDays ?? 0}
+            />
+
+            <DetailField
+              label="Historical overdue days"
+              value={cost?.historicalOverdueDays ?? 0}
+            />
+
+            <DetailField
+              label="Extension late surcharge"
+              value={formatCurrency(
+                cost?.extensionLateSurcharge
               )}
             />
 
             <DetailField
-              label="Cancellation reason"
-              value={item.cancellationReason
-                ?.replace(/([a-z])([A-Z])/g, "$1 $2")}
+              label="Current late fee"
+              value={formatCurrency(
+                cost?.currentLateFee
+              )}
             />
 
-            <DetailNotes
-              label="Cancellation notes"
-              value={item.cancellationNotes}
+            <DetailField
+              label="Total late fees"
+              value={formatCurrency(
+                cost?.totalLateFee
+              )}
             />
+
+            <DetailField
+              label="Damage fee"
+              value={formatCurrency(cost?.damageFee)}
+            />
+
+            <DetailField
+              label="Total cost"
+              value={formatCurrency(cost?.totalCost)}
+            />
+
+            {item.damageFee > 0 && (
+              <DetailNotes
+                label="Damage fee reason"
+                value={item.damageFeeReason}
+              />
+            )}
           </DetailSection>
-        )}
 
-        {/* Item costs */}
+          {/* Extension history */}
 
-        <DetailSection
-          title={
-            cost?.isFinalized
-              ? "Finalized cost breakdown"
-              : "Estimated cost breakdown"
-          }
-        >
-          <DetailField
-            label="Daily rate"
-            value={formatCurrency(item.dailyPrice)}
-          />
+          <section className="rental-dialog-detail-section">
+            <h3>
+              Extension history ({item.extensionCount ?? 0})
+            </h3>
 
-          <DetailField
-            label="Late fee multiplier"
-            value={`${item.lateFeeMultiplier}×`}
-          />
+            {loadingExtensions ? (
+              <LoadingState
+                message="Loading extension history..."
+              />
+            ) : extensionError ? (
+              <ErrorMessage
+                message={extensionError}
+                onRetry={() =>
+                  setRefreshKey((previous) => previous + 1)
+                }
+              />
+            ) : extensions.length === 0 ? (
+              <div className="rental-extension-empty">
+                <CalendarPlus size={20} />
 
-          <DetailField
-            label="Base cost"
-            value={formatCurrency(cost?.baseCost)}
-          />
-
-          <DetailField
-            label="Current overdue days"
-            value={cost?.currentOverdueDays ?? 0}
-          />
-
-          <DetailField
-            label="Historical overdue days"
-            value={cost?.historicalOverdueDays ?? 0}
-          />
-
-          <DetailField
-            label="Extension late surcharge"
-            value={formatCurrency(
-              cost?.extensionLateSurcharge
+                <span>
+                  {item.extensionCount > 0
+                    ? "Extension records are unavailable."
+                    : "No extensions recorded."}
+                </span>
+              </div>
+            ) : (
+              <div className="rental-extension-list">
+                {extensions.map((extension) => (
+                  <ExtensionRecord
+                    key={extension.id}
+                    extension={extension}
+                  />
+                ))}
+              </div>
             )}
-          />
+          </section>
+        </div>
 
-          <DetailField
-            label="Current late fee"
-            value={formatCurrency(
-              cost?.currentLateFee
-            )}
-          />
-
-          <DetailField
-            label="Total late fees"
-            value={formatCurrency(
-              cost?.totalLateFee
-            )}
-          />
-
-          <DetailField
-            label="Damage fee"
-            value={formatCurrency(cost?.damageFee)}
-          />
-
-          <DetailField
-            label="Total cost"
-            value={formatCurrency(cost?.totalCost)}
-          />
-
-          {item.damageFee > 0 && (
-            <DetailNotes
-              label="Damage fee reason"
-              value={item.damageFeeReason}
-            />
-          )}
-        </DetailSection>
-
-        {/* Extension history */}
-
-        <section className="rental-dialog-detail-section">
-          <h3>
-            Extension history ({item.extensionCount ?? 0})
-          </h3>
-
-          {loadingExtensions ? (
-            <LoadingState
-              message="Loading extension history..."
-            />
-          ) : extensionError ? (
-            <ErrorMessage
-              message={extensionError}
-              onRetry={() =>
-                setRefreshKey((previous) => previous + 1)
-              }
-            />
-          ) : extensions.length === 0 ? (
-            <div className="rental-extension-empty">
-              <CalendarPlus size={20} />
-
-              <span>
-                {item.extensionCount > 0
-                  ? "Extension records are unavailable."
-                  : "No extensions recorded."}
-              </span>
-            </div>
-          ) : (
-            <div className="rental-extension-list">
-              {extensions.map((extension) => (
-                <ExtensionRecord
-                  key={extension.id}
-                  extension={extension}
-                />
-              ))}
-            </div>
-          )}
-        </section>
-      </div>
-
-      <div className="rental-dialog-footer">
-        <button
-          type="button"
-          className="secondary-button"
-          onClick={onClose}
-        >
-          Close
-        </button>
+        <div className="dialog-footer">
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={onClose}
+          >
+            Close
+          </button>
+        </div>
       </div>
     </dialog>
   );

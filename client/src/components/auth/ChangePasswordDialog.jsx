@@ -118,18 +118,18 @@ function ChangePasswordDialog({ onClose, onSuccess }) {
   return (
     <dialog
       ref={dialogRef}
-      className="form-dialog"
+      className="dialog"
       aria-labelledby="change-password-title"
       onCancel={handleCancel}
     >
       <form
-        className="form-layout"
+        className="dialog-layout"
         onSubmit={handleSubmit}
         aria-busy={submitting}
       >
-        <div className="form-header">
+        <div className="dialog-header">
           <div>
-            <span className="form-eyebrow">ACCOUNT</span>
+            <span className="dialog-eyebrow">ACCOUNT</span>
 
             <h2 id="change-password-title">
               Change password
@@ -140,7 +140,7 @@ function ChangePasswordDialog({ onClose, onSuccess }) {
 
           <button
             type="button"
-            className="form-close"
+            className="dialog-close"
             aria-label="Close dialog"
             onClick={handleClose}
             disabled={submitting}
@@ -149,7 +149,7 @@ function ChangePasswordDialog({ onClose, onSuccess }) {
           </button>
         </div>
 
-        <div className="form-body">
+        <div className="dialog-body">
           {/* Current password */}
 
           <div className="form-field">
@@ -323,7 +323,7 @@ function ChangePasswordDialog({ onClose, onSuccess }) {
           )}
         </div>
 
-        <div className="form-footer">
+        <div className="dialog-footer">
           <button
             type="button"
             className="secondary-button"
