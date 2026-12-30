@@ -29,6 +29,7 @@ import { createRental } from "../../services/rentalApi";
 import {
   getBusinessToday,
   hasDraftUnitConflict,
+  isValidRentalDraft,
 } from "../../utils/rentalUtils";
 
 import "./CreateRentalPage.css";
@@ -310,17 +311,12 @@ export default function CreateRentalPage() {
 
   const today = getBusinessToday();
 
-  const validDraftDates = draftItems.every(
-    (item) =>
-      Boolean(item.startDate && item.dueDate) &&
-      item.startDate >= today &&
-      item.dueDate >= item.startDate
-  );
+  const validDraftItems =
+    isValidRentalDraft(draftItems, today);
 
   const canSubmit =
     customerEligible &&
-    draftItems.length > 0 &&
-    validDraftDates &&
+    validDraftItems &&
     notes.length <= MAX_NOTES_LENGTH &&
     !loading &&
     !loadError &&
@@ -383,17 +379,9 @@ export default function CreateRentalPage() {
 
     const currentToday = getBusinessToday();
 
-    const hasInvalidDates = draftItems.some(
-      (item) =>
-        !item.startDate ||
-        !item.dueDate ||
-        item.startDate < currentToday ||
-        item.dueDate < item.startDate
-    );
-
-    if (hasInvalidDates) {
+    if (!isValidRentalDraft(draftItems, currentToday)) {
       setSubmitError(
-        "One or more reservation dates are no longer valid. Remove and re-add the affected items."
+        "One or more rental items contain invalid reservation dates or pricing. Remove and re-add the affected items."
       );
 
       return;
@@ -556,15 +544,16 @@ export default function CreateRentalPage() {
             </div>
           </section>
 
-          {/* Invalid dates warning */}
+          {/* Invalid draft warning */}
 
-          {!validDraftDates && (
+          {draftItems.length > 0 && !validDraftItems && (
             <div
               className="rental-submit-error"
               role="alert"
             >
-              One or more reservation dates are no longer
-              valid. Remove and re-add the affected items.
+              One or more rental items contain invalid
+              reservation dates or pricing. Remove and
+              re-add the affected items.
             </div>
           )}
 

@@ -18,6 +18,7 @@ import {
 import {
   canCancelEntireRental,
   formatRentalDate,
+  calculateCancellationEstimate,
   RENTAL_CANCELLATION_REASONS,
 } from "../../../utils/rentalUtils";
 
@@ -55,6 +56,11 @@ export default function CancelRentalDialog({
       (item) => item.status === "Reserved"
     );
 
+  const estimate = calculateCancellationEstimate(
+    rental,
+    itemsToCancel
+  );
+
   const validReason =
     RENTAL_CANCELLATION_REASONS.some(
       (option) => option.value === reason
@@ -73,6 +79,7 @@ export default function CancelRentalDialog({
     validReason &&
     validNotes &&
     confirmed &&
+    estimate !== null &&
     !submitting;
 
   // =========================
@@ -325,8 +332,7 @@ export default function CancelRentalDialog({
           {/* Financial adjustment */}
 
           <RentalCancellationSummary
-            rental={rental}
-            items={itemsToCancel}
+            estimate={estimate}
           />
 
           {/* Explicit confirmation */}

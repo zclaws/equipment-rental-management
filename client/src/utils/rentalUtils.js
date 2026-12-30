@@ -1,3 +1,24 @@
+function parseRentalDate(value) {
+  if (
+    typeof value !== "string" ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(value)
+  ) {
+    return null;
+  }
+
+  const date = new Date(`${value}T00:00:00Z`);
+
+  if (Number.isNaN(date.getTime())) {
+    return null;
+  }
+
+  if (date.toISOString().slice(0, 10) !== value) {
+    return null;
+  }
+
+  return date;
+}
+
 export function getRentalActivity(rental) {
   if (!rental || rental.status !== "Active") {
     return "None";
@@ -67,14 +88,52 @@ export function getBusinessToday() {
 }
 
 export function calculateRentalDays(startDate, dueDate) {
-  if (!startDate || !dueDate || dueDate < startDate) {
+  const start = parseRentalDate(startDate);
+  const end = parseRentalDate(dueDate);
+
+  if (!start || !end || end < start) {
     return 0;
   }
 
-  const start = Date.parse(`${startDate}T00:00:00Z`);
-  const end = Date.parse(`${dueDate}T00:00:00Z`);
+  return Math.floor(
+    (end.getTime() - start.getTime()) / 86400000
+  ) + 1;
+}
 
-  return Math.floor((end - start) / 86400000) + 1;
+const MAX_DAILY_PRICE = 99999999.99;
+
+export function isValidMoneyAmount(value) {
+  if (
+    typeof value !== "number" ||
+    !Number.isFinite(value) ||
+    value < 0
+  ) {
+    return false;
+  }
+
+  const cents = Math.round(value * 100);
+
+  return (
+    Number.isSafeInteger(cents) &&
+    cents / 100 === value
+  );
+}
+
+export function isValidDailyPrice(value) {
+  return (
+    isValidMoneyAmount(value) &&
+    value <= MAX_DAILY_PRICE
+  );
+}
+
+const MAX_LATE_FEE_MULTIPLIER = 999.99;
+
+export function isValidLateFeeMultiplier(value) {
+  return (
+    isValidMoneyAmount(value) &&
+    value >= 1 &&
+    value <= MAX_LATE_FEE_MULTIPLIER
+  );
 }
 
 export function calculateEstimatedCost(
@@ -82,9 +141,30 @@ export function calculateEstimatedCost(
   startDate,
   dueDate
 ) {
-  const days = calculateRentalDays(startDate, dueDate);
+  if (!isValidDailyPrice(dailyPrice)) {
+    return null;
+  }
 
-  return Math.round(Number(dailyPrice) * 100) * days / 100;
+  const days = calculateRentalDays(
+    startDate,
+    dueDate
+  );
+
+  if (days <= 0) {
+    return null;
+  }
+
+  const dailyPriceCents = Math.round(
+    dailyPrice * 100
+  );
+
+  const totalCents = dailyPriceCents * days;
+
+  if (!Number.isSafeInteger(totalCents)) {
+    return null;
+  }
+
+  return totalCents / 100;
 }
 
 export function datesOverlap(
@@ -118,20 +198,57 @@ export function hasDraftUnitConflict(
 }
 
 export function calculateDraftTotal(draftItems) {
-  const totalCents = draftItems.reduce((total, item) => {
-    const days = calculateRentalDays(
+  let totalCents = 0;
+
+  for (const item of draftItems) {
+    const cost = calculateEstimatedCost(
+      item.dailyPrice,
       item.startDate,
       item.dueDate
     );
 
-    const dailyPriceCents = Math.round(
-      Number(item.dailyPrice) * 100
-    );
+    if (cost === null) {
+      return null;
+    }
 
-    return total + dailyPriceCents * days;
-  }, 0);
+    totalCents += Math.round(cost * 100);
+
+    if (!Number.isSafeInteger(totalCents)) {
+      return null;
+    }
+  }
 
   return totalCents / 100;
+}
+
+export function isValidRentalDraft(
+  draftItems,
+  today = getBusinessToday()
+) {
+  if (
+    !Array.isArray(draftItems) ||
+    draftItems.length === 0 ||
+    !isValidRentalDate(today)
+  ) {
+    return false;
+  }
+
+  const validItems = draftItems.every(
+    (item) =>
+      Number.isSafeInteger(item.equipmentUnitId) &&
+      item.equipmentUnitId > 0 &&
+      item.equipmentUnitId <= 2147483647 &&
+      isValidRentalDate(item.startDate) &&
+      isValidRentalDate(item.dueDate) &&
+      item.startDate >= today &&
+      item.dueDate >= item.startDate &&
+      isValidDailyPrice(item.dailyPrice)
+  );
+
+  return (
+    validItems &&
+    calculateDraftTotal(draftItems) !== null
+  );
 }
 
 export function countUniqueDraftUnits(draftItems) {
@@ -160,6 +277,10 @@ export function canCancelEntireRental(rental) {
 export function formatRentalTimestamp(value) {
   if (!value) return "—";
 
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "—";
+
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Toronto",
     year: "numeric",
@@ -167,18 +288,20 @@ export function formatRentalTimestamp(value) {
     day: "numeric",
     hour: "numeric",
     minute: "2-digit",
-  }).format(new Date(value));
+  }).format(date);
 }
 
 export function formatRentalDate(value) {
-  if (!value) return "—";
+  const date = parseRentalDate(value);
+
+  if (!date) return "—";
 
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "UTC",
     year: "numeric",
     month: "short",
     day: "numeric",
-  }).format(new Date(`${value}T00:00:00Z`));
+  }).format(date);
 }
 
 export function canCheckoutRentalItem(item, rental) {
@@ -264,18 +387,32 @@ export function getPaymentMethodLabel(method) {
 }
 
 export function canRecordRentalPayment(rental) {
+  const outstandingBalance =
+    rental?.financialSummary?.outstandingBalance;
+
   return (
-    (rental?.financialSummary?.outstandingBalance ?? 0) > 0
+    isValidMoneyAmount(outstandingBalance) &&
+    outstandingBalance > 0
   );
 }
 
 export function getMaximumRefundAmount(rental, payment) {
-  return Math.max(
-    0,
-    Math.min(
-      rental?.financialSummary?.refundDue ?? 0,
-      payment?.remainingRefundableAmount ?? 0
-    )
+  const refundDue =
+    rental?.financialSummary?.refundDue;
+
+  const remainingRefundableAmount =
+    payment?.remainingRefundableAmount;
+
+  if (
+    !isValidMoneyAmount(refundDue) ||
+    !isValidMoneyAmount(remainingRefundableAmount)
+  ) {
+    return 0;
+  }
+
+  return Math.min(
+    refundDue,
+    remainingRefundableAmount
   );
 }
 
@@ -284,34 +421,62 @@ export function canRecordRentalRefund(rental, payment) {
 }
 
 export function addRentalDateDays(date, days) {
-  const value = new Date(`${date}T00:00:00Z`);
+  const value = parseRentalDate(date);
+
+  if (!value || !Number.isSafeInteger(days)) {
+    return "";
+  }
 
   value.setUTCDate(value.getUTCDate() + days);
 
-  return value.toISOString().slice(0, 10);
+  if (Number.isNaN(value.getTime())) {
+    return "";
+  }
+
+  const result = value.toISOString().slice(0, 10);
+
+  return isValidRentalDate(result) ? result : "";
+}
+
+export function isValidRentalDate(value) {
+  return parseRentalDate(value) !== null;
 }
 
 export function calculateDateDifference(
   startDate,
   endDate
 ) {
-  if (!startDate || !endDate) {
+  const start = parseRentalDate(startDate);
+  const end = parseRentalDate(endDate);
+
+  if (!start || !end) {
     return 0;
   }
 
   return Math.round(
-    (
-      Date.parse(`${endDate}T00:00:00Z`) -
-      Date.parse(`${startDate}T00:00:00Z`)
-    ) / 86400000
+    (end.getTime() - start.getTime()) / 86400000
   );
 }
+
 
 export function calculateExtensionEstimate(
   item,
   newDueDate,
   today = getBusinessToday()
 ) {
+  if (
+    !isValidRentalDate(item?.dueDate) ||
+    !isValidRentalDate(newDueDate) ||
+    !isValidRentalDate(today) ||
+    newDueDate <= item.dueDate ||
+    newDueDate < today ||
+    !isValidDailyPrice(item.dailyPrice) ||
+    !isValidLateFeeMultiplier(item.lateFeeMultiplier)
+  ) {
+    return null;
+  }
+
+  // Calculate extension duration
   const additionalDays = Math.max(
     0,
     calculateDateDifference(
@@ -333,58 +498,134 @@ export function calculateExtensionEstimate(
     overdueDays - 1
   );
 
-  const dailyPrice = Number(item.dailyPrice);
+  // Convert monetary values to integer units
+  const dailyPriceCents =
+    moneyToCents(item.dailyPrice);
 
-  const lateFeeMultiplier = Number(
-    item.lateFeeMultiplier
-  );
+  const multiplierHundredths =
+    Math.round(item.lateFeeMultiplier * 100);
 
-  const roundMoney = (amount) =>
-    Math.round((amount + Number.EPSILON) * 100) / 100;
+  // Calculate multiplier-based charges exactly
+  // before rounding to whole cents
+  const calculateChargeCents = (
+    days,
+    multiplier
+  ) => {
+    const numerator =
+      BigInt(days) *
+      BigInt(dailyPriceCents) *
+      BigInt(multiplier);
 
-  const additionalBaseCost = roundMoney(
-    additionalDays * dailyPrice
-  );
+    const roundedCents =
+      (numerator + 50n) / 100n;
 
-  const newLateSurcharge = roundMoney(
-    historicalOverdueDays *
-    dailyPrice *
-    (lateFeeMultiplier - 1)
-  );
+    if (
+      roundedCents >
+      BigInt(Number.MAX_SAFE_INTEGER)
+    ) {
+      return null;
+    }
 
-  const currentLateFee =
-    item.cost?.currentLateFee ??
-    roundMoney(
-      overdueDays *
-      dailyPrice *
-      lateFeeMultiplier
+    return Number(roundedCents);
+  };
+
+  // Calculate additional scheduled rental cost
+  const additionalBaseCostCents =
+    additionalDays * dailyPriceCents;
+
+  // Calculate historical late surcharge
+  const newLateSurchargeCents =
+    calculateChargeCents(
+      historicalOverdueDays,
+      multiplierHundredths - 100
     );
 
-  const currentTotal =
-    item.cost?.totalCost ?? 0;
+  if (
+    !Number.isSafeInteger(additionalBaseCostCents) ||
+    newLateSurchargeCents === null
+  ) {
+    return null;
+  }
 
-  const costDifference = roundMoney(
-    additionalBaseCost +
-    newLateSurcharge -
-    currentLateFee
-  );
+  // Retrieve or calculate the current late fee
+  let currentLateFeeCents;
 
-  const estimatedTotal = roundMoney(
-    currentTotal + costDifference
-  );
+  if (item.cost?.currentLateFee != null) {
+    if (!isValidMoneyAmount(item.cost.currentLateFee)) {
+      return null;
+    }
+
+    currentLateFeeCents =
+      moneyToCents(item.cost.currentLateFee);
+  } else {
+    currentLateFeeCents =
+      calculateChargeCents(
+        overdueDays,
+        multiplierHundredths
+      );
+  }
+
+  if (currentLateFeeCents === null) {
+    return null;
+  }
+
+  // Validate the current item total
+  const currentTotal = item.cost?.totalCost;
+
+  if (!isValidMoneyAmount(currentTotal)) {
+    return null;
+  }
+
+  const currentTotalCents =
+    moneyToCents(currentTotal);
+
+  if (currentLateFeeCents > currentTotalCents) {
+    return null;
+  }
+
+  // Calculate the estimated financial adjustment
+  const additionalCostCents =
+    additionalBaseCostCents +
+    newLateSurchargeCents;
+
+  if (!Number.isSafeInteger(additionalCostCents)) {
+    return null;
+  }
+
+  const costDifferenceCents =
+    additionalCostCents -
+    currentLateFeeCents;
+
+  const estimatedTotalCents =
+    currentTotalCents +
+    costDifferenceCents;
+
+  if (
+    !Number.isSafeInteger(costDifferenceCents) ||
+    !Number.isSafeInteger(estimatedTotalCents) ||
+    estimatedTotalCents < 0
+  ) {
+    return null;
+  }
 
   return {
     additionalDays,
     overdueDays,
     historicalOverdueDays,
-    additionalBaseCost,
-    newLateSurcharge,
-    currentLateFee,
+    additionalBaseCost:
+      additionalBaseCostCents / 100,
+    newLateSurcharge:
+      newLateSurchargeCents / 100,
+    currentLateFee:
+      currentLateFeeCents / 100,
     currentTotal,
-    costDifference,
-    estimatedTotal,
+    costDifference:
+      costDifferenceCents / 100,
+    estimatedTotal:
+      estimatedTotalCents / 100,
   };
 }
+
 
 export const RENTAL_CANCELLATION_REASONS = [
   {
@@ -427,51 +668,90 @@ export function calculateCancellationEstimate(
   rental,
   items
 ) {
-  const toCents = (value) =>
-    Math.round(Number(value ?? 0) * 100);
+  if (
+    !rental ||
+    !Array.isArray(items) ||
+    items.length === 0
+  ) {
+    return null;
+  }
 
   const financialSummary =
     rental.financialSummary;
 
-  const currentTotal = toCents(
+  const currentTotal =
     financialSummary?.totalCost ??
-    rental.totalCost
-  );
+    rental.totalCost;
 
-  const cancelledCost = items.reduce(
-    (total, item) =>
-      total +
-      toCents(item.cost?.totalCost),
-    0
-  );
-
-  const updatedTotal = Math.max(
-    0,
-    currentTotal - cancelledCost
-  );
-
-  const netPayments = toCents(
+  const netPayments =
     financialSummary?.netPayments ??
-    rental.netPayments
+    rental.netPayments;
+
+  // Validate existing financial information
+  if (
+    !isValidMoneyAmount(currentTotal) ||
+    !isValidMoneyAmount(netPayments)
+  ) {
+    return null;
+  }
+
+  const currentTotalCents =
+    moneyToCents(currentTotal);
+
+  const netPaymentsCents =
+    moneyToCents(netPayments);
+
+  // Calculate the combined cost of cancelled items
+  let cancelledCostCents = 0;
+
+  for (const item of items) {
+    const itemCost = item?.cost?.totalCost;
+
+    if (!isValidMoneyAmount(itemCost)) {
+      return null;
+    }
+
+    cancelledCostCents +=
+      moneyToCents(itemCost);
+
+    if (
+      !Number.isSafeInteger(cancelledCostCents)
+    ) {
+      return null;
+    }
+  }
+
+  // Cancelled costs cannot exceed the rental total
+  if (cancelledCostCents > currentTotalCents) {
+    return null;
+  }
+
+  // Calculate the updated rental total
+  const updatedTotalCents =
+    currentTotalCents - cancelledCostCents;
+
+  // Existing payments remain unchanged
+  const outstandingBalanceCents = Math.max(
+    0,
+    updatedTotalCents - netPaymentsCents
   );
 
-  const outstandingBalance = Math.max(
+  const refundDueCents = Math.max(
     0,
-    updatedTotal - netPayments
-  );
-
-  const refundDue = Math.max(
-    0,
-    netPayments - updatedTotal
+    netPaymentsCents - updatedTotalCents
   );
 
   return {
-    currentTotal: currentTotal / 100,
-    cancelledCost: cancelledCost / 100,
-    updatedTotal: updatedTotal / 100,
-    netPayments: netPayments / 100,
-    outstandingBalance: outstandingBalance / 100,
-    refundDue: refundDue / 100,
+    currentTotal,
+    cancelledCost:
+      cancelledCostCents / 100,
+    updatedTotal:
+      updatedTotalCents / 100,
+    netPayments,
+    outstandingBalance:
+      outstandingBalanceCents / 100,
+    refundDue:
+      refundDueCents / 100,
   };
 }
 
@@ -502,46 +782,89 @@ export function moneyToCents(value) {
   return Math.round(Number(value ?? 0) * 100);
 }
 
-export function isValidPaymentAmount(
-  value,
-  maximumAmount
-) {
+export function isValidPaymentAmount(value, maximumAmount) {
+  if (
+    typeof value !== "string" &&
+    typeof value !== "number"
+  ) {
+    return false;
+  }
+
   const text = String(value).trim();
 
   if (!/^\d+(\.\d{1,2})?$/.test(text)) {
     return false;
   }
 
+  if (!isValidMoneyAmount(maximumAmount)) {
+    return false;
+  }
+
   const amount = Number(text);
+
+  if (!isValidMoneyAmount(amount)) {
+    return false;
+  }
+
   const cents = moneyToCents(amount);
   const maximumCents = moneyToCents(maximumAmount);
 
   return (
-    Number.isFinite(amount) &&
-    Number.isSafeInteger(cents) &&
     cents > 0 &&
     cents <= maximumCents
   );
 }
 
-export function calculatePaymentEstimate(
-  rental,
-  amount
-) {
-  const summary = rental.financialSummary;
+function parseFinancialEstimateAmount(value) {
+  if (
+    typeof value !== "string" &&
+    typeof value !== "number"
+  ) {
+    return null;
+  }
 
-  const totalCost = moneyToCents(
-    summary.totalCost
-  );
+  const text = String(value).trim();
 
-  const currentNetPayments = moneyToCents(
-    summary.netPayments
-  );
+  if (!/^\d+(\.\d{1,2})?$/.test(text)) {
+    return null;
+  }
 
-  const paymentAmount = moneyToCents(amount);
+  const amount = Number(text);
+
+  return isValidMoneyAmount(amount)
+    ? amount
+    : null;
+}
+
+export function calculatePaymentEstimate(rental, amount) {
+  const summary = rental?.financialSummary;
+
+  const parsedAmount =
+    parseFinancialEstimateAmount(amount);
+
+  if (
+    !isValidMoneyAmount(summary?.totalCost) ||
+    !isValidMoneyAmount(summary?.netPayments) ||
+    parsedAmount === null
+  ) {
+    return null;
+  }
+
+  const totalCost =
+    moneyToCents(summary.totalCost);
+
+  const currentNetPayments =
+    moneyToCents(summary.netPayments);
+
+  const paymentAmount =
+    moneyToCents(parsedAmount);
 
   const updatedNetPayments =
     currentNetPayments + paymentAmount;
+
+  if (!Number.isSafeInteger(updatedNetPayments)) {
+    return null;
+  }
 
   const remainingBalance = Math.max(
     0,
@@ -569,35 +892,67 @@ export function calculatePaymentEstimate(
   };
 }
 
-export function calculateRefundEstimate(
-  rental,
-  payment,
-  amount
-) {
-  const summary = rental.financialSummary;
+export function calculateRefundEstimate(rental, payment, amount) {
+  const summary = rental?.financialSummary;
 
-  const totalCost = moneyToCents(
-    summary.totalCost
+  const parsedAmount =
+    parseFinancialEstimateAmount(amount);
+
+  // Validate financial information
+  if (
+    !isValidMoneyAmount(summary?.totalCost) ||
+    !isValidMoneyAmount(summary?.netPayments) ||
+    !isValidMoneyAmount(summary?.totalRefunds) ||
+    !isValidMoneyAmount(payment?.totalRefunded) ||
+    !isValidMoneyAmount(payment?.remainingRefundableAmount) ||
+    parsedAmount === null ||
+    parsedAmount <= 0
+  ) {
+    return null;
+  }
+
+  // Convert monetary values to integer cents
+  const totalCost =
+    moneyToCents(summary.totalCost);
+
+  const currentNetPayments =
+    moneyToCents(summary.netPayments);
+
+  const currentTotalRefunds =
+    moneyToCents(summary.totalRefunds);
+
+  const paymentRefunded =
+    moneyToCents(payment.totalRefunded);
+
+  const paymentRemaining =
+    moneyToCents(payment.remainingRefundableAmount);
+
+  const refundAmount =
+    moneyToCents(parsedAmount);
+
+  // Calculate the current rental refund due
+  const currentRefundDue = Math.max(
+    0,
+    currentNetPayments - totalCost
   );
 
-  const currentNetPayments = moneyToCents(
-    summary.netPayments
-  );
+  // Reject inconsistent financial records
+  if (
+    paymentRefunded > currentTotalRefunds ||
+    paymentRemaining > currentNetPayments
+  ) {
+    return null;
+  }
 
-  const currentTotalRefunds = moneyToCents(
-    summary.totalRefunds
-  );
+  // Enforce both refundable limits
+  if (
+    refundAmount > currentRefundDue ||
+    refundAmount > paymentRemaining
+  ) {
+    return null;
+  }
 
-  const paymentRefunded = moneyToCents(
-    payment.totalRefunded
-  );
-
-  const paymentRemaining = moneyToCents(
-    payment.remainingRefundableAmount
-  );
-
-  const refundAmount = moneyToCents(amount);
-
+  // Calculate updated financial values
   const updatedNetPayments =
     currentNetPayments - refundAmount;
 
@@ -607,10 +962,17 @@ export function calculateRefundEstimate(
   const updatedPaymentRefunded =
     paymentRefunded + refundAmount;
 
-  const remainingPaymentRefundable = Math.max(
-    0,
-    paymentRemaining - refundAmount
-  );
+  // Protect against unsafe integer arithmetic
+  if (
+    !Number.isSafeInteger(updatedNetPayments) ||
+    !Number.isSafeInteger(updatedTotalRefunds) ||
+    !Number.isSafeInteger(updatedPaymentRefunded)
+  ) {
+    return null;
+  }
+
+  const remainingPaymentRefundable =
+    paymentRemaining - refundAmount;
 
   const remainingRefundDue = Math.max(
     0,
@@ -635,25 +997,13 @@ export function calculateRefundEstimate(
 
   return {
     refundAmount: refundAmount / 100,
-
-    updatedNetPayments:
-      updatedNetPayments / 100,
-
-    updatedTotalRefunds:
-      updatedTotalRefunds / 100,
-
-    updatedPaymentRefunded:
-      updatedPaymentRefunded / 100,
-
+    updatedNetPayments: updatedNetPayments / 100,
+    updatedTotalRefunds: updatedTotalRefunds / 100,
+    updatedPaymentRefunded: updatedPaymentRefunded / 100,
     remainingPaymentRefundable:
       remainingPaymentRefundable / 100,
-
-    remainingRefundDue:
-      remainingRefundDue / 100,
-
-    outstandingBalance:
-      outstandingBalance / 100,
-
+    remainingRefundDue: remainingRefundDue / 100,
+    outstandingBalance: outstandingBalance / 100,
     paymentStatus,
   };
 }

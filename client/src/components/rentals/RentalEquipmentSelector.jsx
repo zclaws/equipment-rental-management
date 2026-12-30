@@ -20,6 +20,8 @@ import {
   calculateRentalDays,
   calculateEstimatedCost,
   hasDraftUnitConflict,
+  isValidRentalDate,
+  isValidDailyPrice,
 } from "../../utils/rentalUtils";
 
 import { formatCurrency } from "../../utils/formatCurrency";
@@ -86,9 +88,14 @@ export default function RentalEquipmentSelector({
   }));
 
   const validDates =
-    Boolean(startDate && dueDate) &&
+    isValidRentalDate(startDate) &&
+    isValidRentalDate(dueDate) &&
     startDate >= today &&
     dueDate >= startDate;
+
+  const validDailyPrice =
+    Boolean(selectedEquipment) &&
+    isValidDailyPrice(selectedEquipment.dailyPrice);
 
   const rentalDays = calculateRentalDays(
     startDate,
@@ -289,8 +296,10 @@ export default function RentalEquipmentSelector({
       refreshing ||
       !selectedEquipment ||
       !validDates ||
+      !validDailyPrice ||
       !availability ||
-      selectedUnits.length === 0
+      selectedUnits.length === 0 ||
+      estimatedCost === null
     ) {
       return;
     }
@@ -313,13 +322,26 @@ export default function RentalEquipmentSelector({
     setSelectedUnitIds([]);
   }
 
-  const estimatedCost = selectedEquipment
-    ? calculateEstimatedCost(
-      selectedEquipment.dailyPrice,
-      startDate,
-      dueDate
-    ) * selectedUnits.length
-    : 0;
+  const unitEstimatedCost =
+    selectedEquipment && validDates && validDailyPrice
+      ? calculateEstimatedCost(
+        selectedEquipment.dailyPrice,
+        startDate,
+        dueDate
+      )
+      : null;
+
+  const estimatedCostCents =
+    unitEstimatedCost !== null
+      ? Math.round(unitEstimatedCost * 100) *
+      selectedUnits.length
+      : null;
+
+  const estimatedCost =
+    estimatedCostCents !== null &&
+      Number.isSafeInteger(estimatedCostCents)
+      ? estimatedCostCents / 100
+      : null;
 
   // =========================
   // Component
@@ -661,7 +683,11 @@ export default function RentalEquipmentSelector({
                   disabled ||
                   loading ||
                   refreshing ||
-                  selectedUnits.length === 0
+                  !validDates ||
+                  !validDailyPrice ||
+                  !availability ||
+                  selectedUnits.length === 0 ||
+                  estimatedCost === null
                 }
               >
                 <Plus size={18} aria-hidden="true" />

@@ -19,6 +19,7 @@ import {
   calculateExtensionEstimate,
   formatRentalDate,
   canExtendRentalItem,
+  isValidRentalDate,
 } from "../../../utils/rentalUtils";
 
 import {
@@ -39,18 +40,28 @@ export default function ExtendRentalItemDialog({
   const submittingRef = useRef(false);
 
   const today = getBusinessToday();
+  const [openedOnDate] = useState(today);
 
-  const isOverdue = item.dueDate < today;
+  const businessDateChanged =
+    today !== openedOnDate;
+
+  const validCurrentDueDate =
+    isValidRentalDate(item.dueDate);
+
+  const isOverdue =
+    validCurrentDueDate &&
+    item.dueDate < today;
 
   const nextDueDate = addRentalDateDays(
     item.dueDate,
     1
   );
 
-  const minimumDueDate =
-    nextDueDate > today
+  const minimumDueDate = nextDueDate
+    ? nextDueDate > today
       ? nextDueDate
-      : today;
+      : today
+    : "";
 
   const [newDueDate, setNewDueDate] =
     useState(minimumDueDate);
@@ -72,10 +83,14 @@ export default function ExtendRentalItemDialog({
   // =========================
 
   const isEligible =
+    validCurrentDueDate &&
+    Boolean(nextDueDate) &&
     canExtendRentalItem(item, rental);
 
   const validDueDate =
-    Boolean(newDueDate) &&
+    validCurrentDueDate &&
+    Boolean(nextDueDate) &&
+    isValidRentalDate(newDueDate) &&
     newDueDate > item.dueDate &&
     newDueDate >= today;
 
@@ -85,13 +100,6 @@ export default function ExtendRentalItemDialog({
 
   const validConfirmation =
     !isOverdue || confirmOverdueExtension;
-
-  const canSubmit =
-    isEligible &&
-    validDueDate &&
-    validReason &&
-    validConfirmation &&
-    !submitting;
 
   // =========================
   // Extension estimate
@@ -104,6 +112,14 @@ export default function ExtendRentalItemDialog({
       today
     )
     : null;
+
+  const canSubmit =
+    isEligible &&
+    validDueDate &&
+    validReason &&
+    validConfirmation &&
+    estimate !== null &&
+    !submitting;
 
   // =========================
   // Open dialog
@@ -152,6 +168,19 @@ export default function ExtendRentalItemDialog({
     event.preventDefault();
 
     if (!canSubmit || submittingRef.current) {
+      return;
+    }
+
+    // Ensure the business date has not changed since the extension estimate was calculated
+    if (getBusinessToday() !== today) {
+      setConfirmOverdueExtension(false);
+
+      setError(
+        "The business date has changed. " +
+        "Close and reopen this dialog to review " +
+        "the updated extension cost."
+      );
+
       return;
     }
 
@@ -355,9 +384,11 @@ export default function ExtendRentalItemDialog({
               <AlertTriangle size={18} />
 
               <span>
-                The new due date must be later
-                than the current due date and
-                cannot be before today.
+                {!validCurrentDueDate
+                  ? "The current rental due date is invalid."
+                  : !nextDueDate
+                    ? "A valid extension date cannot be calculated."
+                    : "The new due date must be later than the current due date and cannot be before today."}
               </span>
             </div>
           )}
@@ -410,7 +441,39 @@ export default function ExtendRentalItemDialog({
 
           {/* Financial estimate */}
 
-          {estimate && (
+          {businessDateChanged && (
+            <div
+              className="rental-dialog-warning"
+              role="alert"
+            >
+              <AlertTriangle size={18} aria-hidden="true" />
+
+              <span>
+                The business date has changed.
+                Close and reopen this dialog to review
+                the updated extension cost.
+              </span>
+            </div>
+          )}
+
+          {validDueDate &&
+            estimate === null &&
+            !businessDateChanged && (
+              <div
+                className="rental-dialog-warning"
+                role="alert"
+              >
+                <AlertTriangle size={18} aria-hidden="true" />
+
+                <span>
+                  Unable to calculate the extension cost.
+                  Close and reopen this dialog before
+                  trying again.
+                </span>
+              </div>
+            )}
+
+          {estimate && !businessDateChanged && (
             <div className="rental-return-summary">
               <h3>Extension cost estimate</h3>
 

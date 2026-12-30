@@ -18,6 +18,9 @@ import {
   calculateEstimatedCost,
   formatRentalDate,
   canRescheduleRentalItem,
+  isValidRentalDate,
+  isValidMoneyAmount,
+  moneyToCents,
 } from "../../../utils/rentalUtils";
 
 import {
@@ -60,20 +63,14 @@ export default function RescheduleRentalItemDialog({
     canRescheduleRentalItem(item, rental);
 
   const validDates =
-    Boolean(startDate) &&
-    Boolean(dueDate) &&
+    isValidRentalDate(startDate) &&
+    isValidRentalDate(dueDate) &&
     startDate >= today &&
     dueDate >= startDate;
 
   const hasChanges =
     startDate !== item.startDate ||
     dueDate !== item.dueDate;
-
-  const canSubmit =
-    isEligible &&
-    validDates &&
-    hasChanges &&
-    !submitting;
 
   // =========================
   // Cost calculations
@@ -102,10 +99,25 @@ export default function RescheduleRentalItemDialog({
       startDate,
       dueDate
     )
-    : 0;
+    : null;
 
-  const costDifference =
-    Math.round((newCost - currentCost) * 100) / 100;
+  const validCostEstimate =
+    isValidMoneyAmount(currentCost) &&
+    isValidMoneyAmount(newCost);
+
+  const costDifference = validCostEstimate
+    ? (
+      moneyToCents(newCost) -
+      moneyToCents(currentCost)
+    ) / 100
+    : null;
+
+  const canSubmit =
+    isEligible &&
+    validDates &&
+    hasChanges &&
+    validCostEstimate &&
+    !submitting;
 
   // =========================
   // Open dialog
@@ -158,6 +170,14 @@ export default function RescheduleRentalItemDialog({
     event.preventDefault();
 
     if (!canSubmit || submittingRef.current) {
+      return;
+    }
+
+    if (startDate < getBusinessToday()) {
+      setError(
+        "The new start date is no longer valid. Select today or a later date."
+      );
+
       return;
     }
 
@@ -396,6 +416,18 @@ export default function RescheduleRentalItemDialog({
 
           {/* Cost adjustment */}
 
+          {validDates && !validCostEstimate && (
+            <div className="rental-dialog-warning">
+              <AlertTriangle size={18} aria-hidden="true" />
+
+              <span>
+                Unable to calculate the reservation cost
+                adjustment. Close and reopen this dialog
+                before trying again.
+              </span>
+            </div>
+          )}
+
           <div className="rental-return-summary">
             <h3>Cost adjustment</h3>
 
@@ -430,7 +462,7 @@ export default function RescheduleRentalItemDialog({
 
               <strong
                 className={
-                  !validDates
+                  !validCostEstimate
                     ? ""
                     : costDifference > 0
                       ? "rental-cost-increase"
@@ -439,9 +471,8 @@ export default function RescheduleRentalItemDialog({
                         : ""
                 }
               >
-                {validDates
-                  ? `${costDifference > 0 ? "+" : ""
-                  }${formatCurrency(costDifference)}`
+                {validCostEstimate
+                  ? `${costDifference > 0 ? "+" : ""}${formatCurrency(costDifference)}`
                   : "—"}
               </strong>
             </div>
@@ -504,7 +535,7 @@ export default function RescheduleRentalItemDialog({
               : "Reschedule"}
           </button>
         </div>
-      </form>
-    </dialog>
+      </form >
+    </dialog >
   );
 }

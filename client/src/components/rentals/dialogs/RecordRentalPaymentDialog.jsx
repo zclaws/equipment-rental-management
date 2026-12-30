@@ -24,6 +24,7 @@ import {
 import {
   canRecordRentalPayment,
   isValidPaymentAmount,
+  isValidMoneyAmount,
   calculatePaymentEstimate,
   RENTAL_PAYMENT_METHODS,
 } from "../../../utils/rentalUtils";
@@ -44,11 +45,13 @@ export default function RecordRentalPaymentDialog({
   const dialogRef = useRef(null);
   const submittingRef = useRef(false);
 
-  const financialSummary =
-    rental.financialSummary;
+  const financialSummary = rental.financialSummary;
 
   const outstandingBalance =
-    financialSummary?.outstandingBalance ?? 0;
+    financialSummary?.outstandingBalance;
+
+  const validOutstandingBalance =
+    isValidMoneyAmount(outstandingBalance);
 
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState("");
@@ -80,24 +83,22 @@ export default function RecordRentalPaymentDialog({
   const validNotes =
     notes.length <= MAX_NOTES_LENGTH;
 
+  const estimate =
+    isEligible && validAmount
+      ? calculatePaymentEstimate(rental, amount)
+      : null;
+
+  const validEstimate =
+    estimate !== null &&
+    estimate.paymentStatus !== "Overpaid";
+
   const canSubmit =
     isEligible &&
     validAmount &&
     validMethod &&
     validNotes &&
+    validEstimate &&
     !submitting;
-
-  // =========================
-  // Payment estimate
-  // =========================
-
-  const estimate =
-    financialSummary && validAmount
-      ? calculatePaymentEstimate(
-        rental,
-        Number(amount)
-      )
-      : null;
 
   // =========================
   // Open dialog
@@ -233,12 +234,15 @@ export default function RecordRentalPaymentDialog({
         <div className="dialog-body">
           {!isEligible && (
             <div className="rental-dialog-warning">
-              <AlertTriangle size={18} aria-hidden="true" />
+              <AlertTriangle
+                size={18}
+                aria-hidden="true"
+              />
 
               <span>
-                {outstandingBalance <= 0
-                  ? "This rental does not currently have an outstanding balance."
-                  : "This rental is not currently eligible for payment recording."}
+                {!validOutstandingBalance
+                  ? "The outstanding balance is unavailable. Refresh the rental details before recording a payment."
+                  : "This rental does not currently have an outstanding balance."}
               </span>
             </div>
           )}
@@ -328,7 +332,24 @@ export default function RecordRentalPaymentDialog({
 
           {/* Payment summary */}
 
-          {estimate && (
+          {isEligible && validAmount && !validEstimate && (
+            <div
+              className="rental-dialog-warning"
+              role="alert"
+            >
+              <AlertTriangle
+                size={18}
+                aria-hidden="true"
+              />
+
+              <span>
+                A valid payment estimate could not be calculated.
+                Refresh the rental details before recording a payment.
+              </span>
+            </div>
+          )}
+
+          {validEstimate && (
             <div className="rental-return-summary">
               <h3>Payment summary</h3>
 

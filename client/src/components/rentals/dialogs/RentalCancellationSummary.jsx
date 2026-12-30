@@ -1,12 +1,33 @@
-import { calculateCancellationEstimate } from "../../../utils/rentalUtils";
-import { formatCurrency } from "../../../utils/formatCurrency";
+import { AlertTriangle } from "lucide-react";
+
+import {
+  formatCurrency,
+} from "../../../utils/formatCurrency";
+
+import "./RentalDialogs.css";
 
 export default function RentalCancellationSummary({
-  rental,
-  items,
+  estimate,
 }) {
-  const estimate =
-    calculateCancellationEstimate(rental, items);
+  if (estimate === null) {
+    return (
+      <div
+        className="rental-dialog-warning"
+        role="alert"
+      >
+        <AlertTriangle
+          size={18}
+          aria-hidden="true"
+        />
+
+        <span>
+          Unable to calculate the cancellation cost.
+          Close and reopen this dialog before
+          trying again.
+        </span>
+      </div>
+    );
+  }
 
   return (
     <div className="rental-return-summary">

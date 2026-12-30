@@ -28,6 +28,7 @@ import {
   getPaymentMethodLabel,
   formatRentalTimestamp,
   isValidPaymentAmount,
+  isValidMoneyAmount,
   calculateRefundEstimate,
   RENTAL_PAYMENT_METHODS,
 } from "../../../utils/rentalUtils";
@@ -49,14 +50,22 @@ export default function RecordRentalRefundDialog({
   const dialogRef = useRef(null);
   const submittingRef = useRef(false);
 
-  const financialSummary =
-    rental.financialSummary;
-
-  const maximumRefundAmount =
-    getMaximumRefundAmount(rental, payment);
+  const financialSummary = rental.financialSummary;
 
   const refundDue =
-    financialSummary?.refundDue ?? 0;
+    financialSummary?.refundDue;
+
+  const remainingRefundableAmount =
+    payment.remainingRefundableAmount;
+
+  const validRefundLimits =
+    isValidMoneyAmount(refundDue) &&
+    isValidMoneyAmount(remainingRefundableAmount);
+
+  const maximumRefundAmount =
+    validRefundLimits
+      ? getMaximumRefundAmount(rental, payment)
+      : null;
 
   const [amount, setAmount] = useState("");
 
@@ -93,25 +102,25 @@ export default function RecordRentalRefundDialog({
     reason.trim().length > 0 &&
     reason.length <= MAX_REASON_LENGTH;
 
+  const estimate =
+    isEligible && validAmount
+      ? calculateRefundEstimate(
+        rental,
+        payment,
+        amount
+      )
+      : null;
+
+  const validEstimate =
+    estimate !== null;
+
   const canSubmit =
     isEligible &&
     validAmount &&
     validMethod &&
     validReason &&
+    validEstimate &&
     !submitting;
-
-  // =========================
-  // Refund estimate
-  // =========================
-
-  const estimate =
-    financialSummary && validAmount
-      ? calculateRefundEstimate(
-        rental,
-        payment,
-        Number(amount)
-      )
-      : null;
 
   // =========================
   // Open dialog
@@ -247,11 +256,15 @@ export default function RecordRentalRefundDialog({
         <div className="dialog-body">
           {!isEligible && (
             <div className="rental-dialog-warning">
-              <AlertTriangle size={18} aria-hidden="true" />
+              <AlertTriangle
+                size={18}
+                aria-hidden="true"
+              />
 
               <span>
-                This payment is not currently
-                eligible for a refund.
+                {!validRefundLimits
+                  ? "Refund information is unavailable. Refresh the rental details before recording a refund."
+                  : "This payment is not currently eligible for a refund."}
               </span>
             </div>
           )}
@@ -409,7 +422,24 @@ export default function RecordRentalRefundDialog({
 
           {/* Refund summary */}
 
-          {estimate && (
+          {isEligible && validAmount && !validEstimate && (
+            <div
+              className="rental-dialog-warning"
+              role="alert"
+            >
+              <AlertTriangle
+                size={18}
+                aria-hidden="true"
+              />
+
+              <span>
+                A valid refund estimate could not be calculated.
+                Refresh the rental details before recording a refund.
+              </span>
+            </div>
+          )}
+
+          {validEstimate && (
             <div className="rental-return-summary">
               <h3>Refund summary</h3>
 

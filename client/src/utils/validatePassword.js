@@ -1,5 +1,8 @@
 export function validatePassword(password) {
-  if (!password || !password.trim()) {
+  if (
+    typeof password !== "string" ||
+    !password.trim()
+  ) {
     return "Password is required.";
   }
 

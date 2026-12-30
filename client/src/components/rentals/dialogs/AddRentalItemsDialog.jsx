@@ -24,6 +24,9 @@ import {
 import {
   getBusinessToday,
   calculateDraftTotal,
+  isValidRentalDraft,
+  isValidMoneyAmount,
+  moneyToCents,
 } from "../../../utils/rentalUtils";
 
 import {
@@ -62,20 +65,7 @@ export default function AddRentalItemsDialog({
   const today = getBusinessToday();
 
   const validDraftItems =
-    draftItems.length > 0 &&
-    draftItems.every(
-      (item) =>
-        item.equipmentUnitId > 0 &&
-        item.startDate >= today &&
-        item.dueDate >= item.startDate
-    );
-
-  const canSubmit =
-    isEligible &&
-    validDraftItems &&
-    !loading &&
-    !loadError &&
-    !submitting;
+    isValidRentalDraft(draftItems, today);
 
   // =========================
   // Cost estimates
@@ -84,13 +74,31 @@ export default function AddRentalItemsDialog({
   const currentTotal =
     rental.financialSummary?.totalCost ??
     rental.totalCost ??
-    0;
+    null;
 
   const additionalCost =
     calculateDraftTotal(draftItems);
 
+  const estimatedTotalCents =
+    isValidMoneyAmount(currentTotal) &&
+      isValidMoneyAmount(additionalCost)
+      ? moneyToCents(currentTotal) +
+      moneyToCents(additionalCost)
+      : null;
+
   const estimatedTotal =
-    currentTotal + additionalCost;
+    estimatedTotalCents !== null &&
+      Number.isSafeInteger(estimatedTotalCents)
+      ? estimatedTotalCents / 100
+      : null;
+
+  const canSubmit =
+    isEligible &&
+    validDraftItems &&
+    estimatedTotal !== null &&
+    !loading &&
+    !loadError &&
+    !submitting;
 
   // =========================
   // Open dialog
@@ -197,6 +205,14 @@ export default function AddRentalItemsDialog({
 
   async function handleSubmit() {
     if (!canSubmit || submittingRef.current) {
+      return;
+    }
+
+    if (!isValidRentalDraft(draftItems, getBusinessToday())) {
+      setSubmitError(
+        "One or more rental items contain invalid reservation dates or pricing. Remove and re-add the affected items."
+      );
+
       return;
     }
 
@@ -321,17 +337,29 @@ export default function AddRentalItemsDialog({
             </>
           )}
 
-          {/* Invalid reservation dates */}
+          {/* Invalid draft warning */}
+
+          {draftItems.length > 0 && !validDraftItems && (
+            <div className="rental-dialog-warning">
+              <AlertTriangle size={18} aria-hidden="true" />
+
+              <span>
+                One or more rental items contain invalid
+                reservation dates or pricing. Remove and
+                re-add the affected items.
+              </span>
+            </div>
+          )}
 
           {draftItems.length > 0 &&
-            !validDraftItems && (
+            validDraftItems &&
+            estimatedTotal === null && (
               <div className="rental-dialog-warning">
                 <AlertTriangle size={18} aria-hidden="true" />
 
                 <span>
-                  One or more reservation dates are
-                  invalid. Remove those items and
-                  select valid dates.
+                  Unable to calculate the updated rental cost.
+                  Close and reopen this dialog before trying again.
                 </span>
               </div>
             )}
@@ -353,7 +381,9 @@ export default function AddRentalItemsDialog({
               <span>Additional rental cost</span>
 
               <strong className="rental-add-items-cost">
-                +{formatCurrency(additionalCost)}
+                {additionalCost !== null
+                  ? `+${formatCurrency(additionalCost)}`
+                  : "—"}
               </strong>
             </div>
 
